@@ -1,0 +1,15 @@
+# Godot'un kendi ürettikleri
+.godot/
+*.translation
+
+# Çıkarılan sürümler
+build/*
+!build/.gdignore
+
+# Blender yedekleri
+*.blend1
+*.blend2
+
+# Sistem ve Python artıkları
+.DS_Store
+__pycache__/

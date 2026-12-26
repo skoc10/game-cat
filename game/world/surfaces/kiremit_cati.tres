@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/kiremit.jpg" id="albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/kiremit_n.png" id="normal"]
+
+[resource]
+resource_name = "kiremit_cati"
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("albedo")
+roughness = 0.85
+normal_enabled = true
+normal_scale = 1.0
+normal_texture = ExtResource("normal")
+uv1_scale = Vector3(0.833333, 0.833333, 0.833333)
+uv1_offset = Vector3(0, 0.166667, 0)
+texture_filter = 5

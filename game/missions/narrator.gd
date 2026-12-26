@@ -1,0 +1,212 @@
+class_name Narrator
+extends Node
+## Hikâyeyi oyuncuya anlatır: görev gelince önce koldaki saat titrer ve "dıt" der, sonra üstteki kutu iner.
+##
+## Lokma'nın sözleri, bölüm kartları, biten görevin sesi ve fotoğrafı da buradan yönetilir.
+
+## Saat göründükten sonra kutunun inmesine kadar geçen süre ve iki duyuru arası (saniye).
+const BOX_AFTER := 2.2
+const NEXT_AFTER := 3.0
+const TEAL := Color(0.29, 0.47, 0.46)
+const GOLD := Color(0.80, 0.55, 0.16)
+const RED := Color(0.76, 0.28, 0.24)
+const HELLO: Array[String] = ["L_HELLO1", "L_HELLO2", "L_HELLO3", "L_HELLO4"]
+const WELCOME := {&"mutfak": ["L_MUTFAK1", "L_MUTFAK2"], &"banyo": ["L_BANYO1", "L_BANYO2"], &"yatak": ["L_YATAK1", "L_YATAK2"], &"gizli": ["L_FINAL1"]}
+## Bölümün saat başlangıcı; koldaki saat bundan ileri sayar (dakika).
+const CLOCK := [8 * 60 + 10, 12 * 60 + 20, 15 * 60 + 40, 19 * 60 + 15, 23 * 60 + 30]
+
+var story: Story
+var house: House
+var cat: Cat
+var nine: Nine
+var hud: Hud
+var gadgets: Gadgets
+var photos: PhotoBooth
+
+var _queue: Array[Mission] = []
+## Şu an duyurulan görev; duyuru bitmeden tamamlanıp silinmiş olabilir.
+var _told: Mission
+var _telling := false
+var _welcomed := {}
+var _played := 0.0
+var _panics := 0
+## Kovalamaca müziği, Nine sakinleştikten sonra bu kadar daha sürer (saniye).
+const CHASE_TAIL := 3.0
+var _chase_music := 0.0
+
+
+func begin() -> void:
+	story.mission_arrived.connect(_on_arrived)
+	story.mission_progressed.connect(_on_progressed)
+	story.mission_completed.connect(_on_completed)
+	story.mission_retried.connect(_on_retried)
+	story.tracked_changed.connect(_on_tracked)
+	story.chapter_started.connect(_on_chapter)
+	house.lokma.poked.connect(ask_for_hint)
+	house.room_opened.connect(_on_room_opened)
+	house.carrier.shut.connect(hud.notice.bind("ESCAPE_HINT"))
+	house.carrier.escaped.connect(hud.hide_notice)
+	house.hamper.shut.connect(hud.notice.bind("ESCAPE_HINT_BASKET"))
+	house.hamper.escaped.connect(hud.hide_notice)
+
+
+## Yeni oyunda Lokma kendini tanıtır, sonra ilk görev gelir. Kayıttan devam edilince doğrudan görevler başlar.
+func start() -> void:
+	if Save.done.is_empty() and Save.chapter == 0:
+		_welcomed[&"salon"] = true
+		hud.show_card(tr("CHAPTER_CARD").format({n = 1}), "ROOM_SALON")
+		_later(1.5, func() -> void:
+			for line in HELLO:
+				lokma_says(line)
+			hud.talk.finished.connect(story.start, CONNECT_ONE_SHOT))
+	else:
+		story.start()
+
+
+## Sahne kapanırsa bekleyen iş de kaybolur; oyun dururken süre işlemez.
+func _later(seconds: float, what: Callable) -> void:
+	create_tween().tween_callback(what).set_delay(seconds)
+
+
+func _process(delta: float) -> void:
+	_played += delta
+	var minutes: int = CLOCK[story.chapter] + int(_played / 60.0)
+	cat.paws.watch.set_clock("%02d:%02d" % [minutes / 60 % 24, minutes % 60])
+
+
+## Müzik olana göre değişir: kovalamaca, mini oyun, akşam ve gece, ya da evin sakin ezgisi.
+func _choose_music() -> void:
+	if nine.state == Nine.ANGRY:
+		_chase_music = CHASE_TAIL
+	if _chase_music > 0.0:
+		Music.play(&"kovalama", 0.35)
+	elif story.tracked and story.is_mini(story.tracked.id) and house.room_at(cat.global_position) == story.tracked.room:
+		Music.play(&"mini", 0.8)
+	elif gadgets.is_music_near() or nine.has_in_lap(cat):
+		Music.play(&"", 1.0)
+	elif Music.current != &"final" or not story.active.is_empty():
+		Music.play(&"gece" if story.chapter >= 3 else &"ev", 2.0)
+
+
+func _physics_process(delta: float) -> void:
+	_chase_music = maxf(0.0, _chase_music - delta)
+	if not story.running or Engine.get_physics_frames() % 30 != 0:
+		return
+	_choose_music()
+	# Bölümün odasına ilk girişte kart ve Lokma'nın sözleri.
+	var room: StringName = Story.CHAPTERS[story.chapter].room
+	if not _welcomed.has(room) and story.chapter > 0 and (house.room_at(cat.global_position) == room or room == &"gizli"):
+		_welcomed[room] = true
+		hud.show_card(tr("CHAPTER_CARD").format({n = story.chapter + 1}), "ROOM_" + String(room).to_upper())
+		for line: String in WELCOME.get(room, []):
+			lokma_says(line)
+
+
+func lokma_says(line: String, urgent := false) -> void:
+	hud.talk.say(&"NAME_LOKMA", tr(line), house.lokma, urgent)
+
+
+## Fanusa pati atılınca ya da ipucu istenince.
+func ask_for_hint() -> void:
+	_panics = _panics % 3 + 1
+	var mission := story.tracked
+	lokma_says("L_PANIC%d" % _panics if mission else ("L_FREE" if Save.finished else "L_IDLE"), true)
+	if mission:
+		lokma_says(mission.hint())
+
+
+# --- Görev duyuruları ---
+
+func _on_arrived(mission: Mission) -> void:
+	_queue.append(mission)
+	if not _telling:
+		_tell_next()
+
+
+func _tell_next() -> void:
+	# Duyurulmayı beklerken biten ya da kapatılan görev atlanır.
+	while _queue and (not is_instance_valid(_queue[0]) or _queue[0].is_done):
+		_queue.pop_front()
+	if _queue.is_empty():
+		_telling = false
+		return
+	_telling = true
+	_told = _queue.pop_front()
+	_show_on_watch(_told)
+	cat.paws.watch.buzz()
+	cat.paws.show_watch(BOX_AFTER + 1.2)
+	Input.start_joy_vibration(0, 0.4, 0.2, 0.35)
+	_later(BOX_AFTER, _drop_box)
+
+
+## Saate bakıldı; şimdi üstteki kutu "5 eşya kırma görevi geldi" der.
+func _drop_box() -> void:
+	if is_instance_valid(_told) and not _told.is_done:
+		var head := "TASK_KEY" if story.is_key(_told.id) else ("TASK_MINI" if story.is_mini(_told.id) else "TASK_NEW")
+		hud.tasks.announce(tr(head), _told.news(), "!", GOLD if head == "TASK_KEY" else TEAL)
+		hud.tasks.follow(story.tracked)
+		Sfx.play(&"gorev_yeni", cat.eye_position(), -8.0)
+		hud.learn_watch()
+	_later(NEXT_AFTER, _tell_next)
+
+
+func _show_on_watch(mission: Mission) -> void:
+	cat.paws.watch.show_mission(mission, story.active.find(mission), story.active.size())
+
+
+func _on_progressed(mission: Mission) -> void:
+	if mission == story.tracked:
+		_show_on_watch(mission)
+	elif not mission.is_done and mission.count > 0:
+		# İlerleyen görev öne geçer; oyuncu ne yaptığını görür.
+		story.track(mission)
+	hud.tasks.refresh()
+	if mission.count > 0 and mission.count < mission.goal and mission.ticks:
+		Sfx.play(&"gorev_adim", cat.eye_position(), -9.0, 0.9 + 0.3 * mission.count / mission.goal)
+
+
+func _on_retried(mission: Mission) -> void:
+	hud.tasks.announce(mission.title(), tr("TASK_RETRY"), "↻", RED, 2.4)
+
+
+func _on_tracked(mission: Mission) -> void:
+	_show_on_watch(mission)
+	if mission == null or not _telling:
+		hud.tasks.follow(mission)
+
+
+func _on_completed(mission: Mission) -> void:
+	Sfx.play(&"gorev_bitti", cat.eye_position(), -5.0)
+	Effects.confetti(house, cat.eye_position() + cat.look_direction() * 0.75 + Vector3.UP * 0.15, 60)
+	photos.snap(mission.id, mission.focus())
+	if mission.record() > 0.0:
+		var best := Save.beat(mission.id, mission.record())
+		hud.tasks.announce(tr("RECORD_NEW") if best else tr("TASK_DONE"), "%s  %s" % [mission.title(), mission.record_text()], "★", GOLD, 3.2)
+	elif story.is_key(mission.id) and mission.id != &"final":
+		hud.tasks.announce(tr("TASK_DONE"), tr("TASK_KEY_FOUND"), "✓", GOLD, 2.6)
+	else:
+		hud.tasks.announce(tr("TASK_DONE"), mission.title(), "✓", GOLD, 2.6)
+	if not story.is_key(mission.id) and not hud.talk.is_talking() and cat.global_position.distance_to(house.lokma.global_position) < 6.0 and randf() < 0.5:
+		_later(1.4, func() -> void: lokma_says(["L_PRAISE1", "L_PRAISE2", "L_PRAISE3"].pick_random()))
+
+
+# --- Bölümler ---
+
+func _on_chapter(index: int) -> void:
+	_played = 0.0
+	nine.chapter = index
+	if index > 0:
+		house.move_lokma(Story.CHAPTERS[index].room)
+
+
+func _on_room_opened(room: StringName) -> void:
+	# Kırmızı kapının arkasında kutu değil sürpriz vardır.
+	if room == &"gizli":
+		return
+	_later(2.8, func() -> void:
+		hud.tasks.announce(tr("ROOM_OPENED").format({room = tr("ROOM_" + String(room).to_upper())}), tr("CHAPTER_CARD").format({n = story.chapter + 1}), "", GOLD, 3.2))
+
+
+func found_button(id: String) -> void:
+	Save.add_button(id)
+	hud.tasks.announce(tr("BUTTON_FOUND").format({n = Save.buttons.size(), all = House.button_total()}), Closet.news(Save.buttons.size()), "", GOLD, 2.6)

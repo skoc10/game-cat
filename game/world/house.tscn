@@ -1,0 +1,205 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/house.gd" id="house"]
+[ext_resource type="Script" path="res://game/world/daylight.gd" id="daylight"]
+[ext_resource type="Script" path="res://game/world/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://assets/house/oda_salon.glb" id="oda_salon"]
+[ext_resource type="PackedScene" path="res://assets/house/oda_mutfak.glb" id="oda_mutfak"]
+[ext_resource type="PackedScene" path="res://assets/house/oda_hol.glb" id="oda_hol"]
+[ext_resource type="PackedScene" path="res://assets/house/oda_gizli.glb" id="oda_gizli"]
+[ext_resource type="PackedScene" path="res://assets/house/oda_banyo.glb" id="oda_banyo"]
+[ext_resource type="PackedScene" path="res://assets/house/oda_yatak.glb" id="oda_yatak"]
+[ext_resource type="PackedScene" path="res://assets/house/cephe.glb" id="cephe"]
+[ext_resource type="PackedScene" path="res://assets/house/kasalar.glb" id="kasalar"]
+[ext_resource type="PackedScene" path="res://assets/house/bahce.glb" id="bahce"]
+[ext_resource type="PackedScene" path="res://game/world/rooms/salon.tscn" id="salon"]
+[ext_resource type="PackedScene" path="res://game/world/rooms/mutfak.tscn" id="mutfak"]
+[ext_resource type="PackedScene" path="res://game/world/rooms/hol.tscn" id="hol"]
+[ext_resource type="PackedScene" path="res://game/world/rooms/gizli.tscn" id="gizli"]
+[ext_resource type="PackedScene" path="res://game/world/rooms/banyo.tscn" id="banyo"]
+[ext_resource type="PackedScene" path="res://game/world/rooms/yatak.tscn" id="yatak"]
+[ext_resource type="PackedScene" path="res://assets/house/kapi.glb" id="kapi"]
+[ext_resource type="PackedScene" path="res://assets/house/kapi_kilitli.glb" id="kapi_kilitli"]
+[ext_resource type="PackedScene" path="res://assets/house/kapi_giris.glb" id="kapi_giris"]
+[ext_resource type="PackedScene" path="res://assets/house/gecit_kapagi.glb" id="gecit_kapagi"]
+
+[sub_resource type="BoxOccluder3D" id="door_occluder"]
+size = Vector3(0.8, 1.99, 0.03)
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.42, 0.66, 0.9, 1)
+sky_horizon_color = Color(0.86, 0.91, 0.94, 1)
+ground_bottom_color = Color(0.36, 0.45, 0.28, 1)
+ground_horizon_color = Color(0.8, 0.86, 0.78, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.6
+ambient_light_energy = 0.6
+tonemap_mode = 4
+tonemap_exposure = 1.25
+ssao_enabled = true
+ssao_radius = 0.6
+ssao_intensity = 1.6
+sdfgi_enabled = true
+sdfgi_cascades = 2
+sdfgi_min_cell_size = 0.05
+sdfgi_use_occlusion = true
+sdfgi_bounce_feedback = 0.6
+sdfgi_energy = 1.6
+
+[node name="House" type="Node3D"]
+script = ExtResource("house")
+
+[node name="Shell" type="Node3D" parent="."]
+
+[node name="oda_salon" parent="Shell" instance=ExtResource("oda_salon")]
+
+[node name="oda_mutfak" parent="Shell" instance=ExtResource("oda_mutfak")]
+
+[node name="oda_hol" parent="Shell" instance=ExtResource("oda_hol")]
+
+[node name="oda_gizli" parent="Shell" instance=ExtResource("oda_gizli")]
+
+[node name="oda_banyo" parent="Shell" instance=ExtResource("oda_banyo")]
+
+[node name="oda_yatak" parent="Shell" instance=ExtResource("oda_yatak")]
+
+[node name="Cephe" parent="Shell" instance=ExtResource("cephe")]
+
+[node name="Kasalar" parent="Shell" instance=ExtResource("kasalar")]
+
+[node name="Bahce" parent="Shell" instance=ExtResource("bahce")]
+
+[node name="Rooms" type="Node3D" parent="."]
+
+[node name="Salon" parent="Rooms" instance=ExtResource("salon")]
+
+[node name="Mutfak" parent="Rooms" instance=ExtResource("mutfak")]
+
+[node name="Hol" parent="Rooms" instance=ExtResource("hol")]
+
+[node name="Gizli" parent="Rooms" instance=ExtResource("gizli")]
+
+[node name="Banyo" parent="Rooms" instance=ExtResource("banyo")]
+
+[node name="Yatak" parent="Rooms" instance=ExtResource("yatak")]
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="Salon" type="Node3D" parent="Doors"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.098, 0, -0.328)
+script = ExtResource("door")
+open_angle = 168.0
+
+[node name="Leaf" parent="Doors/Salon" instance=ExtResource("kapi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.048)
+tint = Color(0.36, 0.55, 0.53, 1)
+
+[node name="Occluder" type="OccluderInstance3D" parent="Doors/Salon/Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.412, 1.01, 0)
+occluder = SubResource("door_occluder")
+
+[node name="mutfak" type="Node3D" parent="Doors"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.098, 0, -4.006)
+script = ExtResource("door")
+open_angle = -168.0
+
+[node name="Leaf" parent="Doors/mutfak" instance=ExtResource("kapi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.048)
+tint = Color(0.87, 0.66, 0.3, 1)
+
+[node name="Occluder" type="OccluderInstance3D" parent="Doors/mutfak/Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.412, 1.01, 0)
+occluder = SubResource("door_occluder")
+
+[node name="banyo" type="Node3D" parent="Doors"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.902, 0, -2.339)
+script = ExtResource("door")
+open_angle = 168.0
+
+[node name="Leaf" parent="Doors/banyo" instance=ExtResource("kapi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.048)
+tint = Color(0.5, 0.68, 0.78, 1)
+
+[node name="Occluder" type="OccluderInstance3D" parent="Doors/banyo/Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.412, 1.01, 0)
+occluder = SubResource("door_occluder")
+
+[node name="yatak" type="Node3D" parent="Doors"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.902, 0, 0.828)
+script = ExtResource("door")
+open_angle = 168.0
+
+[node name="Leaf" parent="Doors/yatak" instance=ExtResource("kapi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.048)
+tint = Color(0.7, 0.6, 0.8, 1)
+
+[node name="Occluder" type="OccluderInstance3D" parent="Doors/yatak/Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.412, 1.01, 0)
+occluder = SubResource("door_occluder")
+
+[node name="gizli" type="Node3D" parent="Doors"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.97, 0, -5.661)
+script = ExtResource("door")
+open_angle = 102.0
+sign_text = "SIGN_NO_CATS"
+seconds = 2.2
+
+[node name="Leaf" parent="Doors/gizli" instance=ExtResource("kapi_kilitli")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Occluder" type="OccluderInstance3D" parent="Doors/gizli/Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.412, 1.01, 0)
+occluder = SubResource("door_occluder")
+
+[node name="Giris" type="Node3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.589, 0, 2.47)
+script = ExtResource("door")
+open_angle = 95.0
+
+[node name="Leaf" parent="Doors/Giris" instance=ExtResource("kapi_giris")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+tint = Color(0.33, 0.5, 0.36, 1)
+
+[node name="Occluder" type="OccluderInstance3D" parent="Doors/Giris/Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.412, 1.01, 0)
+occluder = SubResource("door_occluder")
+
+[node name="MutfakSalon" type="Node3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -2.5)
+script = ExtResource("door")
+open_angle = 0.0
+rise = 0.36
+seconds = 0.8
+
+[node name="Leaf" parent="Doors/MutfakSalon" instance=ExtResource("gecit_kapagi")]
+
+[node name="BanyoYatak" type="Node3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -1.5)
+script = ExtResource("door")
+open_angle = 0.0
+rise = 0.36
+seconds = 0.8
+
+[node name="Leaf" parent="Doors/BanyoYatak" instance=ExtResource("gecit_kapagi")]
+
+[node name="Paths" type="NavigationRegion3D" parent="."]
+
+[node name="Daylight" type="Node3D" parent="."]
+script = ExtResource("daylight")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Daylight"]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="Daylight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+light_angular_distance = 0.6
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 9.0

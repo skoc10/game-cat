@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[sub_resource type="Gradient" id="fade"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="dot"]
+gradient = SubResource("fade")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="dust"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.93, 0.9, 0.85, 0.3)
+albedo_texture = SubResource("dot")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("dust")
+size = Vector2(0.09, 0.09)
+
+[sub_resource type="Curve" id="grow"]
+_data = [Vector2(0, 0.4), 0.0, 1.8, 0, 0, Vector2(1, 1), 0.2, 0.0, 0, 0]
+
+[sub_resource type="CurveTexture" id="grow_texture"]
+curve = SubResource("grow")
+
+[sub_resource type="Gradient" id="alpha"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="alpha_texture"]
+gradient = SubResource("alpha")
+
+[sub_resource type="ParticleProcessMaterial" id="process"]
+emission_shape = 1
+emission_sphere_radius = 0.03
+direction = Vector3(0, 1, 0)
+spread = 85.0
+initial_velocity_min = 0.15
+initial_velocity_max = 0.6
+gravity = Vector3(0, -0.25, 0)
+damping_min = 0.8
+damping_max = 1.4
+scale_min = 0.6
+scale_max = 1.4
+scale_curve = SubResource("grow_texture")
+color_ramp = SubResource("alpha_texture")
+
+[node name="Puff" type="GPUParticles3D"]
+emitting = false
+amount = 14
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.95
+process_material = SubResource("process")
+draw_pass_1 = SubResource("quad")

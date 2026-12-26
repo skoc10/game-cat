@@ -1,0 +1,107 @@
+extends HouseCase
+## Tuşlara rastgele basan ama eşyalara meraklı bir oyuncu: birkaç saniyede bir rastgele bir eşyaya yönelir,
+## arada başka odaya geçer. Görevler gelir, Nine dolaşır, kovalar, yakalar. Kedi ve eşyalar evden çıkmamalı,
+## hiçbir hata olmamalı.
+## Daha uzun denemek için: RASTGELE_SANIYE=300 RASTGELE_TOHUM=4 godot ... -- test_random
+
+const HOLDABLE: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"sneak", &"jump", &"paw", &"bite"]
+## Kedi pencere denizliğine de çıkabilir; cam, duvar çizgisinin 17 cm dışındadır.
+const INSIDE := AABB(Vector3(-3.17, -0.05, -6.67), Vector3(12.34, 2.8, 9.34))
+## Kedi bu kadar sonra başka bir odada belirir (saniye).
+const MOVE_EVERY := 12.0
+
+
+func test_random_play_in_the_whole_house() -> void:
+	await _play(1)
+
+
+func test_random_play_with_another_seed() -> void:
+	await _play(7)
+
+
+func _play(number: int) -> void:
+	var seconds := float(OS.get_environment("RASTGELE_SANIYE")) if OS.has_environment("RASTGELE_SANIYE") else 60.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(OS.get_environment("RASTGELE_TOHUM")) if OS.has_environment("RASTGELE_TOHUM") else number
+	# Kırıkların saçılması da aynı tohumdan gelsin; hata bulunan koşu birebir tekrarlanabilsin.
+	seed(rng.seed)
+	Save.wipe()
+	Save.opening_seen = true
+	Save.chapter = 3
+	for i in 3:
+		Save.done.append_array(Story.CHAPTERS[i].missions)
+		Save.done.append(Story.CHAPTERS[i].key)
+	open_menu()
+	await wait(0.1)
+	main.play()
+	var highest := 0.0
+	var fastest := 0.0
+	var fastest_name := ""
+	var walked := 0.0
+	var last := cat.global_position
+	var count := {"touch": 0, "break": 0, "caught": 0}
+	var watched := {}
+	var goal: Variant = null
+	var tapped := &""
+	cat.paws.swatted.connect(func(_body: RigidBody3D) -> void: count.touch += 1)
+	cat.paws.pushed.connect(func() -> void: count.touch += 1)
+	cat.mouth.grabbed.connect(func(_item: Item) -> void: count.touch += 1)
+	nine.caught.connect(func(_who: Cat) -> void: count.caught += 1)
+	var rooms: Array[StringName] = [&"salon", &"mutfak", &"hol", &"banyo", &"yatak"]
+
+	for step in roundi(seconds * 10.0):
+		if step % roundi(MOVE_EVERY * 10.0) == 0 and cat.holder == null and not house.is_cat_locked_in():
+			var room: StringName = rooms[step / roundi(MOVE_EVERY * 10.0) % rooms.size()]
+			var spots: Array = house.rooms[room].get_node("Spots").get_children()
+			var spot: Spot = spots[rng.randi() % spots.size()]
+			cat.place(house.closest_floor(spot.global_position + spot.facing() * 0.4) + Vector3.UP * 0.05)
+			last = cat.global_position
+			goal = null
+		for action in HOLDABLE:
+			var chance := 0.75 if action == &"move_forward" else 0.25
+			if rng.randf() < 0.25:
+				send(action, rng.randf() < chance)
+		# Yetişebildiği bir şey görünce onunla oynar: çoğunlukla pati atar, bazen ağzına alır.
+		if tapped:
+			send(tapped, false)
+			tapped = &""
+		elif (cat.reach.target() or house.is_cat_locked_in()) and rng.randf() < 0.6:
+			tapped = &"jump" if house.hamper.locked else &"paw" if rng.randf() < 0.7 else &"bite"
+			send(tapped, true)
+		if step % 30 == 0 or not is_instance_valid(goal):
+			var near := house.items().filter(func(item: Item) -> bool: return item.global_position.distance_to(cat.global_position) < 3.0)
+			goal = near[rng.randi() % near.size()] if near else null
+		if is_instance_valid(goal):
+			var way: Vector3 = goal.center() - cat.eye_position()
+			var yaw := rad_to_deg(angle_difference(cat.head.rotation.y, atan2(-way.x, -way.z)))
+			var pitch := rad_to_deg(atan2(way.y, Vector2(way.x, way.z).length())) - cat.camera.rotation_degrees.x
+			cat.turn(Vector2(yaw, pitch) * 0.5 + Vector2(rng.randf_range(-25, 25), rng.randf_range(-15, 15)))
+		if cat.paws.reaching:
+			cat.paws.move_hand(Vector2(rng.randf_range(-0.05, 0.05), rng.randf_range(-0.06, 0.03)))
+		if rng.randf() < 0.002:
+			main.tidy()
+		for tick in 12:
+			await tree.physics_frame
+		if main.closet.visible:
+			main.closet._finish()
+		walked += minf(cat.global_position.distance_to(last), 1.0)
+		last = cat.global_position
+		highest = maxf(highest, cat.global_position.y)
+		if not INSIDE.has_point(cat.global_position) or not cat.global_position.is_finite():
+			check(false, "%.1f. saniyede kedi evden çıktı: %s" % [step / 10.0, cat.global_position])
+			return
+		for item in house.items():
+			if not watched.has(item):
+				watched[item] = true
+				item.broken.connect(func(_item: Item) -> void: count["break"] += 1)
+			if not INSIDE.grow(0.20).has_point(item.global_position):
+				check(false, "%.1f. saniyede %s evden çıktı: %s" % [step / 10.0, item.name, item.global_position])
+				return
+			if item.linear_velocity.length() > fastest:
+				fastest = item.linear_velocity.length()
+				fastest_name = "%s (%.1f. saniyede %s; kedi %s, Nine %s, %s)" % [item.name, step / 10.0, item.global_position, cat.global_position, nine.global_position, nine.state]
+	print("         rastgele oyun: %.0f sn, %.0f m yol, %d dokunuş, %d eşya kırıldı, %d kez yakalandı, en yüksek %.2f m, en hızlı eşya %s %.1f m/sn" % [
+			seconds, walked, count.touch, count["break"], count.caught, highest, fastest_name, fastest])
+	check(walked > seconds * 0.3, "kedi neredeyse hiç yürümedi: %.1f m" % walked)
+	check(count.touch > seconds * 0.1, "kedi eşyalara pek dokunamadı: %d kez" % count.touch)
+	check(fastest < 16.0, "bir eşya fırladı: %s %.1f m/sn" % [fastest_name, fastest])

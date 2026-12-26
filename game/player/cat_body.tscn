@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/player/cat_body.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/cat/govde.glb" id="model"]
+
+[node name="CatBody" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Model" parent="." instance=ExtResource("model")]

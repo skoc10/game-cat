@@ -1,0 +1,258 @@
+keys,tr,en
+M_SANGIR,Şangır Şungur,Crash and Tinkle
+M_SANGIR_DO,{n} eşya kır,Break {n} things
+M_SANGIR_NEW,{n} eşya kırma görevi geldi,New task: break {n} things
+M_SANGIR_HINT,"Raftaki vazolar, masadaki bardaklar... Yüksekten düşen kırılır! Halıya düşürme ama, orada sağlam kalıyorlar.","Vases on the shelf, glasses on the table... Whatever falls far breaks! Not onto the rug though, they survive there."
+M_KADIFE,Kadife İmza,Velvet Signature
+M_KADIFE_DO,{n} koltuğa tırnak izi bırak,Leave claw marks on {n} seats
+M_KADIFE_NEW,{n} koltuğu tırmalama görevi geldi,New task: scratch {n} seats
+M_KADIFE_HINT,"Yeşil kanepe, sarı koltuk, kırmızı koltuk. Dibine git, birkaç pati at!","The green sofa, the yellow chair, the red chair. Get close and swat a few times!"
+M_GALERI,Çarpık Galeri,Crooked Gallery
+M_GALERI_DO,Duvardaki {n} tabloyu yamult,Tilt {n} paintings on the wall
+M_GALERI_NEW,{n} tabloyu yamultma görevi geldi,New task: tilt {n} paintings
+M_GALERI_HINT,Dolapların ve koltukların üstünden zıplayınca tablolara patin yetişir.,Jump from the cabinets and chairs and your paw will reach the paintings.
+M_YUMAK,Yumak Felaketi,Yarn Disaster
+M_YUMAK_DO,Kırmızı yumağı {n} sandalyeye dola,Wind the red yarn around {n} chairs
+M_YUMAK_NEW,Yumağı {n} sandalyeye dolama görevi geldi,New task: wind the yarn around {n} chairs
+M_YUMAK_HINT,"Kırmızı yumağı ağzına al, sandalyelerin çevresinde birer tur at. İp arkandan gelir!",Pick up the red yarn and walk a circle around each chair. The thread follows you!
+M_VAZO,Vazo Dominosu,Vase Dominoes
+M_VAZO_DO,Raftaki {n} vazoyu art arda devir,Knock down {n} vases in a row
+M_VAZO_NEW,{n} vazoyu art arda devirme görevi geldi,New task: knock down {n} vases in a row
+M_VAZO_HINT,"Kanepenin arkasındaki rafa zıpla. Hepsi birkaç saniye içinde düşmeli, hiç durma!","Jump to the shelf behind the sofa. They must all fall within a few seconds, so don't stop!"
+M_SATRANC,Şah ve Mat,Checkmate
+M_SATRANC_DO,{n} satranç taşını yere it,Push {n} chess pieces to the floor
+M_SATRANC_NEW,{n} satranç taşını yere itme görevi geldi,New task: push {n} chess pieces off
+M_SATRANC_HINT,Nine hamlesini düşünürken taşları tek tek it. O kadar dalgın ki fark etmez... belki.,Push the pieces one by one while Nana is thinking. She is so dreamy she won't notice... maybe.
+M_SARKAC,Sarkaç Sörfü,Pendulum Surfing
+M_SARKAC_DO,Sarkacı yakala ve saati durdur,Catch the pendulum and stop the clock
+M_SARKAC_NEW,Ayaklı saati durdurma görevi geldi,New task: stop the grandfather clock
+M_SARKAC_HINT,"Ayaklı saatin önüne geç. Pati tuşunu basılı tut, sarkacı yakala ve bırakma!","Stand before the tall clock. Hold the paw button, catch the pendulum and don't let go!"
+M_KUCAK,Kucak Nöbeti,Lap Duty
+M_KUCAK_DO,Nine'nin kucağında {n} saniye mırla,Purr in Nana's lap for {n} seconds
+M_KUCAK_NEW,Nine'nin kucağında mırlama görevi geldi,New task: purr in Nana's lap
+M_KUCAK_HINT,Nine sallanan sandalyede örgü örüyor. Kucağına zıpla ve kıpırdamadan dur.,Nana is knitting in the rocking chair. Jump into her lap and stay still.
+M_SOBA,Soba Üstü,On the Stove
+M_SOBA_DO,Sobanın üstündeki anahtarı al,Take the key on top of the stove
+M_SOBA_NEW,Anahtar görevi geldi: sobanın üstüne bak,Key task: look on top of the stove
+M_SOBA_HINT,"Anahtar çalar saatin arkasında. Nine uyukluyor; kırma, dökme, yoksa uyanır!",The key is behind the alarm clock. Nana is napping; no crashing about or she'll wake up!
+M_KAPAK,Kapak Orkestrası,Pan Orchestra
+M_KAPAK_DO,Askıdaki {n} tavayı hızla indir,Quickly knock down the {n} hanging pans
+M_KAPAK_NEW,Askıdaki {n} tavayı indirme görevi geldi,New task: knock down {n} hanging pans
+M_KAPAK_HINT,"Tezgâha çık, ocağın üstündeki askıya art arda pati at. Yavaş kalırsan baştan başlarsın.",Get on the counter and swat the pans above the stove one after another. Too slow and you start over.
+M_PASTA,Pasta Müfettişi,Cake Inspector
+M_PASTA_DO,İki pastadan da birer ısırık al,Take a bite of both cakes
+M_PASTA_NEW,Soğuyan {n} pastayı ısırma görevi geldi,New task: bite {n} cooling cakes
+M_PASTA_HINT,"Pastalar pencere önündeki dolabın üstünde. Burnunu yaklaştır, ağız tuşuna bas.",The cakes are on the cabinet by the window. Get your nose close and press the bite button.
+M_UN,Un Hayaleti,Flour Ghost
+M_UN_DO,Una bulan ve Nine'yi korkut,Get covered in flour and scare Nana
+M_UN_NEW,Una bulanıp Nine'yi korkutma görevi geldi,New task: scare Nana as a flour ghost
+M_UN_HINT,"Un çuvalını tezgâhtan devir, bembeyaz ol. Sonra Nine'nin önüne geçip miyavla!",Tip the flour sack off the counter and turn white. Then get in front of Nana and meow!
+M_RECEL,Reçel İzi,Jam Prints
+M_RECEL_DO,Yere {n} reçelli pati izi bırak,Leave {n} jammy paw prints
+M_RECEL_NEW,Yere {n} reçelli pati izi bırakma görevi geldi,New task: leave {n} jammy paw prints
+M_RECEL_HINT,"Kırmızı reçel kavanozu evyenin yanında. Kır, üstüne bas, sonra dolaş dur.","The red jam jar is next to the sink. Break it, step in it and wander about."
+M_SUT,Süt Şelalesi,Milk Waterfall
+M_SUT_DO,Sütü yerdeki kâseye dök,Pour the milk into the bowl below
+M_SUT_NEW,Sütü yerdeki kâseye dökme görevi geldi,New task: pour the milk into the bowl
+M_SUT_HINT,"Süt sürahisi masanın kenarında, kâse tam altında. Patini uzat, yavaşça it!",The milk jug is at the table's edge with a bowl right below. Reach out and push slowly!
+M_KRUVASAN,Kruvasan Kaçakçılığı,Croissant Smuggling
+M_KRUVASAN_DO,{n} kruvasanı salondaki minderine taşı,Carry {n} croissants to your cushion
+M_KRUVASAN_NEW,{n} kruvasanı kaçırma görevi geldi,New task: smuggle {n} croissants
+M_KRUVASAN_HINT,Duvardaki kedi geçidi salona açılır. Nine seni ağzında kruvasanla görürse geri alır!,"The cat flap in the wall leads to the living room. If Nana sees you with one, she takes it back!"
+M_KASIK,Kaşık Servisi,Spoon Service
+M_KASIK_DO,Tahta kaşığı bulup Nine'ye götür,Find the wooden spoon and bring it to Nana
+M_KASIK_NEW,Nine'nin kaşığını bulma görevi geldi,New task: find Nana's wooden spoon
+M_KASIK_HINT,"Nine kaşığını düşürdü. Masanın altına bak, sonra ona götür.","Nana dropped her spoon. Look under the table, then bring it to her."
+M_RAF,En Üst Raf,The Top Shelf
+M_RAF_DO,Anahtarlı kavanozu en üst raftan düşür,Drop the jar with the key from the top shelf
+M_RAF_NEW,Anahtar görevi geldi: en üst rafa bak,Key task: look at the top shelf
+M_RAF_HINT,"Tezgâh, alçak raf, yan duvardaki raf, en üst raf. Sırayla zıpla, kavanozu aşağı it.","Counter, low shelf, side shelf, top shelf. Hop up one by one and push the jar down."
+M_KOPUK,Köpük Taşkını,Foam Flood
+M_KOPUK_DO,{n} şampuanı küvete devir,Drop {n} shampoos into the tub
+M_KOPUK_NEW,{n} şampuanı küvete devirme görevi geldi,New task: drop {n} shampoos into the tub
+M_KOPUK_HINT,"Şampuanlar küvetin yanındaki rafta. Ağzınla taşı, küvetin üstünde bırak.",The shampoos are on the rack by the tub. Carry them and let go above the tub.
+M_KAGIT,Kâğıt Maratonu,Paper Marathon
+M_KAGIT_DO,Tuvalet kâğıdını salona kadar aç,Unroll the toilet paper to the living room
+M_KAGIT_NEW,Tuvalet kâğıdını salona kadar açma görevi geldi,New task: unroll the paper to the living room
+M_KAGIT_HINT,Klozetin yanındaki ruloyu al ya da pati ata ata yuvarla. Holden geçip salona kadar git.,Take the roll by the toilet or bat it along. Go through the hall into the living room.
+M_ORDEK,Ördek Donanması,Duck Armada
+M_ORDEK_DO,{n} lastik ördeği küvete indir,Launch {n} rubber ducks in the tub
+M_ORDEK_NEW,{n} ördeği küvete indirme görevi geldi,New task: launch {n} ducks in the tub
+M_ORDEK_HINT,"Rafta, pencerenin önünde, yerde... Beşini de bul, ağzınla küvete taşı.","On the rack, by the window, on the floor... Find all five and carry them to the tub."
+M_BUGU,Buğulu İmza,Foggy Signature
+M_BUGU_DO,Buğulu aynaya pati izi bırak,Leave a paw print on the foggy mirror
+M_BUGU_NEW,Buğulu aynaya pati izi bırakma görevi geldi,New task: sign the foggy mirror
+M_BUGU_HINT,"Lavabonun musluğuna vur, sıcak su aynayı buğulasın. Sonra aynaya pati at.",Hit the sink's tap so hot water fogs the mirror. Then put your paw on the mirror.
+M_HAVLU,Havlu Dağı,Towel Mountain
+M_HAVLU_DO,"{n} havluyu yere at, birinin üstünde uyu",Drop {n} towels and nap on one
+M_HAVLU_NEW,Havlu dağında uyuma görevi geldi,New task: nap on towel mountain
+M_HAVLU_HINT,"Temiz havlular çamaşır makinesinin üstünde. Üçünü de yere at, birine çıkıp kıpırdama.","Clean towels are on the washing machine. Drop all three, step on one and stay still."
+M_DUS,Soğuk Duş,Cold Shower
+M_DUS_DO,Nine küveti silerken suyu aç,Turn on the water while Nana wipes the tub
+M_DUS_NEW,Nine'ye soğuk duş görevi geldi,New task: a cold shower for Nana
+M_DUS_HINT,"Nine küvete eğilsin, sen küvetin musluğuna pati at. Sonra da kaç!","Wait until Nana leans over the tub, then swat its tap. And run!"
+M_GOZLUK,Gözlük Servisi,Glasses Service
+M_GOZLUK_DO,Nine'nin gözlüğünü bulup götür,Find Nana's glasses and bring them to her
+M_GOZLUK_NEW,Nine'nin gözlüğünü bulma görevi geldi,New task: find Nana's glasses
+M_GOZLUK_HINT,"Gözlüksüz burnunun ucunu göremiyor. Kovanın oralara bak, sonra ona götür.","She can't see past her nose without them. Look around the bucket, then bring them to her."
+M_LAVABO,Lavabo Asansörü,Sink Elevator
+M_LAVABO_DO,Gidere düşen anahtarı suyla yükselt,Float the key up from the drain
+M_LAVABO_NEW,Anahtar görevi geldi: lavabonun içine bak,Key task: look inside the sink
+M_LAVABO_HINT,"Lavabonun musluğuna vur, su yükselsin. Anahtar da onunla yükselir.",Hit the sink's tap and let the water rise. The key rises with it.
+M_TUY,Tüy Fırtınası,Feather Storm
+M_TUY_DO,{n} yastığı parçala,Shred {n} pillows
+M_TUY_NEW,{n} yastığı parçalama görevi geldi,New task: shred {n} pillows
+M_TUY_HINT,"Yastıklara art arda pati at, tüyler uçuşsun! Beyaz olan Nine'nin, ona dokunma.","Swat the pillows until feathers fly! The white one is Nana's, leave it."
+M_SAPKA,Şapka Defilesi,Hat Parade
+M_SAPKA_DO,{n} şapkayı sırayla tak,Try on {n} hats
+M_SAPKA_NEW,{n} şapkayı takma görevi geldi,New task: try on {n} hats
+M_SAPKA_HINT,"Şapkayı ağzına al, başına geçsin. Sandık, puf, makyaj masası, raf ve sepet!","Bite a hat and it goes on your head. Chest, pouf, dressing table, shelf and basket!"
+M_ALARM,Alarm Sabotajı,Alarm Sabotage
+M_ALARM_DO,Çalar saati yatağın altına sakla,Hide the alarm clock under the bed
+M_ALARM_NEW,Çalar saati yatağın altına saklama görevi geldi,New task: hide the alarm clock under the bed
+M_ALARM_HINT,"Kırmızı saat komodinin üstünde. Ağzına al, yatağın altına bırak, çalmasını bekle.","The red clock is on the nightstand. Carry it under the bed, drop it and wait for the ring."
+M_BAVUL,Bavul Pususu,Suitcase Ambush
+M_BAVUL_DO,"Bavula saklan, Nine gelince fırla",Hide in the suitcase and jump out at Nana
+M_BAVUL_NEW,Bavulda pusuya yatma görevi geldi,New task: ambush from the suitcase
+M_BAVUL_HINT,Açık bavula gir ve çömel. Nine yaklaşınca zıpla!,"Get into the open suitcase and crouch. When Nana comes close, jump!"
+M_OTEKI,Öteki Kedi,The Other Cat
+M_OTEKI_DO,Aynadaki kediye {n} kez pati at,Swat the cat in the mirror {n} times
+M_OTEKI_NEW,Aynadaki kediye meydan okuma görevi geldi,New task: challenge the cat in the mirror
+M_OTEKI_HINT,"Pufa, oradan makyaj masasına çık. Aynadaki kedi sana bakıyor!",Hop on the pouf and then the dressing table. The cat in the mirror is staring at you!
+M_DOLAP,Dolap Dağcısı,Wardrobe Climber
+M_DOLAP_DO,Dolabın tepesinden {n} kutuyu düşür,Push {n} boxes off the wardrobe
+M_DOLAP_NEW,Dolabın tepesinden {n} kutu düşürme görevi geldi,New task: push {n} boxes off the wardrobe
+M_DOLAP_HINT,Kapının yanındaki raftan dolabın tepesine zıplayabilirsin.,You can leap onto the wardrobe from the shelf by the door.
+M_BATTANIYE,Battaniye,The Blanket
+M_BATTANIYE_DO,Üşüyen Nine'nin üstünü ört,"Cover Nana, she is cold"
+M_BATTANIYE_NEW,Üşüyen Nine'yi örtme görevi geldi,"New task: cover Nana, she is cold"
+M_BATTANIYE_HINT,"Battaniye sandığın üstünde. Ucundan tut, yatağa kadar sürükle.",The blanket is on the chest. Grab its edge and drag it to the bed.
+M_YASTIK,Yastık Altı,Under the Pillow
+M_YASTIK_DO,Yastığın altındaki anahtarı sessizce al,Quietly take the key under the pillow
+M_YASTIK_NEW,Anahtar görevi geldi: Nine'nin yastığına bak,Key task: look at Nana's pillow
+M_YASTIK_HINT,Yatağa çık ve sinsice yürü. Koşarsan ya da bir şey düşürürsen uyanır!,"Get on the bed and sneak. If you run or drop something, she'll wake up!"
+M_FINAL,Kedi Giremez,No Cats Allowed
+M_FINAL_DO,Kırmızı kapıdaki {n} kilidi aç,Open the {n} locks on the red door
+M_FINAL_NEW,Kırmızı kapıyı açma görevi geldi,New task: open the red door
+M_FINAL_HINT,"Dört anahtar da sende! Holün ucundaki kırmızı kapıya git, kilitlere pati at.",You have all four keys! Go to the red door at the end of the hall and swat the locks.
+M_LAV,Yer Lav,The Floor Is Lava
+M_LAV_DO,Yere değmeden {n} saniye dolaş,Move around for {n} seconds without touching the floor
+M_LAV_NEW,Mini oyun geldi: Yer Lav,Mini game: The Floor Is Lava
+M_LAV_HINT,"Mobilyadan mobilyaya zıpla. Bir yerde uzun durma, sayaç durur!",Leap from furniture to furniture. Don't sit still or the counter stops!
+M_BOWLING,Elma Bowlingi,Apple Bowling
+M_BOWLING_DO,Elmayla {n} lobutu devir,Knock down {n} pins with apples
+M_BOWLING_NEW,Mini oyun geldi: Elma Bowlingi,Mini game: Apple Bowling
+M_BOWLING_HINT,"Lobutlar holde. Elmayı ağzına al, tuşu basılı tutup fırlat!","The pins are in the hall. Pick up an apple, hold the button and throw!"
+M_PIST,Sabun Pisti,Soap Rink
+M_PIST_DO,Islak zeminde {n} metre kay,Slide {n} meters on the wet floor
+M_PIST_NEW,Mini oyun geldi: Sabun Pisti,Mini game: Soap Rink
+M_PIST_HINT,"Koş ve sabunlu suya zıpla, sonra hiçbir tuşa basma!","Run, jump onto the soapy water and let go of everything!"
+M_ISIK,Işık Avı,Light Hunt
+M_ISIK_DO,Işık lekesini {n} kez yakala,Catch the light spot {n} times
+M_ISIK_NEW,Mini oyun geldi: Işık Avı,Mini game: Light Hunt
+M_ISIK_HINT,Duvarda ve yerde gezen lekeye pati at. Kaçmadan yakala!,Swat the spot that wanders over the walls and floor before it slips away!
+TASK_NEW,Yeni görev!,New task!
+TASK_DONE,Görev tamam!,Task done!
+TASK_KEY,Anahtar görevi!,Key task!
+TASK_MINI,Mini oyun!,Mini game!
+TASK_RETRY,"Olmadı, yeniden dene","Not quite, try again"
+TASK_NONE,Yeni görev bekleniyor,Waiting for a new task
+TASK_KEY_FOUND,Anahtar sende!,You got the key!
+ROOM_SALON,Salon,Living Room
+ROOM_MUTFAK,Mutfak,Kitchen
+ROOM_HOL,Hol,Hallway
+ROOM_BANYO,Banyo,Bathroom
+ROOM_YATAK,Yatak Odası,Bedroom
+ROOM_GIZLI,Kırmızı Kapı,The Red Door
+CHAPTER_CARD,{n}. Bölüm,Chapter {n}
+ROOM_OPENED,{room} açıldı!,{room} is open!
+BUTTON_FOUND,Parlak düğme {n}/{all},Shiny button {n}/{all}
+BUTTON_KEEP,Kıyafet dolabın için topla!,Collect them for your wardrobe!
+BUTTON_ALL,Hepsini buldun!,You found them all!
+BUTTON_NEXT,"Yeni kıyafete {n} düğme kaldı","{n} more for new clothes"
+BUTTON_UNLOCKED,Dolabında yeni: {what},New in your wardrobe: {what}
+RECORD_NEW,Yeni rekor!,New record!
+SECONDS_LEFT,{n} sn,{n} s
+RECORD_THROWS,{n} atışta,in {n} throws
+RECORD_SECONDS,{n} saniyede,in {n} seconds
+RECORD_METERS,{n} metre,{n} metres
+NAME_LOKMA,Lokma,Morsel
+NAME_NINE,Pamuk Nine,Nana Cotton
+SIGN_NO_CATS,"KEDİ
+GİREMEZ","NO CATS
+ALLOWED"
+L_HELLO1,"Pşşt! Hey, tüylü! Ben Lokma. Dur, dur, beni yeme!","Psst! Hey, fluffy! I'm Morsel. Wait, wait, don't eat me!"
+L_HELLO2,Sana bir sır vereyim: Holün ucundaki kırmızı kapının ardında dünyanın EN BÜYÜK balığı var!,Let me tell you a secret: behind the red door in the hall is the BIGGEST fish in the world!
+L_HELLO3,"Nine dört anahtarı odalarda unuttu. Sen ortalığı karıştır, anahtarlar ortaya çıksın.",Nana forgot the four keys around the rooms. Stir things up and the keys will show.
+L_HELLO4,"Görevler kolundaki saate düşecek. Bak, ilki geliyor...","Tasks will arrive on the watch on your wrist. Look, here comes the first..."
+L_MUTFAK1,"Mutfak... Bir balığın en sevmediği oda. O tencereye bakma, bana bak!","The kitchen... a fish's least favourite room. Don't look at that pot, look at me!"
+L_MUTFAK2,İkinci anahtar buralarda. Çabuk ol da çıkalım!,The second key is around here. Hurry so we can leave!
+L_BANYO1,"Oh, nihayet su! Burada rahatım. Sen pek değilsin galiba?","Ah, water at last! I'm at home here. You're not, I guess?"
+L_BANYO2,"Üçüncü anahtar bu odada. Islanmamaya çalış, tüylü.","The third key is in this room. Try to stay dry, fluffy."
+L_YATAK1,Şşş... Burası Nine'nin yatak odası. Son anahtar burada.,Shh... This is Nana's bedroom. The last key is here.
+L_YATAK2,Dev balığa az kaldı! Yani... kesin oradadır. Kesin!,We're close to the giant fish! I mean... it's definitely there. Definitely!
+L_FINAL1,Dört anahtar tamam! Şey... o dev balık... umarım... yani kesin içeride!,All four keys! Um... that giant fish... I hope... I mean it's surely inside!
+L_PARTY1,Aa! Gerçekten balık varmış! Hem de... pastadan!,Oh! There really was a fish! And it's... a cake!
+L_PARTY2,Ben zaten biliyordum. Tabii ki biliyordum.,I knew it all along. Of course I did.
+L_PANIC1,"AAA! Yeme beni! Tamam, tamam, söylüyorum:","AAAH! Don't eat me! Fine, fine, I'll tell you:"
+L_PANIC2,Cam! Cam var arada! Dinle bak:,Glass! There's glass between us! Listen:
+L_PANIC3,"Pati atma, başım dönüyor! İpucu mu? Al sana ipucu:","Stop swatting, I'm dizzy! A hint? Here's a hint:"
+L_IDLE,"Şimdilik görev yok. Biraz bekle, aklıma mutlaka bir yaramazlık gelir.","No task right now. Wait a bit, I'll surely think of some mischief."
+L_PRAISE1,"Harikaydı! Beni yemekten iyidir, değil mi?","That was great! Better than eating me, right?"
+L_PRAISE2,"Sen bir sanatçısın, tüylü!","You're an artist, fluffy!"
+L_PRAISE3,Nine bunu görünce ne yapacak acaba...,I wonder what Nana will do when she sees this...
+L_FREE,"Ev senin, tüylü. İstediğini devir!","The house is yours, fluffy. Knock over whatever you like!"
+N_CURIOUS1,O ses de neydi?,What was that noise?
+N_CURIOUS2,Rüzgâr mı acaba?,Was that the wind?
+N_CURIOUS3,Yine mi bir şey düştü?,Did something fall again?
+N_LOOK1,Bunu ben mi devirdim?,Did I knock this over?
+N_LOOK2,Hmm... Yaşlılık işte.,"Hmm... old age, I suppose."
+N_LOOK3,"Dur bakayım, burada ne olmuş?","Let me see, what happened here?"
+N_WARN1,"Pamuğum, yapma bakayım!","Now now, sweetie, don't!"
+N_WARN2,"Seni görüyorum, haylaz!","I can see you, rascal!"
+N_ANGRY1,Ama bu kadarı da fazla!,That's quite enough!
+N_ANGRY2,"Gel buraya, haylaz!","Come here, you rascal!"
+N_ANGRY3,Yakalarsam görürsün!,Just you wait till I catch you!
+N_FORGOT1,Ben... ne yapıyordum?,Now... what was I doing?
+N_FORGOT2,Bu süpürge neden elimde?,Why am I holding this broom?
+N_FORGOT3,Neden koşuyordum ben?,Why was I running?
+N_CAUGHT1,Yakaladım seni! Biraz burada düşün.,Got you! Have a little think in here.
+N_CAUGHT2,Hop! Doğru kutuya.,Hop! Straight into the carrier.
+N_CAUGHT3,Hop! Çorapların yanına.,Hop! In with the socks.
+N_SOFT1,"Canım benim, ne tatlısın sen.","Oh my dear, how sweet you are."
+N_SOFT2,Sana nasıl kızayım ki?,How could I be cross with you?
+N_BOO1,AY! Hayalet!,EEK! A ghost!
+N_BOO2,Ay! Yüreğime indi!,Oh! You scared me to bits!
+N_COLD,Brrr! Buz gibi!,Brrr! It's freezing!
+N_SPOON,"Aa, kaşığım! Aferin sana!","Oh, my spoon! Good kitty!"
+N_GLASSES,Gözlüğüm! Dünya varmış!,My glasses! I can see again!
+N_BLIND,Gözlüğüm nerede benim?,Where are my glasses?
+N_LOSTSPOON,Kaşığım nereye gitti?,Where did my spoon go?
+N_WAKE,Hı? Ne oldu?,Huh? What happened?
+N_CROISSANT,O benim kruvasanım!,That's my croissant!
+N_CLOCK,Saat durdu mu ne?,Has the clock stopped?
+N_CHESS,Burada bir at yok muydu?,Wasn't there a knight here?
+N_PARTY1,"Sürpriz! İyi ki geldin, {name}!","Surprise! I'm so glad you came, {name}!"
+N_PARTY2,Bir yıl önce bugün geldin kapıma.,You came to my door a year ago today.
+N_PARTY3,Kapıları bu yüzden kapatmıştım. Sen her şeyi görmeden duramıyorsun ki!,That's why I closed the doors. You just can't leave anything alone!
+ESCAPE_HINT,"Pati at, kapağı aç!",Swat the door open!
+ESCAPE_HINT_BASKET,"Zıpla, kapağı aç!",Jump to pop the lid open!
+CAT_NO_NAME,tüylüm,fluffy
+CARD_PARTY1,Bir yıl önce bugün,A year ago today
+CARD_PARTY2,İyi ki geldin!,So glad you came!
+OPEN_NIGHT,Yağmurlu bir geceydi...,It was a rainy night...
+OPEN_HINT,"Kapıya miyavla: F  (ya da pati at)","Meow at the door: F  (or swat it)"
+OPEN_NINE1,"Aa! Sen de kimsin? Sırılsıklam olmuşsun!","Oh! Who are you? You're soaking wet!"
+OPEN_NINE2,"Gel bakayım içeri, üşüteceksin.","Come inside, you'll catch a cold."
+OPEN_NAME,"Peki, adın ne olsun senin?","Now, what shall we call you?"
+OPEN_NAME_HINT,Kedinin adı,The cat's name
+OPEN_WELCOME,"Hoş geldin, {name}!","Welcome home, {name}!"
+OPEN_YEAR1,Aradan neredeyse bir yıl geçti.,Almost a year went by.
+OPEN_YEAR2,Ev artık senin.,The house is yours now.
+OPEN_MORNING1,Sonra bir sabah...,Then one morning...
+OPEN_MORNING2,Bütün kapılar kapandı!,Every door was shut!
+N_SPOON_CHASE,"Süpürgemi kaptım! Bu... kaşık mı? Olsun!","Got my broom! Is this... a spoon? It'll do!"
+N_PHONE1,"Telefon! Geliyorum, geliyorum!","The phone! Coming, coming!"
+N_PHONE2,"Alo? Alo! Ses yok... Kedi sesi mi o?","Hello? Hello! Nobody there... was that a cat?"
+N_PHONE3,"Alo? Yanlış numara mı? Olsun, nasılsın evladım?","Hello? Wrong number? Never mind, how are you, dear?"
+N_PHONE4,"Alo, Ayşe? Kapattı mı bu yine?","Hello, Rose? Did she hang up again?"

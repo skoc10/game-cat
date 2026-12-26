@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/props/yuvarlak_hali.glb" id="yuvarlak_hali"]
+[ext_resource type="PackedScene" path="res://assets/props/parti_masasi.glb" id="parti_masasi"]
+[ext_resource type="PackedScene" path="res://assets/props/balik_pasta.glb" id="balik_pasta"]
+[ext_resource type="PackedScene" path="res://assets/props/yuvarlak_sehpa.glb" id="yuvarlak_sehpa"]
+[ext_resource type="PackedScene" path="res://assets/props/kedi_evi.glb" id="kedi_evi"]
+[ext_resource type="PackedScene" path="res://assets/props/balonlar.glb" id="balonlar"]
+[ext_resource type="PackedScene" path="res://assets/props/koltuk.glb" id="koltuk"]
+[ext_resource type="PackedScene" path="res://assets/house/flama.glb" id="flama"]
+[ext_resource type="PackedScene" path="res://assets/house/perde_kapali.glb" id="perde_kapali"]
+[ext_resource type="PackedScene" path="res://assets/house/avize.glb" id="avize"]
+[ext_resource type="Script" path="res://game/world/spot.gd" id="spot"]
+[ext_resource type="Script" path="res://game/world/tinted.gd" id="tinted"]
+
+[node name="Gizli" type="Node3D"]
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Marks" type="Node3D" parent="."]
+
+[node name="Buttons" type="Node3D" parent="."]
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="YuvarlakHali1" parent="." instance=ExtResource("yuvarlak_hali")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.98, 0, -5.34)
+tint = Color(0.8, 0.33, 0.27, 1)
+
+[node name="PastaMasasi" parent="." instance=ExtResource("parti_masasi")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.98, 0, -5.55)
+tint = Color(0.8, 0.33, 0.27, 1)
+
+[node name="BalikPasta" parent="." instance=ExtResource("balik_pasta")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.02, 0.3, -5.55)
+
+[node name="YuvarlakSehpa1" parent="." instance=ExtResource("yuvarlak_sehpa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.03, 0, -6.14)
+
+[node name="KediEvi" parent="." instance=ExtResource("kedi_evi")]
+transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, 8.41, 0, -5.93)
+tint = Color(0.25, 0.56, 0.58, 1)
+
+[node name="Balonlar1" parent="." instance=ExtResource("balonlar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.38, 0, -6.18)
+
+[node name="Balonlar2" parent="." instance=ExtResource("balonlar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, -4.3)
+
+[node name="Balonlar3" parent="." instance=ExtResource("balonlar")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.67, 0, -6.12)
+
+[node name="Koltuk1" parent="." instance=ExtResource("koltuk")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.43, 0, -4.55)
+tint = Color(0.8, 0.33, 0.27, 1)
+
+[node name="Flama9" parent="Decor" instance=ExtResource("flama")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.05, 2.42, -6.36)
+
+[node name="Flama10" parent="Decor" instance=ExtResource("flama")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.05, 2.42, -6.36)
+
+[node name="Flama11" parent="Decor" instance=ExtResource("flama")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.1, 2.42, -4.12)
+
+[node name="Flama12" parent="Decor" instance=ExtResource("flama")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 2.42, -4.12)
+
+[node name="Lokma" type="Marker3D" parent="Marks"]
+transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, 6.03, 0.5, -6.14)
+
+[node name="Party" type="Marker3D" parent="Spots"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.74, 0, -5.4)
+script = ExtResource("spot")
+action = &"idle"
+seat_height = 0
+
+[node name="Curtain15" parent="Decor" instance=ExtResource("perde_kapali")]
+transform = Transform3D(0.98, 0, 0, 0, 0.74, 0, 0, 0, 1, 7.2, 2.15, -6.335)
+script = ExtResource("tinted")
+tint = Color(0.45, 0.24, 0.37, 1)
+
+[node name="Lamp" parent="Decor" instance=ExtResource("avize")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.06, 2.6, -5.34)
+script = ExtResource("tinted")
+tint = Color(0.8, 0.33, 0.27, 1)

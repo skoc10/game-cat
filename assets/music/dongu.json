@@ -1,0 +1,37 @@
+{
+  "ev": {
+    "dongu": true,
+    "bas": 3.45,
+    "son": 86.928254
+  },
+  "kovalama": {
+    "dongu": true,
+    "bas": 3.52,
+    "son": 43.52
+  },
+  "gece": {
+    "dongu": true,
+    "bas": 3.36,
+    "son": 63.36
+  },
+  "menu": {
+    "dongu": true,
+    "bas": 3.7,
+    "son": 59.084626
+  },
+  "final": {
+    "dongu": true,
+    "bas": 3.84,
+    "son": 49.554286
+  },
+  "mini": {
+    "dongu": true,
+    "bas": 3.74,
+    "son": 31.566077
+  },
+  "opening": {
+    "dongu": false,
+    "bas": 0.0,
+    "son": 32.740136
+  }
+}

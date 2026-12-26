@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/player/cat.gd" id="cat"]
+[ext_resource type="Script" path="res://game/player/reach.gd" id="reach"]
+[ext_resource type="Script" path="res://game/player/paws.gd" id="paws"]
+[ext_resource type="Script" path="res://game/player/mouth.gd" id="mouth"]
+[ext_resource type="PackedScene" path="res://assets/cat/pati.glb" id="paw"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+resource_local_to_scene = true
+radius = 0.1
+height = 0.28
+
+[sub_resource type="PhysicsMaterial" id="slippery"]
+friction = 0.15
+
+[sub_resource type="SphereShape3D" id="hand"]
+radius = 0.028
+
+[node name="Cat" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 33
+platform_floor_layers = 0
+safe_margin = 0.002
+script = ExtResource("cat")
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+shape = SubResource("body")
+
+[node name="Pusher" type="AnimatableBody3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+physics_material_override = SubResource("slippery")
+sync_to_physics = false
+
+[node name="Body" type="CollisionShape3D" parent="Pusher"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+shape = SubResource("body")
+
+[node name="Head" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+current = true
+fov = 65.0
+near = 0.02
+far = 60.0
+
+[node name="Reach" type="ShapeCast3D" parent="Head/Camera3D"]
+script = ExtResource("reach")
+
+[node name="Mouth" type="Node3D" parent="Head/Camera3D"]
+script = ExtResource("mouth")
+
+[node name="Paws" type="Node3D" parent="Head/Camera3D"]
+script = ExtResource("paws")
+
+[node name="Right" parent="Head/Camera3D/Paws" instance=ExtResource("paw")]
+
+[node name="Left" parent="Head/Camera3D/Paws" instance=ExtResource("paw")]
+
+[node name="Hand" type="RigidBody3D" parent="Head/Camera3D/Paws"]
+physics_interpolation_mode = 1
+top_level = true
+collision_layer = 0
+collision_mask = 0
+mass = 0.28
+physics_material_override = SubResource("slippery")
+gravity_scale = 0.0
+can_sleep = false
+lock_rotation = true
+freeze = true
+freeze_mode = 1
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 4
+
+[node name="Shape" type="CollisionShape3D" parent="Head/Camera3D/Paws/Hand"]
+shape = SubResource("hand")
+
+[node name="Scrape" type="AudioStreamPlayer3D" parent="Head/Camera3D/Paws/Hand"]
+volume_db = -60.0
+unit_size = 2.5
+bus = &"Oda"

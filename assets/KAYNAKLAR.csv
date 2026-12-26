@@ -1,0 +1,456 @@
+dosya,ad,sahip,lisans,kaynak,degisiklik
+audio/adim_1.wav,Adım 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/adim_2.wav,Adım 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/adim_3.wav,Adım 3,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/adim_4.wav,Adım 4,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/adim_5.wav,Adım 5,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/adim_yumusak_1.wav,Halıda adım 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/adim_yumusak_2.wav,Halıda adım 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/adim_yumusak_3.wav,Halıda adım 3,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/agiz_al_1.wav,Ağızla tutma 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/agiz_al_2.wav,Ağızla tutma 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/agiz_birak_1.wav,Ağızdan bırakma 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/agiz_birak_2.wav,Ağızdan bırakma 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/ahsap_vur_1.wav,Ahşap vuruşu 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/ahsap_vur_2.wav,Ahşap vuruşu 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/ahsap_vur_3.wav,Ahşap vuruşu 3,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/ahsap_vur_4.wav,Ahşap vuruşu 4,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/alarm_1.wav,Çift çanlı çalar saat 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/alkis_1.wav,Alkış 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/alkis_2.wav,Alkış 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/anahtar_1.wav,Anahtar şıngırtısı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/balon_1.wav,Balon patlaması 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/cam_kir_1.wav,Glass burst,Joseph Sardin,CC0-1.0,https://bigsoundbank.com/glass-burst-s0148.html,"kırpıldı, ses düzeyi eşitlendi"
+audio/cam_kir_2.wav,Broken glass of champagne,Joseph Sardin,CC0-1.0,https://bigsoundbank.com/broken-glass-of-champagne-s1591.html,"kırpıldı, ses düzeyi eşitlendi"
+audio/cam_vur_1.wav,Cam vuruşu 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/cam_vur_2.wav,Cam vuruşu 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/cam_vur_3.wav,Cam vuruşu 3,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/cam_vur_4.wav,Cam vuruşu 4,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/deklansor_1.wav,Fotoğraf makinesi deklanşörü 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/dugme_1.wav,Parlak düğme bulundu 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/dugme_2.wav,Parlak düğme bulundu 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/gicirda_1.wav,Sallanan sandalye gıcırtısı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/giy_1.wav,Giysi hışırtısı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/giy_2.wav,Giysi hışırtısı 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/giy_3.wav,Giysi hışırtısı 3,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/gok_1.wav,Gök gürültüsü 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/gok_2.wav,Gök gürültüsü 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/gorev_adim_1.wav,Görev ilerledi 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/gorev_bitti_1.wav,Görev bitti çıngırağı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/gorev_yeni_1.wav,Yeni görev pırıltısı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/inis_1.wav,Yere iniş 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/inis_2.wav,Yere iniş 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/inis_3.wav,Yere iniş 3,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/isir_1.wav,Pastadan ısırık 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/isir_2.wav,Pastadan ısırık 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/kabarcik_1.wav,Kabarcık 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/kabarcik_2.wav,Kabarcık 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/kabarcik_3.wav,Kabarcık 3,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/kagit_ac_1.wav,Kâğıt rulosu açılıyor 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/kagit_ac_2.wav,Kâğıt rulosu açılıyor 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/kagit_vur_1.wav,Kâğıt vuruşu 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/kagit_vur_2.wav,Kâğıt vuruşu 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/kagit_vur_3.wav,Kâğıt vuruşu 3,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/kapi_ac_1.wav,Kapı açılışı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/kapi_ac_2.wav,Kapı açılışı 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/kapi_kapan_1.wav,Kapı kapanışı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/kapi_tikla_1.wav,Kapı tıklatma 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/kilit_1.wav,Asma kilit düşüyor 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/kilit_2.wav,Asma kilit düşüyor 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/konfeti_1.wav,Konfeti 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/kopuk_1.wav,Köpük fışırtısı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/lokma_konus_1.wav,Lokma konuşma hecesi 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/lokma_konus_2.wav,Lokma konuşma hecesi 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/lokma_konus_3.wav,Lokma konuşma hecesi 3,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/lokma_konus_4.wav,Lokma konuşma hecesi 4,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/lokma_konus_5.wav,Lokma konuşma hecesi 5,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/lokma_konus_6.wav,Lokma konuşma hecesi 6,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/lokma_konus_7.wav,Lokma konuşma hecesi 7,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/lokma_konus_8.wav,Lokma konuşma hecesi 8,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/lokma_panik_1.wav,Lokma telaşlanıyor 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/lokma_panik_2.wav,Lokma telaşlanıyor 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/menu_gez_1.wav,Menü gezinme 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/menu_sec_1.wav,Menü seçme 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/metal_vur_1.wav,Metal vuruşu 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/metal_vur_2.wav,Metal vuruşu 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/metal_vur_3.wav,Metal vuruşu 3,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/metal_vur_4.wav,Metal vuruşu 4,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/mirilti_1.wav,Kedi mırlaması 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/miyav_1.wav,Little meow of a cat,Joseph Sardin,CC0-1.0,https://bigsoundbank.com/little-meow-of-a-cat-s0494.html,"kırpıldı, ses düzeyi eşitlendi"
+audio/miyav_2.wav,Little meow of a cat 3,Joseph Sardin,CC0-1.0,https://bigsoundbank.com/little-meow-of-a-cat-3-s1473.html,"kırpıldı, ses düzeyi eşitlendi"
+audio/miyav_3.wav,Meow cat 1,Joseph Sardin,CC0-1.0,https://bigsoundbank.com/meow-cat-1-s1889.html,"kırpıldı, ses düzeyi eşitlendi"
+audio/nine_adim_1.wav,Nine terlik adımı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_adim_2.wav,Nine terlik adımı 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_adim_3.wav,Nine terlik adımı 3,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_adim_4.wav,Nine terlik adımı 4,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_gul_1.wav,Nine kıkırdıyor 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_gul_2.wav,Nine kıkırdıyor 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_hmm_1.wav,Nine düşünüyor 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_hmm_2.wav,Nine düşünüyor 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_horla_1.wav,Nine horluyor 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_kizgin_1.wav,Nine söyleniyor 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_kizgin_2.wav,Nine söyleniyor 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_kizgin_3.wav,Nine söyleniyor 3,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_kizgin_4.wav,Nine söyleniyor 4,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_konus_1.wav,Nine konuşma hecesi 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_konus_10.wav,Nine konuşma hecesi 10,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_konus_2.wav,Nine konuşma hecesi 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_konus_3.wav,Nine konuşma hecesi 3,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_konus_4.wav,Nine konuşma hecesi 4,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_konus_5.wav,Nine konuşma hecesi 5,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_konus_6.wav,Nine konuşma hecesi 6,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_konus_7.wav,Nine konuşma hecesi 7,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_konus_8.wav,Nine konuşma hecesi 8,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_konus_9.wav,Nine konuşma hecesi 9,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_mirilda_1.wav,Nine ezgi mırıldanıyor 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_sasir_1.wav,Nine şaşırıyor 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_sasir_2.wav,Nine şaşırıyor 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/nine_sasir_3.wav,Nine şaşırıyor 3,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/ordek_1.wav,Lastik ördek 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/ordek_2.wav,Lastik ördek 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/ordek_3.wav,Lastik ördek 3,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/pati_savur_1.wav,Pati savurma 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/pati_savur_2.wav,Pati savurma 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/pati_savur_3.wav,Pati savurma 3,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/pati_vur_1.wav,Pati vuruşu 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/pati_vur_2.wav,Pati vuruşu 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/pati_vur_3.wav,Pati vuruşu 3,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/plastik_vur_1.wav,Plastik vuruşu 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/plastik_vur_2.wav,Plastik vuruşu 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/plastik_vur_3.wav,Plastik vuruşu 3,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/radyo_1.wav,Cızırtılı eski radyo 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/saat_dit_1.wav,Kol saati dıt dıt 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/saat_titre_1.wav,Kol saati titreşimi 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/sarkac_dur_1.wav,Sarkaç duruyor 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/seramik_kir_1.wav,Broken plate 1,Joseph Sardin,CC0-1.0,https://bigsoundbank.com/broken-plate-1-s1643.html,"kırpıldı, ses düzeyi eşitlendi"
+audio/seramik_kir_2.wav,Broken plate 2,Joseph Sardin,CC0-1.0,https://bigsoundbank.com/broken-plate-2-s1644.html,"kırpıldı, ses düzeyi eşitlendi"
+audio/seramik_kir_3.wav,Broken plate 3,Joseph Sardin,CC0-1.0,https://bigsoundbank.com/broken-plate-3-s1645.html,"kırpıldı, ses düzeyi eşitlendi"
+audio/seramik_kir_4.wav,Broken plate 7,Joseph Sardin,CC0-1.0,https://bigsoundbank.com/broken-plate-7-s1649.html,"kırpıldı, ses düzeyi eşitlendi"
+audio/seramik_vur_1.wav,Seramik vuruşu 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/seramik_vur_2.wav,Seramik vuruşu 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/seramik_vur_3.wav,Seramik vuruşu 3,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/seramik_vur_4.wav,Seramik vuruşu 4,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/soba_1.wav,Soba ateşi 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/su_ak_1.wav,Akan musluk 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/su_sicra_1.wav,Su sıçraması 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/su_sicra_2.wav,Su sıçraması 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/surtme_1.wav,Sürtünme 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/telefon_1.wav,Eski telefon zili 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/telefon_2.wav,Eski telefon zili 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/tikirda_1.wav,Örgü şişi tıkırtısı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/tikirda_2.wav,Örgü şişi tıkırtısı 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/tikirda_3.wav,Örgü şişi tıkırtısı 3,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/tiktak_1.wav,Duvar saati tik tak 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/tirmala_1.wav,Tırmalama 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/tirmala_2.wav,Tırmalama 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/tirmala_3.wav,Tırmalama 3,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/tirmala_4.wav,Tırmalama 4,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/tisla_1.wav,Kedi tıslaması 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/tuy_1.wav,Yastık patlaması 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/tuy_2.wav,Yastık patlaması 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/un_1.wav,Un bulutu 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/vicik_1.wav,Reçele basan pati 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/vicik_2.wav,Reçele basan pati 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/vicik_3.wav,Reçele basan pati 3,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/vicik_4.wav,Reçele basan pati 4,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/yagmur_1.wav,Yağmur 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/yala_1.wav,Kedi yalanması 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/yala_2.wav,Kedi yalanması 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/yaprak_1.wav,Yaprak hışırtısı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/yaprak_2.wav,Yaprak hışırtısı 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/yumusak_vur_1.wav,Yumuşak vuruş 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/yumusak_vur_2.wav,Yumuşak vuruş 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/yumusak_vur_3.wav,Yumuşak vuruş 3,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/zemberek_1.wav,Saat zembereği 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/zipla_1.wav,Zıplama 1,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+audio/zipla_2.wav,Zıplama 2,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
+cat/govde.glb,Kedinin bütün gövdesi,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_asci.glb,Kedi kostümü: aşçı şapkası,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_atki.glb,Kedi kostümü: örgü atkı,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_bere.glb,Kedi kostümü: ponponlu bere,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_cicek.glb,Kedi kostümü: çiçek tacı,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_denizci.glb,Kedi kostümü: denizci kepi,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_fotr.glb,Kedi kostümü: fötr şapka,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_fular.glb,Kedi kostümü: fular,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_gunes.glb,Kedi kostümü: güneş gözlüğü,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_hasir.glb,Kedi kostümü: hasır şapka,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_inci.glb,Kedi kostümü: inci kolye,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_kalp.glb,Kedi kostümü: kalpli gözlük,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_kazak.glb,Kedi kostümü: kazak,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_kol.glb,Kedi kostümü: birinci şahıstaki pati için kol,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_papyon.glb,Kedi kostümü: papyon,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_parti.glb,Kedi kostümü: parti külahı,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_pelerin.glb,Kedi kostümü: pelerin,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_tac.glb,Kedi kostümü: altın taç,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_tasma.glb,Kedi kostümü: çıngıraklı tasma,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_tisort.glb,Kedi kostümü: çizgili tişört,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_yagmurluk.glb,Kedi kostümü: yağmurluk,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_yelek.glb,Kedi kostümü: yelek,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/kostum_yuvarlak.glb,Kedi kostümü: yuvarlak gözlük,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
+cat/pati.glb,Kedi patisi,Proje,OZGUN,,tools/blender/make_cat.py betiğiyle üretildi
+house/anahtar.glb,Anahtar,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/asma_kilit.glb,Asma kilit,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/avize.glb,Tavan lambası,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/bahce.glb,Bahçe,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/cephe.glb,Evin dışı,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/dugme.glb,Düğme,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/fanus.glb,Fanus,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/flama.glb,Flama,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/foto_cerceve.glb,Foto çerçeve,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/gecit_kapagi.glb,Geçit kapağı,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/kapi.glb,Kapı,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/kapi_giris.glb,Kapı giriş,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/kapi_kilitli.glb,Kapı kilitli,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/kasalar.glb,Kapı kasaları,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/kol_saati.glb,Kol saati,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/lokma.glb,Lokma,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/oda_banyo.glb,Oda banyo,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/oda_gizli.glb,Oda gizli,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/oda_hol.glb,Oda hol,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/oda_mutfak.glb,Oda mutfak,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/oda_salon.glb,Oda salon,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/oda_yatak.glb,Oda yatak,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/perde.glb,Perde,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/perde_kapali.glb,Perde kapalı,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/perde_kisa.glb,Perde kısa,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/sarkac.glb,Sarkaç,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/su.glb,Su,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+music/dongu.json,Müziklerin döngü noktaları,Proje,OZGUN,,tools/blender/make_music.py betiğiyle üretildi
+music/ev.ogg,Ev müziği,Proje,OZGUN,,tools/blender/make_music.py betiğiyle üretildi
+music/final.ogg,Kutlama müziği,Proje,OZGUN,,tools/blender/make_music.py betiğiyle üretildi
+music/gece.ogg,Gece ninnisi,Proje,OZGUN,,tools/blender/make_music.py betiğiyle üretildi
+music/kovalama.ogg,Kovalama müziği,Proje,OZGUN,,tools/blender/make_music.py betiğiyle üretildi
+music/menu.ogg,Menü müziği,Proje,OZGUN,,tools/blender/make_music.py betiğiyle üretildi
+music/mini.ogg,Mini oyun müziği,Proje,OZGUN,,tools/blender/make_music.py betiğiyle üretildi
+music/opening.ogg,Yağmurlu gece açılış müziği,Proje,OZGUN,,tools/blender/make_music.py betiğiyle üretildi
+nine/nine.glb,Pamuk Nine,Proje,OZGUN,,tools/blender/make_nine.py betiğiyle üretildi
+props/abajur.glb,Abajur,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/abajur_parcalar.glb,Abajur kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/ahize.glb,Ahize,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/alcak_dolap.glb,Alçak dolap,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/askili_saksi.glb,Askılı saksı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/askili_saksi_parcalar.glb,Askılı saksı kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/at.glb,At,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/ayakkabi.glb,Ayakkabı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/ayakkabilik.glb,Ayakkabılık,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/ayakli_lamba.glb,Ayaklı lamba,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/ayakli_saat.glb,Ayaklı saat,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/ayna.glb,Ayna,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/baharatlik.glb,Baharatlık,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/baharatlik_parcalar.glb,Baharatlık kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/balik_pasta.glb,Balık pasta,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/balonlar.glb,Balonlar,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/banyo_rafi.glb,Banyo rafı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/bardak.glb,Bardak,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/bardak_parcalar.glb,Bardak kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/battaniye.glb,Battaniye,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/battaniye_serili.glb,Battaniye serili,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/bavul.glb,Bavul,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/bavul_acik.glb,Bavul açık,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/bez.glb,Bez,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/bot.glb,Bot,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/buzdolabi.glb,Buzdolabı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/calar_saat.glb,Çalar saat,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/camasir_makinesi.glb,Çamaşır makinesi,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/camasir_sepeti.glb,Çamaşır sepeti,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/caydanlik.glb,Çaydanlık,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/cerceve.glb,Çerçeve,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/cop_kovasi.glb,Çöp kovası,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/corap.glb,Çorap,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/dergi.glb,Dergi,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/dis_fircalik.glb,Diş fırçalık,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/dis_fircalik_parcalar.glb,Diş fırçalık kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/domates.glb,Domates,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/dunya_kuresi.glb,Dünya küresi,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/duvar_saati.glb,Duvar saati,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/duvar_saati_parcalar.glb,Duvar saati kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/duvar_tabagi.glb,Duvar tabağı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/duvar_tabagi_parcalar.glb,Duvar tabağı kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/ekmek.glb,Ekmek,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/elma.glb,Elma,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/fil.glb,Fil,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/fincan.glb,Fincan,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/fincan_parcalar.glb,Fincan kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/gardirop.glb,Gardırop,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/gozluk.glb,Gözlük,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/gramofon.glb,Gramofon,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/hali.glb,Halı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/havlu.glb,Havlu,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/havuc.glb,Havuç,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/hediye.glb,Hediye,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/hediye_buyuk.glb,Hediye büyük,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kale.glb,Kale,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kanepe.glb,Kanepe,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kapak.glb,Kapak,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kapkek.glb,Kapkek,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kar_kuresi.glb,Kar küresi,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kar_kuresi_parcalar.glb,Kar küresi kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kase.glb,Kâse,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kase_parcalar.glb,Kâse kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kasnak.glb,Kasnak,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kavanoz.glb,Kavanoz,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kavanoz_parcalar.glb,Kavanoz kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kedi_dolabi.glb,Kedi dolabı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kedi_evi.glb,Kedi evi,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kesme_tahtasi.glb,Kesme tahtası,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kitap.glb,Kitap,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kitap_kalin.glb,Kitap kalın,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kitaplik.glb,Kitaplık,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/klozet.glb,Klozet,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/koltuk.glb,Koltuk,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/komodin.glb,Komodin,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/konsol.glb,Konsol,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kova.glb,Kova,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kruvasan.glb,Kruvasan,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kumbara.glb,Kumbara,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kumbara_parcalar.glb,Kumbara kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kupa.glb,Kupa,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kupa_parcalar.glb,Kupa kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kurabiye_kavanozu.glb,Kurabiye kavanozu,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kurabiye_kavanozu_parcalar.glb,Kurabiye kavanozu kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kutu.glb,Kutu,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/kuvet.glb,Küvet,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/lavabo.glb,Lavabo,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/limon.glb,Limon,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/lobut.glb,Lobut,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/makyaj_masasi.glb,Makyaj masası,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/mama_kabi.glb,Mama kabı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/masa.glb,Masa,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/mektup.glb,Mektup,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/meyve_kasasi.glb,Meyve kasası,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/minder.glb,Minder,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/mum.glb,Mum,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/mum_parcalar.glb,Mum kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/muz.glb,Muz,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/ocak.glb,Ocak,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/oklava.glb,Oklava,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/ordek.glb,Ördek,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/orgu.glb,Örgü,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/oyuncak_ayi.glb,Oyuncak ayı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/parfum.glb,Parfüm,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/parfum_parcalar.glb,Parfüm kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/parti_masasi.glb,Parti masası,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/paspas.glb,Paspas,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/pasta.glb,Pasta,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/pasta_isirik.glb,Pasta ısırılmış,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/pasta_isirik_parcalar.glb,Pasta ısırılmış kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/pasta_parcalar.glb,Pasta kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/peynir.glb,Peynir,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/piyon.glb,Piyon,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/plak.glb,Plak,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/porselen_kedi.glb,Porselen kedi,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/porselen_kedi_parcalar.glb,Porselen kedi kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/portakal.glb,Portakal,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/portmanto.glb,Portmanto,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/puf.glb,Puf,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/radyo.glb,Radyo,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/raf.glb,Raf,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sabun.glb,Sabun,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sah.glb,Şah,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/saksi.glb,Saksı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/saksi_buyuk.glb,Saksı büyük,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/saksi_buyuk_parcalar.glb,Saksı büyük kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/saksi_parcalar.glb,Saksı kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sallanan_sandalye.glb,Sallanan sandalye,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/samdan.glb,Şamdan,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sampuan.glb,Şampuan,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sandalye.glb,Sandalye,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sandik.glb,Sandık,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sapka.glb,Şapka,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sapka_kutusu.glb,Şapka kutusu,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/satranc_tahtasi.glb,Satranç tahtası,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sehpa.glb,Sehpa,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/semsiye.glb,Şemsiye,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/semsiyelik.glb,Şemsiyelik,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/semsiyelik_parcalar.glb,Şemsiyelik kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sepet.glb,Sepet,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sepet_kapagi.glb,Sepet kapağı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sise.glb,Şişe,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sise_gemi.glb,Şişe gemi,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sise_gemi_parcalar.glb,Şişe gemi kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sise_parcalar.glb,Şişe kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/soba.glb,Soba,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sunger.glb,Sünger,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/supurge.glb,Süpürge,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/surahi.glb,Sürahi,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/surahi_parcalar.glb,Sürahi kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/sut_kutusu.glb,Süt kutusu,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tabak.glb,Tabak,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tabak_parcalar.glb,Tabak kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tablo_balik.glb,Tablo balık,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tablo_cicek.glb,Tablo çiçek,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tablo_manzara.glb,Tablo manzara,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tahta_kasik.glb,Tahta kaşık,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/takvim.glb,Takvim,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tasima_kapisi.glb,Taşıma kapısı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tasima_kutusu.glb,Taşıma kutusu,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tava.glb,Tava,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tava_askisi.glb,Tava askısı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/telefon.glb,Telefon,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/telefon_acik.glb,Telefon açık,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/televizyon.glb,Televizyon,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/televizyon_parcalar.glb,Televizyon kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tencere.glb,Tencere,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/teneke.glb,Teneke,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/terlik.glb,Terlik,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tezgah.glb,Tezgâh,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tezgah_evye.glb,Tezgâh evyeli,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/top.glb,Top,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tost_makinesi.glb,Tost makinesi,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tutacak.glb,Tutacak,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tuvalet_kagidi.glb,Tuvalet kâğıdı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tuzluk.glb,Tuzluk,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/tuzluk_parcalar.glb,Tuzluk kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/un_cuvali.glb,Un çuvalı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/vazo_uzun.glb,Vazo uzun,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/vazo_uzun_parcalar.glb,Vazo uzun kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/vazo_yuvarlak.glb,Vazo yuvarlak,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/vazo_yuvarlak_parcalar.glb,Vazo yuvarlak kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/vezir.glb,Vezir,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/yastik.glb,Yastık,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/yatak.glb,Yatak,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/yolluk.glb,Yolluk,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/yumak.glb,Yumak,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/yumurta.glb,Yumurta,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/yumurta_parcalar.glb,Yumurta kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/yuvarlak_hali.glb,Yuvarlak halı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/yuvarlak_sehpa.glb,Yuvarlak sehpa,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+textures/baloncuk.png,Baloncuk,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
+textures/cim.jpg,Çim,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/cim_n.png,Çim kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/fayans_banyo.jpg,Fayans banyo,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/fayans_banyo_n.png,Fayans banyo kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/fayans_mutfak.jpg,Fayans mutfak,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/fayans_mutfak_n.png,Fayans mutfak kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/kagit_gizli.jpg,Duvar kâğıdı gizli,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/kagit_gizli_n.png,Duvar kâğıdı gizli kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/kagit_hol.jpg,Duvar kâğıdı hol,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/kagit_hol_n.png,Duvar kâğıdı hol kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/kagit_salon.jpg,Duvar kâğıdı salon,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/kagit_salon_n.png,Duvar kâğıdı salon kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/kagit_yatak.jpg,Duvar kâğıdı yatak,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/kagit_yatak_n.png,Duvar kâğıdı yatak kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/kalp.png,Kalp,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
+textures/karo_banyo.jpg,Yer karosu banyo,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/karo_banyo_n.png,Yer karosu banyo kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/karo_mutfak.jpg,Yer karosu mutfak,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/karo_mutfak_n.png,Yer karosu mutfak kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/kiremit.jpg,Kiremit,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/kiremit_n.png,Kiremit kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/lambri.jpg,Lambri,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/lambri_n.png,Lambri kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/leke.png,Leke,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
+textures/nokta.png,Nokta,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
+textures/nota.png,Nota,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
+textures/parilti.png,Parıltı,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
+textures/parke.jpg,Parke,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/parke_n.png,Parke kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/pati_izi.png,Pati izi,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
+textures/siva.jpg,Sıva,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/siva_n.png,Sıva kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
+textures/soru.png,Soru işareti,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
+textures/tirnak.png,Tırnak izi,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
+textures/tuy.png,Tüy,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
+textures/unlem.png,Ünlem,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
+textures/yildiz.png,Yıldız,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
+ui/icon.svg,Oyun simgesi,Proje,OZGUN,,

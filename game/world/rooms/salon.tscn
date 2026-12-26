@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/props/hali.glb" id="hali"]
+[ext_resource type="PackedScene" path="res://assets/props/kanepe.glb" id="kanepe"]
+[ext_resource type="PackedScene" path="res://assets/props/sehpa.glb" id="sehpa"]
+[ext_resource type="PackedScene" path="res://assets/props/koltuk.glb" id="koltuk"]
+[ext_resource type="PackedScene" path="res://assets/props/yuvarlak_sehpa.glb" id="yuvarlak_sehpa"]
+[ext_resource type="PackedScene" path="res://assets/props/alcak_dolap.glb" id="alcak_dolap"]
+[ext_resource type="PackedScene" path="res://assets/props/soba.glb" id="soba"]
+[ext_resource type="PackedScene" path="res://assets/props/sallanan_sandalye.glb" id="sallanan_sandalye"]
+[ext_resource type="PackedScene" path="res://assets/props/ayakli_saat.glb" id="ayakli_saat"]
+[ext_resource type="PackedScene" path="res://assets/props/kitaplik.glb" id="kitaplik"]
+[ext_resource type="PackedScene" path="res://assets/props/komodin.glb" id="komodin"]
+[ext_resource type="PackedScene" path="res://assets/props/masa.glb" id="masa"]
+[ext_resource type="PackedScene" path="res://assets/props/sandalye.glb" id="sandalye"]
+[ext_resource type="PackedScene" path="res://assets/props/konsol.glb" id="konsol"]
+[ext_resource type="PackedScene" path="res://assets/props/kedi_dolabi.glb" id="kedi_dolabi"]
+[ext_resource type="PackedScene" path="res://assets/props/raf.glb" id="raf"]
+[ext_resource type="PackedScene" path="res://assets/house/perde.glb" id="perde"]
+[ext_resource type="PackedScene" path="res://assets/house/avize.glb" id="avize"]
+[ext_resource type="Script" path="res://game/world/spot.gd" id="spot"]
+[ext_resource type="Script" path="res://game/world/tinted.gd" id="tinted"]
+
+[node name="Salon" type="Node3D"]
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Marks" type="Node3D" parent="."]
+
+[node name="Buttons" type="Node3D" parent="."]
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Hali1" parent="." instance=ExtResource("hali")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.02, 0, 0.92)
+
+[node name="Kanepe" parent="." instance=ExtResource("kanepe")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.1, 0, 0.95)
+tint = Color(0.33, 0.5, 0.36, 1)
+
+[node name="Sehpa1" parent="." instance=ExtResource("sehpa")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.28, 0, 0.95)
+
+[node name="Koltuk1" parent="." instance=ExtResource("koltuk")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.38, 0, 1.915)
+tint = Color(0.88, 0.66, 0.27, 1)
+
+[node name="Koltuk2" parent="." instance=ExtResource("koltuk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.55, 0, -1.08)
+tint = Color(0.8, 0.33, 0.27, 1)
+
+[node name="SatrancSehpasi" parent="." instance=ExtResource("yuvarlak_sehpa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.32, 0, -1.08)
+
+[node name="AlcakDolap1" parent="." instance=ExtResource("alcak_dolap")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.69, 0, 1.18)
+
+[node name="Soba" parent="." instance=ExtResource("soba")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.42, 0, -2.16)
+
+[node name="SallananSandalye" parent="." instance=ExtResource("sallanan_sandalye")]
+transform = Transform3D(0.61566, 0, -0.78801, 0, 1, 0, 0.78801, 0, 0.61566, 2.36, 0, -1.55)
+
+[node name="AyakliSaat" parent="." instance=ExtResource("ayakli_saat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 0, -2.27)
+
+[node name="Kitaplik1" parent="." instance=ExtResource("kitaplik")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0, -2.235)
+
+[node name="Komodin1" parent="." instance=ExtResource("komodin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.56, 0, -2.205)
+
+[node name="Masa1" parent="." instance=ExtResource("masa")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.98, 0, -0.62)
+
+[node name="Sandalye1" parent="." instance=ExtResource("sandalye")]
+transform = Transform3D(-0.99939, 0, 0.0349, 0, 1, 0, -0.0349, 0, -0.99939, -1.98, 0, 0.4)
+
+[node name="Sandalye2" parent="." instance=ExtResource("sandalye")]
+transform = Transform3D(0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, 0.99863, -1.98, 0, -1.64)
+
+[node name="Sandalye3" parent="." instance=ExtResource("sandalye")]
+transform = Transform3D(0.06976, 0, -0.99756, 0, 1, 0, 0.99756, 0, 0.06976, -1.27, 0, -0.9)
+
+[node name="Sandalye4" parent="." instance=ExtResource("sandalye")]
+transform = Transform3D(-0.06976, 0, -0.99756, 0, 1, 0, 0.99756, 0, -0.06976, -1.27, 0, -0.26)
+
+[node name="Konsol1" parent="." instance=ExtResource("konsol")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.68, 0, 1.2)
+
+[node name="KediDolabi" parent="." instance=ExtResource("kedi_dolabi")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.78, 0, 2.2)
+tint = Color(0.47, 0.67, 0.76, 1)
+
+[node name="VazoRafi" parent="." instance=ExtResource("raf")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.08, 1.02, 2.31)
+
+[node name="Lokma" type="Marker3D" parent="Marks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.68, 0.822, 1.62)
+
+[node name="Anahtar" type="Marker3D" parent="Marks"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 1.55, 0.657, -2.19)
+
+[node name="Knit" type="Marker3D" parent="Spots"]
+transform = Transform3D(-0.61738, 0, 0.78666, 0, 1, 0, -0.78666, 0, -0.61738, 2.36, 0, -1.55)
+script = ExtResource("spot")
+action = &"knit"
+seat_height = 0.48
+
+[node name="Doze" type="Marker3D" parent="Spots"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.67, 0, -1.08)
+script = ExtResource("spot")
+action = &"doze"
+seat_height = 0.44
+
+[node name="Think" type="Marker3D" parent="Spots"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.67, 0, -1.08)
+script = ExtResource("spot")
+action = &"think"
+seat_height = 0.44
+
+[node name="Sweep" type="Marker3D" parent="Spots"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.55, 0, 0.1)
+script = ExtResource("spot")
+action = &"sweep"
+seat_height = 0
+
+[node name="Look" type="Marker3D" parent="Spots"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.15, 0, 0.1)
+script = ExtResource("spot")
+action = &"look_around"
+seat_height = 0
+
+[node name="Plants" type="Marker3D" parent="Spots"]
+transform = Transform3D(-0.86451, 0, 0.50262, 0, 1, 0, -0.50262, 0, -0.86451, -1.35, 0, 1.35)
+script = ExtResource("spot")
+action = &"idle"
+seat_height = 0
+
+[node name="Button1" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0, -2.32)
+
+[node name="Button2" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.42, 0.03, -2.33)
+
+[node name="Button3" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.03, 0.8)
+
+[node name="Button4" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.98, -2.32)
+
+[node name="Button5" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.86, 0, 0.52)
+
+[node name="Button6" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.86, 0.46, 1.42)
+
+[node name="Button7" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.93, 0.8, 0.24)
+
+[node name="Button8" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.76, 2.24)
+
+[node name="Curtain36" parent="Decor" instance=ExtResource("perde")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.835, 2.2, -0.55)
+script = ExtResource("tinted")
+tint = Color(0.8, 0.33, 0.27, 1)
+
+[node name="Curtain37" parent="Decor" instance=ExtResource("perde")]
+transform = Transform3D(-0.94, 0, 0, 0, 1, 0, 0, 0, -1, -1.95, 2.2, 2.335)
+script = ExtResource("tinted")
+tint = Color(0.8, 0.33, 0.27, 1)
+
+[node name="Lamp" parent="Decor" instance=ExtResource("avize")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0.25)
+script = ExtResource("tinted")
+tint = Color(0.25, 0.56, 0.58, 1)

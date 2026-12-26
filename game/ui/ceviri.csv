@@ -1,0 +1,179 @@
+keys,tr,en
+GAME_TITLE,Kediyi İçeri Almayın,Don't Let the Cat In
+HUD_VERSION,Deneme sürümü {version},Test build {version}
+HINT_MOVE,Yürü: W A S D,Walk: W A S D
+HINT_JUMP,"Zıpla: Boşluk  (basılı tut: masaya)","Jump: Space  (hold: onto tables)"
+HINT_SWAT,Pati at: sol tık,Swat: left click
+HINT_PUSH,"Yavaşça it: sol tıkı basılı tut, fareyi oynat","Push slowly: hold left click, move the mouse"
+HINT_BITE,"Ağzına al, bırak: sağ tık",Pick up and drop: right click
+HINT_THROW,"Fırlat: ağzındayken sağ tıkı basılı tut, sonra bırak","Throw: while carrying, hold right click, then release"
+HINT_RUN,"Koş: Shift  (sinsice yürü: C)",Run: Shift  (sneak: C)
+HINT_MEOW,Miyavla: F,Meow: F
+HINT_WATCH,Saate bak: Tab,Check your watch: Tab
+HINT_MENU,"Odayı topla: R  (menü: Esc)",Tidy the room: R  (menu: Esc)
+HINT_MOVE_PAD,Yürü: sol çubuk,Walk: left stick
+HINT_JUMP_PAD,"Zıpla: A  (basılı tut: masaya)","Jump: A  (hold: onto tables)"
+HINT_SWAT_PAD,Pati at: RT,Swat: RT
+HINT_PUSH_PAD,"Yavaşça it: RT'yi basılı tut, sağ çubuğu oynat","Push slowly: hold RT, move the right stick"
+HINT_BITE_PAD,"Ağzına al, bırak: LT",Pick up and drop: LT
+HINT_THROW_PAD,"Fırlat: ağzındayken LT'yi basılı tut, sonra bırak","Throw: while carrying, hold LT, then release"
+HINT_RUN_PAD,"Koş: sol çubuğa bas  (sinsice yürü: B)",Run: press left stick  (sneak: B)
+HINT_MEOW_PAD,Miyavla: X,Meow: X
+HINT_WATCH_PAD,Saate bak: Y,Check your watch: Y
+HINT_MENU_PAD,"Odayı topla: View  (menü: Menu)",Tidy the room: View  (menu: Menu)
+CTRL_TITLE,Ne yapmak istiyorsun?,What to do
+KEY_TITLE,Klavye ve fare,Keyboard and mouse
+PAD_TITLE,Gamepad,Gamepad
+CTRL_LOOK,Etrafa bak,Look around
+KEY_LOOK,Fare,Mouse
+PAD_LOOK,Sağ çubuk,Right stick
+CTRL_MOVE,Yürü,Walk
+KEY_MOVE,W A S D ya da ok tuşları,W A S D or arrow keys
+PAD_MOVE,Sol çubuk,Left stick
+CTRL_RUN,Koş,Run
+KEY_RUN,Shift (basılı),Shift (hold)
+PAD_RUN,Sol çubuğa bas,Press left stick
+CTRL_SNEAK,Sinsice yürü,Sneak
+KEY_SNEAK,C (basılı),C (hold)
+PAD_SNEAK,B (basılı),B (hold)
+CTRL_JUMP,Zıpla,Jump
+KEY_JUMP,Boşluk; basılı tut: yükseğe,Space; hold: higher
+PAD_JUMP,A; basılı tut: yükseğe,A; hold: higher
+CTRL_SWAT,Pati at,Swat
+KEY_SWAT,Sol tık ya da Q,Left click or Q
+PAD_SWAT,RT,RT
+CTRL_PUSH,Yavaşça it,Push slowly
+KEY_PUSH,"Sol tıkı ya da Q'yu basılı tut, fareyi oynat","Hold left click or Q, move the mouse"
+PAD_PUSH,"RT'yi basılı tut, sağ çubuk","Hold RT, right stick"
+CTRL_BITE,"Ağzına al, bırak",Pick up and drop
+KEY_BITE,Sağ tık ya da E,Right click or E
+PAD_BITE,LT,LT
+CTRL_THROW,Ağzındakini fırlat,Throw what you carry
+KEY_THROW,"Sağ tıkı ya da E'yi basılı tut, bırak","Hold right click or E, release"
+PAD_THROW,"LT'yi basılı tut, bırak","Hold LT, release"
+CTRL_MEOW,Miyavla,Meow
+KEY_MEOW,F,F
+PAD_MEOW,X,X
+CTRL_WATCH,"Saate bak, sıradaki göreve geç","Check your watch, next task"
+KEY_WATCH,Tab,Tab
+PAD_WATCH,Y,Y
+CTRL_RESET,Odayı topla,Tidy the room
+KEY_RESET,R,R
+PAD_RESET,View,View
+CTRL_PAUSE,Menü,Menu
+KEY_PAUSE,Esc,Esc
+PAD_PAUSE,Menu,Menu
+SETTING_LOOK_SPEED,Bakış hızı,Look speed
+SETTING_FOV,Görüş açısı,Field of view
+SETTING_CAMERA_MOTION,Yürürken kamera sallansın,Camera bob while walking
+MENU_RESUME,Devam et,Resume
+MENU_RESET,Odayı topla,Tidy the room
+MENU_QUIT,Çık,Quit
+MENU_CLOSET,Kıyafet dolabı,Wardrobe
+MENU_GAMES,Mini oyunlar,Mini games
+MENU_KEYS,Tuşlar,Controls
+MENU_SETTINGS,Ayarlar,Settings
+MENU_TITLE,Ana menü,Main menu
+MENU_PLAY,Oyna,Play
+MENU_BACK,Geri,Back
+MENU_OK,Tamam,OK
+RECORD_BEST,En iyisi: {what},Best: {what}
+SETTING_MASTER,Ses,Volume
+SETTING_MUSIC,Müzik,Music
+SETTING_SOUNDS,Ses efektleri,Sound effects
+SETTING_FULLSCREEN,Tam ekran,Full screen
+SETTING_QUALITY,Görüntü kalitesi,Picture quality
+QUALITY_LOW,"Düşük, en hızlı","Low, fastest"
+QUALITY_MEDIUM,Orta,Medium
+QUALITY_HIGH,Yüksek,High
+SETTING_LANGUAGE,Dil,Language
+LANGUAGE_AUTO,Bilgisayarın dili,System language
+"GAME_TITLE_LINES","Kediyi İçeri
+Almayın","Don't Let
+the Cat In"
+GAME_SUBTITLE,Küçük bir kedi. Dört anahtar. Çok fazla vazo.,One small cat. Four keys. Far too many vases.
+TITLE_CONTINUE,Devam et,Continue
+TITLE_START,Oyuna başla,Start
+TITLE_NEW,Yeni oyun,New game
+TITLE_NEW_ASK,Baştan mı başlayalım?,Start over?
+TITLE_NEW_WHY,"Kayıtlı oyun, bulduğun düğmeler ve fotoğraflar silinir.","Your saved game, buttons and photos will be erased."
+TITLE_NEW_YES,"Evet, baştan başla","Yes, start over"
+TITLE_CREDITS,Yapanlar,Credits
+CREDIT_MADE,Yapım,Made by
+CREDIT_MADE_BY,"Fikir ve yönetim: oyunun sahibi
+Yazılım ve üretim: Claude","Idea and direction: the game's owner
+Code and production: Claude"
+CREDIT_MODELS,Modeller ve animasyon,Models and animation
+CREDIT_OWN_MODELS,Bu oyun için sıfırdan üretildi,Made from scratch for this game
+CREDIT_MUSIC,Müzik,Music
+CREDIT_OWN_MUSIC,Bu oyun için bestelendi,Composed for this game
+CREDIT_SOUNDS,Sesler,Sounds
+CREDIT_OWN_SOUNDS,Bu oyun için üretilen sesler,Sounds made for this game
+CREDIT_SARDIN,"Joseph Sardin, BigSoundBank (CC0)","Joseph Sardin, BigSoundBank (CC0)"
+CREDIT_TEXTURES,Dokular,Textures
+CREDIT_TEXTURES_BY,Bu oyun için üretildi,Made for this game
+CREDIT_ENGINE,Araçlar,Tools
+CREDIT_CAST,Oyuncular,Cast
+CREDIT_STATS,Senin yılın,Your year
+CREDIT_THANKS,Oynadığın için teşekkürler!,Thank you for playing!
+CREDIT_SKIP,Geç: Esc,Skip: Esc
+STAT_BROKEN,Kırılan eşya: {n},Things broken: {n}
+STAT_CAUGHT,Nine'ye yakalanma: {n},Caught by Nana: {n}
+STAT_MEOWS,Miyavlama: {n},Meows: {n}
+STAT_BUTTONS,Parlak düğme: {n}/{all},Shiny buttons: {n}/{all}
+STAT_TIME,Oynama süresi: {h} sa {m} dk,Time played: {h} h {m} min
+CLOSET_TITLE,Kıyafet dolabı,Wardrobe
+CLOSET_COAT,Tüy,Coat
+CLOSET_EYES,Göz,Eyes
+CLOSET_HAT,Şapka,Hat
+CLOSET_NECK,Boyun,Neck
+CLOSET_CLOTHES,Kıyafet,Clothes
+CLOSET_GLASSES,Gözlük,Glasses
+CLOSET_RANDOM,Rastgele,Surprise me
+CLOSET_PRICE,{n} düğme,{n} buttons
+CLOSET_PROMPT,Dolabını aç: pati at,Open your wardrobe: swat it
+CAT_NAMES,Zeytin|Tarçın|Boncuk|Karamel|Fıstık|Limon|Pamuk|Gölge|Köfte|Bulut|Mırnav|Şeker|Biber|Çakıl|Paşa,Olive|Cinnamon|Button|Caramel|Peanut|Lemon|Biscuit|Shadow|Meatball|Cloud|Ziggy|Sugar|Pepper|Pebble|Duke
+TUY_GRI_TEKIR,Gri tekir,Grey tabby
+TUY_SMOKIN,Smokinli,Tuxedo
+TUY_UC_RENKLI,Üç renkli,Calico
+TUY_KREM,Krem,Cream
+TUY_SARMAN,Sarman,Ginger tabby
+TUY_SIYAH,Siyah,Black
+TUY_BEYAZ,Beyaz,White
+TUY_DUMAN,Duman,Smoky blue
+TUY_SIYAM,Siyam,Siamese
+TUY_BENEKLI,Benekli,Spotted
+TUY_LILA,Lila,Lilac
+TUY_NANE,Nane,Mint
+GOZ_YESIL,Yeşil gözler,Green eyes
+GOZ_KEHRIBAR,Kehribar gözler,Amber eyes
+GOZ_MAVI,Mavi gözler,Blue eyes
+GOZ_BAKIR,Bakır gözler,Copper eyes
+GOZ_SU_YESILI,Su yeşili gözler,Teal eyes
+GOZ_GUMUS,Gümüş gözler,Silver eyes
+GOZ_MOR,Mor gözler,Violet eyes
+GOZ_CIFT_RENK,"Biri mavi, biri yeşil","One blue, one green"
+KOSTUM_YOK,Hiçbiri,None
+KOSTUM_ORGU_BERE,Ponponlu bere,Bobble hat
+KOSTUM_HASIR_SAPKA,Hasır şapka,Straw hat
+KOSTUM_PARTI_KULAHI,Parti külahı,Party hat
+KOSTUM_CICEK_TACI,Çiçek tacı,Flower crown
+KOSTUM_DENIZCI_KEPI,Denizci kepi,Sailor cap
+KOSTUM_ASCI_SAPKASI,Aşçı şapkası,Chef's hat
+KOSTUM_FOTR,Fötr şapka,Fedora
+KOSTUM_TAC,Altın taç,Golden crown
+KOSTUM_KIRMIZI_TASMA,Kırmızı tasma,Red collar
+KOSTUM_MAVI_TASMA,Mavi tasma,Blue collar
+KOSTUM_PAPYON,Papyon,Bow tie
+KOSTUM_FULAR,Fular,Bandana
+KOSTUM_ATKI,Örgü atkı,Knitted scarf
+KOSTUM_INCI_KOLYE,İnci kolye,Pearl necklace
+KOSTUM_KIRMIZI_KAZAK,Kırmızı kazak,Red jumper
+KOSTUM_CIZGILI_TISORT,Çizgili tişört,Striped T-shirt
+KOSTUM_LACIVERT_KAZAK,Lacivert kazak,Navy jumper
+KOSTUM_YAGMURLUK,Sarı yağmurluk,Yellow raincoat
+KOSTUM_YELEK,Ekose yelek,Tartan waistcoat
+KOSTUM_PELERIN,Kırmızı pelerin,Red cape
+KOSTUM_YUVARLAK_GOZLUK,Yuvarlak gözlük,Round glasses
+KOSTUM_GUNES_GOZLUGU,Güneş gözlüğü,Sunglasses
+KOSTUM_KALPLI_GOZLUK,Kalpli gözlük,Heart glasses

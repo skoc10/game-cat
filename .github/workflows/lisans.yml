@@ -1,0 +1,17 @@
+name: Lisans kontrolü
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lisans:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/lisans_kontrol.py
+      - run: python3 -m unittest discover --start-directory tests --pattern 'test_*.py'

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cnd5h5u7h6ik4"
+
+[deps]
+
+files=["res://game/ui/ceviri.tr.translation", "res://game/ui/ceviri.en.translation"]
+
+source_file="res://game/ui/ceviri.csv"
+dest_files=["res://game/ui/ceviri.tr.translation", "res://game/ui/ceviri.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

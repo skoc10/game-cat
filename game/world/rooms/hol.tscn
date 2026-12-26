@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/props/yolluk.glb" id="yolluk"]
+[ext_resource type="PackedScene" path="res://assets/props/paspas.glb" id="paspas"]
+[ext_resource type="PackedScene" path="res://assets/props/ayakkabilik.glb" id="ayakkabilik"]
+[ext_resource type="PackedScene" path="res://assets/props/portmanto.glb" id="portmanto"]
+[ext_resource type="PackedScene" path="res://assets/props/konsol.glb" id="konsol"]
+[ext_resource type="PackedScene" path="res://assets/props/sandik.glb" id="sandik"]
+[ext_resource type="PackedScene" path="res://assets/props/tasima_kutusu.glb" id="tasima_kutusu"]
+[ext_resource type="PackedScene" path="res://assets/house/avize.glb" id="avize"]
+[ext_resource type="Script" path="res://game/world/spot.gd" id="spot"]
+[ext_resource type="Script" path="res://game/world/tinted.gd" id="tinted"]
+
+[node name="Hol" type="Node3D"]
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Marks" type="Node3D" parent="."]
+
+[node name="Buttons" type="Node3D" parent="."]
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Yolluk1" parent="." instance=ExtResource("yolluk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -0.95)
+tint = Color(0.8, 0.33, 0.27, 1)
+
+[node name="Yolluk2" parent="." instance=ExtResource("yolluk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -3.95)
+tint = Color(0.8, 0.33, 0.27, 1)
+
+[node name="Paspas1" parent="." instance=ExtResource("paspas")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 2.1)
+tint = Color(0.33, 0.5, 0.36, 1)
+
+[node name="Ayakkabilik1" parent="." instance=ExtResource("ayakkabilik")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.245, 0, 1.3)
+
+[node name="Portmanto1" parent="." instance=ExtResource("portmanto")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.075, 1.62, 1.3)
+
+[node name="Konsol1" parent="." instance=ExtResource("konsol")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.31, 0, -2.15)
+
+[node name="HolSandigi" parent="." instance=ExtResource("sandik")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.69, 0, -0.75)
+tint = Color(0.25, 0.56, 0.58, 1)
+
+[node name="TasimaKutusu" parent="." instance=ExtResource("tasima_kutusu")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.63, 0, -4)
+tint = Color(0.47, 0.67, 0.76, 1)
+
+[node name="Phone" type="Marker3D" parent="Spots"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.86, 0, -2.05)
+script = ExtResource("spot")
+action = &"phone"
+seat_height = 0
+
+[node name="Sweep" type="Marker3D" parent="Spots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -1.3)
+script = ExtResource("spot")
+action = &"sweep"
+seat_height = 0
+
+[node name="Door" type="Marker3D" parent="Spots"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, 1.55)
+script = ExtResource("spot")
+action = &"look_around"
+seat_height = 0
+
+[node name="Locked" type="Marker3D" parent="Spots"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.25, 0, -5.25)
+script = ExtResource("spot")
+action = &"idle"
+seat_height = 0
+
+[node name="Kutu" type="Marker3D" parent="Marks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.63, 0.062, -4)
+
+[node name="Button1" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.13, 0, 2.36)
+
+[node name="Button2" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.86, 0, 2.36)
+
+[node name="Button3" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 0, -2.15)
+
+[node name="Button4" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.88, 0, -1.32)
+
+[node name="Button5" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 0, -6.34)
+
+[node name="Button6" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.13, 0, -6.36)
+
+[node name="Button7" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.63, 0.43, -4.02)
+
+[node name="Button8" type="Marker3D" parent="Buttons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.32, 0, -3.02)
+
+[node name="Lamp" parent="Decor" instance=ExtResource("avize")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.6, -0.8)
+script = ExtResource("tinted")
+tint = Color(0.9, 0.84, 0.71, 1)
+
+[node name="Lamp2" parent="Decor" instance=ExtResource("avize")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.6, -4.6)
+script = ExtResource("tinted")
+tint = Color(0.9, 0.84, 0.71, 1)

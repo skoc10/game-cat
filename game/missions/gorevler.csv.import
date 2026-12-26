@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://w4m4f1x6jh8t"
+
+[deps]
+
+files=["res://game/missions/gorevler.tr.translation", "res://game/missions/gorevler.en.translation"]
+
+source_file="res://game/missions/gorevler.csv"
+dest_files=["res://game/missions/gorevler.tr.translation", "res://game/missions/gorevler.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fayans_mutfak.jpg" id="albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/fayans_mutfak_n.png" id="normal"]
+
+[resource]
+resource_name = "lambri_mutfak"
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("albedo")
+roughness = 0.18
+normal_enabled = true
+normal_scale = 1.0
+normal_texture = ExtResource("normal")
+uv1_scale = Vector3(0.666667, 0.666667, 0.666667)
+uv1_offset = Vector3(0, 0.333333, 0)
+texture_filter = 5
