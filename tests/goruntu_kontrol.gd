@@ -97,6 +97,9 @@ func _frames(count: int) -> void:
 
 func _difference(a: Image, b: Image) -> float:
 	var parts: Array[float] = []
+	# Kopyalar küçülür; değişen odanın resmi tam boy saklanabilsin.
+	a = a.duplicate()
+	b = b.duplicate()
 	for picture: Image in [a, b]:
 		picture.convert(Image.FORMAT_RGB8)
 		picture.resize(GRID.x, GRID.y, Image.INTERPOLATE_TRILINEAR)
