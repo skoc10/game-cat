@@ -4,6 +4,8 @@ render_mode cull_back, specular_disabled, diffuse_lambert_wrap;
 // Kısa tüy: aynı yüzey, her biri biraz daha dışarıda duran ince katmanlar halinde çizilir.
 // Her katmanda yalnızca o boya ulaşan kılların noktaları kalır; üst üste binince tüy gibi görünür.
 
+#include "res://game/world/room_light.gdshaderinc"
+
 uniform float layers = 18.0;
 /** Kıl boyu (metre) */
 uniform float fur_length = 0.0065;
@@ -68,8 +70,8 @@ void fragment() {
 
 	float ragged = value_noise(skin * 150.0) - 0.5;
 	float bands = sin((skin.z * stripes + ragged * 0.55 + abs(skin.x) * 9.0) * 6.2832);
-	vec3 color = mix(base_color, stripe_color, smoothstep(0.15, 0.55, bands + ragged * 0.5) * 0.85);
-	color = mix(sock_color, color, smoothstep(sock_end - 0.004, sock_end + 0.006, skin.z + ragged * 0.018));
+	vec3 color = mix(to_light(base_color), to_light(stripe_color), smoothstep(0.15, 0.55, bands + ragged * 0.5) * 0.85);
+	color = mix(to_light(sock_color), color, smoothstep(sock_end - 0.004, sock_end + 0.006, skin.z + ragged * 0.018));
 	// Parmak aralarındaki gölge.
 	float between = min(abs(skin.x), abs(abs(skin.x) - 0.0096));
 	color *= 1.0 - 0.45 * (1.0 - smoothstep(0.0004, 0.0024, between)) * (1.0 - smoothstep(-0.0165, -0.0075, skin.z));
@@ -77,9 +79,12 @@ void fragment() {
 	float dusty = flour * smoothstep(0.15, 0.55, value_noise(skin * 90.0) * 0.5 + flour * 0.45);
 	color = mix(color, vec3(0.96, 0.94, 0.90), dusty * 0.92);
 
-	ALBEDO = color * mix(0.50, 1.06, shell);
+	vec3 through = color * 0.22;
+	color *= mix(0.50, 1.06, shell);
+	ALBEDO = to_paint(color);
 	ROUGHNESS = 1.0;
 	AO = mix(0.55, 1.0, shell);
 	// Işığı arkadan alan tüylerin kenarı parlar.
-	BACKLIGHT = color * 0.22;
+	BACKLIGHT = through;
+	TAKE_ROOM_LIGHT_IN_FUR(VERTEX, NORMAL, color, through)
 }

@@ -21,12 +21,12 @@ func fill(ids: Array[StringName]) -> void:
 	paper.roughness = 0.6
 	var card := BoxMesh.new()
 	card.size = Vector3(CARD.x, CARD.y, 0.0016)
-	card.material = paper
+	card.material = RoomLight.adapt(paper)
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color(0.82, 0.62, 0.40)
 	var peg := BoxMesh.new()
 	peg.size = Vector3(0.013, 0.040, 0.012)
-	peg.material = wood
+	peg.material = RoomLight.adapt(wood)
 	var picture := QuadMesh.new()
 	picture.size = PICTURE
 	for row in ROWS:
@@ -44,7 +44,7 @@ func fill(ids: Array[StringName]) -> void:
 		photo.add_child(_mesh(card, Vector3(0.0, -CARD.y / 2.0 + 0.012, 0.0)))
 		photo.add_child(_mesh(peg, Vector3(0.0, 0.004, 0.004)))
 		var image := _mesh(picture, Vector3(0.0, -PICTURE.y / 2.0 - 0.004, 0.0013))
-		image.material_override = _develop(ids[i])
+		image.material_override = RoomLight.adapt(_develop(ids[i]))
 		photo.add_child(image)
 		var words := Label3D.new()
 		words.text = "M_" + String(ids[i]).to_upper()
@@ -82,7 +82,7 @@ func _string(row: int) -> void:
 		piece.height = a.distance_to(b) + 0.002
 		piece.radial_segments = 6
 		piece.rings = 1
-		piece.material = twine
+		piece.material = RoomLight.adapt(twine)
 		var made := _mesh(piece, (a + b) / 2.0)
 		made.basis = Basis(Quaternion(Vector3.UP, (b - a).normalized()))
 		add_child(made)

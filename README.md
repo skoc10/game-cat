@@ -4,17 +4,19 @@
 
 Meraklı bir kedinin gözünden oynanan, tamamen ücretsiz bir yaramazlık oyunu. Pamuk Nine'nin evini odadan odaya birbirine katıyor, "KEDİ GİREMEZ" yazan kapının ardında ne olduğunu bulmaya çalışıyorsun.
 
+**[Tarayıcıda oyna](https://skoc10.github.io/game-cat/)** · Bilgisayar, klavye ve fare ister; ilk açılışta 70 MB indirir.
+
 - Altı mekân, 33 oda görevi, dört mini oyun ve bir final
 - Görevler kol saatine gelir: titrer, "dıt" der, sonra ekranın üstünde belirir
 - 43 parçalık kıyafet dolabı: tüy, göz rengi, şapka, boyunluk, kıyafet, gözlük
 - Türkçe ve İngilizce; klavye ve fare, dokunmatik yüzey ya da gamepad
 - Reklam yok, satın alma yok
 
-Oyun baştan sona oynanıyor, henüz yayınlanmadı. Ayrıntılar [oyun planında](docs/oyun-plani.md), tanıtım videosu ve itch.io metni [docs/tanitim](docs/tanitim/) klasöründe.
+Bu bir deneme sürümü (0.9.0): oyun baştan sona oynanıyor, son düzeltmeler oynadıkça yapılacak. Ayrıntılar [oyun planında](docs/oyun-plani.md), tanıtım videosu ve itch.io metni [docs/tanitim](docs/tanitim/) klasöründe.
 
 ## Çalıştırma
 
-Şimdilik yalnızca Mac'te deneniyor. Önce [Godot 4.7.2](https://godotengine.org/download) ve [Git LFS](https://git-lfs.com) kur, sonra repoyu indir. `godot` komutu terminalde çalışıyor olmalı.
+Oyun Mac'te ve tarayıcıda deneniyor. Önce [Godot 4.7.2](https://godotengine.org/download) ve [Git LFS](https://git-lfs.com) kur, sonra repoyu indir. `godot` komutu terminalde çalışıyor olmalı.
 
 | İş | Komut |
 |---|---|
@@ -23,8 +25,10 @@ Oyun baştan sona oynanıyor, henüz yayınlanmadı. Ayrıntılar [oyun planınd
 | Yalnızca adı uyan testler | `tools/testler.sh test_nine` |
 | Oda görüntüleri değişmiş mi? (`yenile` eklersen yenilerini saklar) | `tools/goruntu_kontrol.sh` |
 | Mac sürümünü `build/mac/` altına çıkar | `tools/mac_surum.sh` |
+| Tarayıcı sürümünü `build/web/` altına çıkar | `tools/web_surum.sh` |
+| Tarayıcı sürümünü yayınla; `kaldir` eklersen yayından kaldır | `tools/web_yayin.sh` |
 
-Mac sürümü için Godot'un dışa aktarma dosyaları, aşağıdaki betikler için [Blender](https://www.blender.org/download/) da kurulu olmalı.
+Sürüm çıkarmak için Godot'un dışa aktarma dosyaları, aşağıdaki betikler için [Blender](https://www.blender.org/download/) da kurulu olmalı.
 
 ## Her şeyi yeniden üretmek
 
@@ -48,6 +52,14 @@ blender --background --factory-startup --python tools/blender/make_items.py -- a
 
 - Odalardaki eşyaların yeri `tools/odalar.py` dosyasında yazar. Değiştirince `python3 tools/oda_diz.py` sahneleri yeniden kurar.
 - Tanıtım videosu iki adımda çıkar: `tools/fragman/cek.sh` çekimleri oyunun içinden kaydeder, `tools/fragman/kur.sh` Türkçe ve İngilizce videoyu kurar.
+
+## Tarayıcı sürümü
+
+Tarayıcıdaki çizim motoru daha basittir: seken ışığı ve yumuşak gölgeyi hesaplayamaz. Aynı görüntü şöyle elde edilir:
+
+- **Işık:** Evin ışığı Mac sürümünde ölçülür ve kayıttan okunur (`assets/web`). Lamba, pencere, duvar ya da büyük mobilya değişirse `tools/web_isik.sh` ile yeniden ölçülür.
+- **Yüzeyler:** Modeller, tarayıcı sürümü çıkarılırken `addons/web_surumu` eklentisiyle uyarlanır. Mac sürümü bundan etkilenmez.
+- **İlk açılış:** Ekran kartı her malzemeyi ilk gördüğünde hazırlar ve oyun takılır. Sayfa bu işi oyun inerken yapar (`web/isit.js`). Malzemelerin listesi eskiyince `tools/web_surum.sh` onu yeniler; bunun için Chrome gerekir.
 
 ## Dosya eklemek
 

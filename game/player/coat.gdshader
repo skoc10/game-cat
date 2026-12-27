@@ -15,6 +15,9 @@ render_mode cull_back, specular_disabled, diffuse_lambert_wrap;
 //   TANGENT  kılların yattığı yön
 // Bölge değerleri metre cinsinden kenara uzaklıktır; artı değer bölgenin içidir.
 
+#include "res://game/world/room_light.gdshaderinc"
+#include "res://game/player/lay.gdshaderinc"
+
 /** 0 deri, 1 kılların ucu */
 uniform float shell = 0.0;
 /** Metre başına kıl sayısı */
@@ -164,7 +167,7 @@ vec3 coat(float ragged) {
 	vec3 h = rest - HEAD;
 	float head = region.z;
 	float drift = value_noise(rest * 24.0 + 80.0) - 0.5;
-	vec3 color = base_color;
+	vec3 color = to_light(base_color);
 	if (tabby > 0.0) {
 		// Boyun çizgileri çeneye taşmaz; başın kendi çizgileri vardır.
 		float bands = sin((marks.x + drift * 0.55) * TAU) - smoothstep(0.03, 0.40, head) * 2.0;
@@ -173,30 +176,30 @@ vec3 coat(float ragged) {
 		stripe = max(stripe, smoothstep(-0.0006, 0.0008, face_lines(h) + ragged * 0.003) * head);
 		// Kuyruğun ucu koyudur.
 		stripe = max(stripe, region.w * smoothstep(0.395, 0.415, rest.z + ragged * 0.01));
-		color = mix(color, stripe_color, stripe * tabby);
+		color = mix(color, to_light(stripe_color), stripe * tabby);
 	}
 	if (spots > 0.0) {
 		// Karna ve boğaza doğru renk açılır.
-		color = mix(color, white_color, 0.45 * smoothstep(-0.030, 0.0, marks.y));
+		color = mix(color, to_light(white_color), 0.45 * smoothstep(-0.030, 0.0, marks.y));
 		vec2 mark = leopard(rest + drift * 0.003) * (1.0 - region.w) * (1.0 - clamp(ear, 0.0, 1.0));
 		color = mix(color, color * vec3(0.82, 0.66, 0.46), mark.y * spots);
-		color = mix(color, stripe_color, mark.x * spots);
-		color = mix(color, stripe_color, smoothstep(-0.0006, 0.0008, face_lines(h) + ragged * 0.003) * head * spots);
-		color = mix(color, stripe_color, region.w * smoothstep(0.1, 0.5, sin(marks.x * TAU) + ragged) * spots);
+		color = mix(color, to_light(stripe_color), mark.x * spots);
+		color = mix(color, to_light(stripe_color), smoothstep(-0.0006, 0.0008, face_lines(h) + ragged * 0.003) * head * spots);
+		color = mix(color, to_light(stripe_color), region.w * smoothstep(0.1, 0.5, sin(marks.x * TAU) + ragged) * spots);
 	}
 	if (points > 0.0) {
 		float deep = smoothstep(0.10, 0.95, marks.w + ragged * 0.10);
-		color = mix(color, mix(color, point_color, 0.55) * vec3(1.04, 0.98, 0.92), smoothstep(0.0, 0.45, deep) * points);
-		color = mix(color, point_color, smoothstep(0.35, 1.0, deep) * points);
+		color = mix(color, mix(color, to_light(point_color), 0.55) * vec3(1.04, 0.98, 0.92), smoothstep(0.0, 0.45, deep) * points);
+		color = mix(color, to_light(point_color), smoothstep(0.35, 1.0, deep) * points);
 	}
 	float light = smoothstep(-0.0025, 0.0025, marks.y + white_grow + ragged * 0.012);
 	light = max(light, smoothstep(0.003, -0.003, rest.y - sock_height + ragged * 0.014) * (1.0 - head));
 	light = max(light, smoothstep(-0.0008, 0.0008, blaze(h) + ragged * 0.004) * head);
-	color = mix(color, white_color, light * white);
+	color = mix(color, to_light(white_color), light * white);
 	if (patches > 0.0) {
 		float wide = (value_noise(rest * 60.0 + 20.0) - 0.5) * 0.016 + ragged * 0.006;
-		color = mix(color, patch_color, smoothstep(-0.0010, 0.0010, region.x + wide) * patches);
-		color = mix(color, patch_dark_color, smoothstep(-0.0010, 0.0010, region.y + wide) * patches);
+		color = mix(color, to_light(patch_color), smoothstep(-0.0010, 0.0010, region.x + wide) * patches);
+		color = mix(color, to_light(patch_dark_color), smoothstep(-0.0010, 0.0010, region.y + wide) * patches);
 	}
 	return color;
 }
@@ -244,7 +247,7 @@ void vertex() {
 	grown = CUSTOM0.w * fur_scale * pressed(dot(UV2, neck_bib), covered);
 	marks = CUSTOM1;
 	region = CUSTOM2;
-	vec3 lean = normalize(NORMAL + TANGENT * (0.35 + 1.1 * shell));
+	vec3 lean = normalize(NORMAL + LAY * (0.35 + 1.1 * shell));
 	VERTEX += lean * grown * shell;
 }
 
@@ -267,7 +270,7 @@ void fragment() {
 	}
 
 	vec3 color = coat(ragged);
-	color = mix(color, skin_color, COLOR.r);
+	color = mix(color, to_light(skin_color), COLOR.r);
 	color *= mix(0.90 + 0.20 * random.y, 0.96 + 0.08 * random.y, fine);
 	if (flour > 0.0) {
 		float dusty = flour * smoothstep(0.15, 0.55, value_noise(rest * 90.0) * 0.5 + flour * 0.45);
@@ -280,9 +283,12 @@ void fragment() {
 	// Yerden yansıyan ışık yetersiz kalınca çene altı simsiyah olur; aşağı bakan tüyler ışığı yandan almış sayılır.
 	float down = clamp(-(INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, 0.0, 1.0);
 	NORMAL = normalize(NORMAL + VIEW * down * 0.9);
-	ALBEDO = color * mix(root_light, tip_light, shell) + sheen * grazing * shell;
+	vec3 through = color * 0.22;
+	color = color * mix(root_light, tip_light, shell) + to_light(sheen) * grazing * shell;
+	ALBEDO = to_paint(color);
 	ROUGHNESS = 1.0;
 	AO = mix(0.60, 1.0, shell);
 	// Işığı arkadan alan tüylerin kenarı parlar.
-	BACKLIGHT = color * 0.22;
+	BACKLIGHT = through;
+	TAKE_ROOM_LIGHT_IN_FUR(VERTEX, NORMAL, color, through)
 }

@@ -18,6 +18,9 @@ const PICTURE := Vector2i(280, 200)
 const FACING := -0.30
 const STAGE := Vector2(400, 470)
 const NAME_LENGTH := 14
+## Önizlemede gölgenin düştüğü yer.
+const STAGE_COVER := AABB(Vector3(-0.7, -0.04, -0.4), Vector3(1.1, 0.52, 1.4))
+const TONED_WALL := Color(0.812, 0.753, 0.678)
 ## Kart resimlerinde kameranın yeri, baktığı yer ve görüş açısı.
 const SHOTS := {
 	&"coat": [Vector3(0.56, 0.34, -0.72), Vector3(0.0, 0.180, 0.0), 27.0],
@@ -27,6 +30,8 @@ const SHOTS := {
 	&"clothes": [Vector3(0.56, 0.30, -0.66), Vector3(0.0, 0.140, 0.0), 24.0],
 	&"glasses": [Vector3(0.16, 0.30, -0.80), Vector3(0.0, 0.278, -0.09), 16.0],
 }
+## Kart resmi çekilen kedinin yeri: önizlemedekinin gölge haritasının dışında (WebSun).
+const STUDIO := Vector3(5.0, 0.0, 0.0)
 ## Bir kart resminin çizilmesi için beklenen kare.
 const SHOT_FRAMES := 2
 
@@ -47,6 +52,8 @@ var _shuffle: Button
 var _stage: TextureRect
 var _stage_view: SubViewport
 var _stage_camera: Camera3D
+## Tarayıcı sürümünde lambanın gölgesi (WebSun) ve boyanmış zeminin eşi (RoomLight.adapt).
+var _stage_lamp: WebSun
 var _doll: CatBody
 var _table: Node3D
 var _studio: SubViewport
@@ -175,6 +182,13 @@ func _world(size: Vector2i, clear: bool) -> SubViewport:
 		lamp.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 		lamp.directional_shadow_max_distance = 3.0
 		view.add_child(lamp)
+		if RoomLight.is_needed() and one[3]:
+			# Gölgeli lambayı gölgelendiriciler hesaplar (WebSun).
+			lamp.visible = false
+			view.set_meta(&"lamp", lamp)
+	if RoomLight.is_needed():
+		# Tarayıcıda arka planın rengi ton ayarından geçmez; geçmişi buraya yazılır.
+		air.background_color = TONED_WALL
 	return view
 
 
@@ -198,7 +212,7 @@ func _build_stage() -> Control:
 	var felt := StandardMaterial3D.new()
 	felt.albedo_color = Color(0.42, 0.62, 0.60)
 	felt.roughness = 1.0
-	disc.material = felt
+	disc.material = RoomLight.adapt(felt)
 	rug.mesh = disc
 	rug.position.y = -0.015
 	_table.add_child(rug)
@@ -208,7 +222,7 @@ func _build_stage() -> Control:
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color(0.86, 0.68, 0.50)
 	wood.roughness = 0.9
-	plane.material = wood
+	plane.material = RoomLight.adapt(wood)
 	ground.mesh = plane
 	ground.position.y = -0.030
 	_stage_view.add_child(ground)
@@ -218,8 +232,14 @@ func _build_stage() -> Control:
 	_stage_camera = Camera3D.new()
 	_stage_camera.fov = 30.0
 	_stage_camera.near = 0.05
+	_stage_camera.cull_mask &= ~RoomLight.HOUSE_LAYER
 	_stage_view.add_child(_stage_camera)
 	_stage_camera.look_at_from_position(Vector3(0.0, 0.36, -1.06), Vector3(0.0, 0.200, 0.0))
+	if RoomLight.is_needed():
+		# Gölgeyi kürk değil, tek katmanlı eşi düşürsün (WebSun).
+		_doll.set_layers(Cat.BODY_LAYER)
+		_stage_lamp = WebSun.over_stage(_stage_view.get_meta(&"lamp"), STAGE_COVER)
+		_stage_view.add_child(_stage_lamp)
 	_stage = TextureRect.new()
 	_stage.texture = _stage_view.get_texture()
 	_stage.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -234,11 +254,13 @@ func _build_studio() -> void:
 	_studio = _world(PICTURE, true)
 	_model = preload("res://game/player/cat_body.tscn").instantiate()
 	_model.pose = &"sit"
+	_model.position = STUDIO
 	_studio.add_child(_model)
 	# Kart resminde göz kırpmasın, soluk almasın.
 	_model.set_process(false)
 	_studio_camera = Camera3D.new()
 	_studio_camera.near = 0.05
+	_studio_camera.cull_mask &= ~RoomLight.HOUSE_LAYER
 	_studio.add_child(_studio_camera)
 
 
@@ -297,7 +319,7 @@ func _take_pictures() -> void:
 	_model.wear(worn)
 	_model.settle()
 	var shot: Array = SHOTS[_shooting.slot]
-	_studio_camera.look_at_from_position(shot[0], shot[1])
+	_studio_camera.look_at_from_position(STUDIO + shot[0], STUDIO + shot[1])
 	_studio_camera.fov = shot[2]
 	_studio.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
@@ -352,6 +374,8 @@ func _prepare(title: String) -> void:
 	var sharp := clampf(get_window().size.y / get_viewport().get_visible_rect().size.y, 1.0, 2.0)
 	_stage_view.size = Vector2i(STAGE * sharp)
 	_stage_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	if _stage_lamp:
+		_stage_lamp.run(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	show()
 
@@ -370,6 +394,8 @@ func _finish() -> void:
 	hide()
 	_queue.clear()
 	_stage_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if _stage_lamp:
+		_stage_lamp.run(false)
 	if _naming:
 		chosen.emit()
 	else:

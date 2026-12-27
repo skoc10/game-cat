@@ -82,6 +82,7 @@ func _ready() -> void:
 		daylight.add_window(NAMES.find(window[0]), window[1] + window[2] * 0.07, window[2], window[3])
 	for door: Door in $Doors.get_children():
 		doors[StringName(door.name)] = door
+	daylight.set_shell($Shell)
 	daylight.set_time(&"sabah")
 	_map_paths()
 	_furnish()

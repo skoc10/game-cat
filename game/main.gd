@@ -71,6 +71,8 @@ func _ready() -> void:
 	cat.camera.cull_mask &= ~Cat.BODY_LAYER
 	_dress_cat()
 	_connect_menus()
+	if Browser.is_here():
+		_watch_browser()
 	_begin()
 
 
@@ -105,6 +107,16 @@ func _connect_menus() -> void:
 	cat.meowed.connect(func() -> void: Save.count(&"meows"))
 	nine.caught.connect(func(_cat: Cat) -> void: Save.count(&"caught"))
 	Mischief.happened.connect(_count_mischief)
+
+
+func _watch_browser() -> void:
+	var browser := Browser.new()
+	browser.needs_mouse = func() -> bool: return playing and not get_tree().paused
+	browser.mouse_lost.connect(func() -> void:
+		# Sekme her an kapatılabilir.
+		Save.store()
+		pause())
+	add_child(browser)
 
 
 func _count_mischief(deed: Mischief.Deed) -> void:

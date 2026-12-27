@@ -31,6 +31,9 @@ var blurred := false:
 			blurred = value
 			apply()
 
+## Tarayıcı sürümünde evin çizildiği ayrı görüntü.
+var _stage: WebStage
+
 var _last := 0
 var _time := 0.0
 var _frames := 0
@@ -41,6 +44,9 @@ var _since_raise := INF
 
 
 func _ready() -> void:
+	if RoomLight.is_needed():
+		_stage = WebStage.new()
+		add_child(_stage)
 	get_window().size_changed.connect(apply)
 	Settings.quality_changed.connect(func() -> void:
 		step = 0
@@ -53,8 +59,12 @@ func _ready() -> void:
 
 func apply() -> void:
 	var view := get_viewport()
-	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if blurred else Viewport.SCALING_3D_MODE_FSR
-	view.scaling_3d_scale = minf(1.0, float(STEPS[Settings.quality][step]) / get_window().size.y) * (BLUR if blurred else 1.0)
+	var share := minf(1.0, float(STEPS[Settings.quality][step]) / get_window().size.y) * (BLUR if blurred else 1.0)
+	if _stage:
+		_stage.fit(share, blurred, Settings.quality)
+	else:
+		view.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if blurred else Viewport.SCALING_3D_MODE_FSR
+		view.scaling_3d_scale = share
 	_start_slice()
 
 

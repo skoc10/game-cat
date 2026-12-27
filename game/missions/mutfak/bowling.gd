@@ -41,7 +41,7 @@ func _draw_line() -> Node3D:
 	strip.size = Vector3(1.75, 0.003, 0.035)
 	var chalk := StandardMaterial3D.new()
 	chalk.albedo_color = Color(0.97, 0.95, 0.90)
-	strip.material = chalk
+	strip.material = RoomLight.adapt(chalk)
 	line.mesh = strip
 	line.position = Vector3(4.0, 0.012, LINE)
 	house.add_child(line)

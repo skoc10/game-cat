@@ -415,6 +415,7 @@ props/yumurta.glb,Yumurta,Proje,OZGUN,,tools/blender/make_items.py betiğiyle ü
 props/yumurta_parcalar.glb,Yumurta kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/yuvarlak_hali.glb,Yuvarlak halı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/yuvarlak_sehpa.glb,Yuvarlak sehpa,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+sayfa/kapak.jpg,Oyun sayfasının kapağı,Proje,OZGUN,,oyunun kendi ekran görüntüsü
 textures/baloncuk.png,Baloncuk,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
 textures/cim.jpg,Çim,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
 textures/cim_n.png,Çim kabartması,Proje,OZGUN,,tools/blender/make_textures.py betiğiyle üretildi
@@ -454,3 +455,9 @@ textures/tuy.png,Tüy,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üreti
 textures/unlem.png,Ünlem,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
 textures/yildiz.png,Yıldız,Proje,OZGUN,,tools/blender/make_marks.py betiğiyle üretildi
 ui/icon.svg,Oyun simgesi,Proje,OZGUN,,
+web/isik_aksam.res,Tarayıcı sürümünün ışık kaydı: akşam,Proje,OZGUN,,tools/web_isik.sh ile oyundan ölçüldü
+web/isik_gece.res,Tarayıcı sürümünün ışık kaydı: gece,Proje,OZGUN,,tools/web_isik.sh ile oyundan ölçüldü
+web/isik_ikindi.res,Tarayıcı sürümünün ışık kaydı: ikindi,Proje,OZGUN,,tools/web_isik.sh ile oyundan ölçüldü
+web/isik_ogle.res,Tarayıcı sürümünün ışık kaydı: öğle,Proje,OZGUN,,tools/web_isik.sh ile oyundan ölçüldü
+web/isik_sabah.res,Tarayıcı sürümünün ışık kaydı: sabah,Proje,OZGUN,,tools/web_isik.sh ile oyundan ölçüldü
+web/isik_yagmur.res,Tarayıcı sürümünün ışık kaydı: yağmur,Proje,OZGUN,,tools/web_isik.sh ile oyundan ölçüldü

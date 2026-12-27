@@ -32,7 +32,9 @@ static func scatter(item: Item, pieces: PackedScene, velocity: Vector3, normal: 
 	parent.add_child(puff)
 	puff.global_position = item.center()
 	puff.reset_physics_interpolation()
-	((puff.draw_pass_1 as QuadMesh).material as StandardMaterial3D).albedo_color = Color(DUST * Effects.air, 0.35)
+	var dust: StandardMaterial3D = (puff.draw_pass_1 as QuadMesh).material
+	dust.albedo_color = Color(DUST * Effects.air, 0.35)
+	puff.material_override = RoomLight.adapt(dust)
 	puff.emitting = true
 	puff.finished.connect(puff.queue_free)
 	_trim()

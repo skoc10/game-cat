@@ -17,13 +17,19 @@ var _busy := false
 func _ready() -> void:
 	_view = SubViewport.new()
 	_view.size = SIZE
-	_view.msaa_3d = Viewport.MSAA_4X
 	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(_view)
 	_camera = Camera3D.new()
 	_camera.fov = 52.0
 	_camera.near = 0.03
 	_camera.cull_mask = MASK
+	_view.add_child(_camera)
+	if RoomLight.is_needed():
+		# Tarayıcıda evin havası her görüntüde aynıdır. Biçim de ekrandakinin aynısı olunca ekran kartı hiçbir
+		# malzemeyi bir de fotoğraf için hazırlamaz; yoksa ilk fotoğrafta oyun donar.
+		_view.use_hdr_2d = true
+		return
+	_view.msaa_3d = Viewport.MSAA_4X
 	var air := Environment.new()
 	air.background_mode = Environment.BG_COLOR
 	air.background_color = Color(0.72, 0.84, 0.95)
@@ -33,7 +39,6 @@ func _ready() -> void:
 	air.tonemap_mode = Environment.TONE_MAPPER_AGX
 	air.tonemap_exposure = 1.25
 	_camera.environment = air
-	_view.add_child(_camera)
 
 
 static func path_of(id: StringName) -> String:
@@ -47,6 +52,8 @@ func snap(id: StringName, focus: Vector3) -> void:
 	_busy = true
 	Sfx.ui(&"deklansor", -12.0)
 	_aim(focus)
+	if RoomLight.is_needed():
+		_view.msaa_3d = WebStage.SMOOTH[Settings.quality]
 	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	RenderingServer.frame_post_draw.connect(_develop.bind(path_of(id)), CONNECT_ONE_SHOT)
 
@@ -56,6 +63,7 @@ func _develop(path: String) -> void:
 	var image := _view.get_texture().get_image()
 	if image == null or image.is_empty():
 		return
+	image.convert(Image.FORMAT_RGB8)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	image.save_jpg(path, 0.86)
 

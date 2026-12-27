@@ -5,6 +5,9 @@ render_mode cull_back;
 // UV gözün önden görünüşündeki yer (-1..1), UV2.x hangi göz (sağ 1, sol -1), UV2.y bakış eksenindeki derinlik,
 // TANGENT gözün yana bakan ekseni.
 
+#include "res://game/world/room_light.gdshaderinc"
+#include "res://game/player/lay.gdshaderinc"
+
 uniform vec3 iris_right : source_color = vec3(0.45, 0.66, 0.25);
 uniform vec3 iris_left : source_color = vec3(0.45, 0.66, 0.25);
 /** Göz bebeğinin büyüklüğü: 0 ince, 1 kocaman */
@@ -31,10 +34,11 @@ float noise(float p) {
 void vertex() {
 	side = UV2.x;
 	// Bakış ekseni ve yukarı yön, köşenin normalinden geri hesaplanır.
-	vec3 rest_of = NORMAL - UV.x * TANGENT;
-	vec3 turned = cross(TANGENT, rest_of);
+	vec3 beside = LAY;
+	vec3 rest_of = NORMAL - UV.x * beside;
+	vec3 turned = cross(beside, rest_of);
 	float size = max(UV.y * UV.y + UV2.y * UV2.y, 0.0001);
-	across = (MODELVIEW_MATRIX * vec4(TANGENT, 0.0)).xyz;
+	across = (MODELVIEW_MATRIX * vec4(beside, 0.0)).xyz;
 	gaze = (MODELVIEW_MATRIX * vec4((UV2.y * rest_of - UV.y * turned) / size, 0.0)).xyz;
 	up = (MODELVIEW_MATRIX * vec4((UV.y * rest_of + UV2.y * turned) / size, 0.0)).xyz;
 }
@@ -47,7 +51,7 @@ void fragment() {
 	vec2 at = vec2(dot(hit, across), dot(hit, up)) / IRIS;
 	float r = length(at);
 
-	vec3 iris = side > 0.0 ? iris_right : iris_left;
+	vec3 iris = to_light(side > 0.0 ? iris_right : iris_left);
 	float angle = atan(at.y, at.x);
 	float fibre = noise((angle + 4.0) * 14.0) * 0.6 + noise((angle + 4.0) * 37.0 + r * 3.0) * 0.4;
 	vec3 color = iris * mix(1.25, 0.70, smoothstep(0.30, 0.95, r)) * (0.80 + 0.40 * fibre);
@@ -66,8 +70,9 @@ void fragment() {
 	float key = smoothstep(0.155, 0.135, length((spot - vec2(-0.20, 0.27)) * vec2(1.0, 0.92)));
 	float fill = smoothstep(0.075, 0.055, length(spot - vec2(0.24, -0.27)));
 
-	ALBEDO = color;
-	EMISSION = color * 0.10 + vec3(1.0, 0.98, 0.94) * (key * 2.6 + fill * 0.7);
+	ALBEDO = to_paint(color);
+	EMISSION = to_paint(color * 0.10 + vec3(1.0, 0.98, 0.94) * (key * 2.6 + fill * 0.7));
 	ROUGHNESS = 0.06;
 	SPECULAR = 0.5;
+	TAKE_ROOM_LIGHT(VERTEX, NORMAL, VIEW)
 }

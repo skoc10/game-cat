@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Don't Let the Cat In</title>
+<meta name="description" content="One small cat. Four keys. Far too many vases. A free game that runs in your browser.">
+<meta name="theme-color" content="#2a1f1b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Don't Let the Cat In">
+<meta property="og:description" content="One small cat. Four keys. Far too many vases.">
+<meta property="og:image" content="https://skoc10.github.io/game-cat/kapak.jpg">
+<link rel="icon" href="index.icon.png">
+<link rel="preload" as="image" href="kapak.jpg">
+$GODOT_HEAD_INCLUDE
+<style>
+:root {
+	--ink: #3d2b24; --cream: #faf2e3; --teal: #4a7876; --teal-lit: #5c918c; --gold: #e0a13d; --night: #2a1f1b;
+	--hand: "Chalkboard SE", "Comic Sans MS", ui-rounded, "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+	--plain: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box }
+html, body { margin: 0; height: 100%; background: var(--night); color: var(--cream); font: 17px/1.5 var(--plain) }
+#canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; background: var(--night) }
+#kapak {
+	position: fixed; inset: 0; overflow: auto; display: flex; align-items: center;
+	background: linear-gradient(90deg, rgb(32 20 15 / .86), rgb(32 20 15 / .70) 34%, rgb(32 20 15 / 0) 64%), url(kapak.jpg) 62% 50% / cover no-repeat, var(--night);
+	transition: opacity .5s;
+}
+#kapak.gitti { opacity: 0; pointer-events: none }
+main { width: min(31rem, 100%); padding: 4.5rem clamp(1.25rem, 6.5vw, 6rem); padding-right: 1.25rem; box-sizing: content-box }
+h1 { margin: 0; font: 700 clamp(2.6rem, 6vw, 4.6rem)/1.04 var(--hand); text-wrap: balance; text-shadow: 0 .06em .16em rgb(20 10 6 / .75) }
+.alt { margin: .7rem 0 1.8rem; font-size: 1.2rem; color: #ffdb99; text-shadow: 0 1px 6px rgb(20 10 6 / .8) }
+/* Düğmenin yerine çubuk gelince altındakiler kaymaz. */
+#kutu { min-height: 7rem }
+button { font: inherit; color: inherit; border: 0; cursor: pointer }
+#oyna {
+	min-width: 17rem; padding: .85rem 2rem; border-radius: 14px; background: var(--teal); font: 700 1.55rem var(--hand);
+	box-shadow: 0 6px 20px rgb(20 10 6 / .4);
+}
+#oyna:hover { background: var(--teal-lit) }
+#oyna:active { transform: translateY(1px) }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
+.not { margin: .8rem 0 0; font-size: .92rem; color: rgb(250 242 227 / .82) }
+#yukleme { min-width: 17rem; max-width: 24rem }
+#yukleme p { margin: 0 0 .5rem; font: 700 1.15rem var(--hand) }
+.cubuk { height: 14px; border-radius: 7px; background: rgb(250 242 227 / .2); overflow: hidden }
+.cubuk i { display: block; height: 100%; width: 0; border-radius: 7px; background: var(--gold); transition: width .25s }
+.bekle .cubuk i { width: 100% !important; animation: nefes 1.1s ease-in-out infinite alternate }
+@keyframes nefes { to { opacity: .45 } }
+#uyari { max-width: 27rem; padding: 1rem 1.2rem; border-radius: 14px; background: var(--cream); color: var(--ink) }
+#uyari p { margin: 0 }
+#uyari button { margin-top: .8rem; padding: .5rem 1.2rem; border-radius: 10px; background: var(--teal); color: var(--cream); font-weight: 600 }
+dl { display: grid; grid-template-columns: auto 1fr; gap: .15rem 1.2rem; margin: 2rem 0 0; font-size: .95rem }
+dt { color: #ffdb99 }
+dd { margin: 0 }
+.kunye { margin: 2rem 0 0; font-size: .8rem; line-height: 1.55; color: rgb(250 242 227 / .72) }
+a { color: #ffdb99 }
+#dil { position: fixed; top: 1rem; right: 1rem; display: flex; border-radius: 12px; background: rgb(32 20 15 / .72); overflow: hidden }
+#dil button { padding: .5rem .95rem; background: none; font-weight: 600 }
+#dil button[aria-pressed=true] { background: var(--teal) }
+[hidden] { display: none !important }
+html[lang=tr] [data-l=en], html[lang=en] [data-l=tr] { display: none !important }
+@media (max-width: 46rem) {
+	#kapak { align-items: flex-start; background: linear-gradient(180deg, rgb(32 20 15 / .15), rgb(32 20 15 / .9) 19rem), url(kapak.jpg) 72% 0 / auto 24rem no-repeat, var(--night) }
+	main { padding-top: 14rem }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="kapak">
+<main>
+	<h1><span data-l="tr">Kediyi İçeri Almayın</span><span data-l="en">Don't Let the Cat In</span></h1>
+	<p class="alt"><span data-l="tr">Küçük bir kedi. Dört anahtar. Çok fazla vazo.</span><span data-l="en">One small cat. Four keys. Far too many vases.</span></p>
+	<div id="kutu">
+	<div id="giris">
+		<button id="oyna"><span data-l="tr">Oyna</span><span data-l="en">Play</span></button>
+		<p class="not"><span data-l="tr">Ücretsiz. İlk açılışta @BOYUT@ MB indirir. Kaldığın yer bu tarayıcıda saklanır.</span><span data-l="en">Free. Downloads @BOYUT@ MB the first time. Your progress is kept in this browser.</span></p>
+	</div>
+	<div id="yukleme" role="status" hidden>
+		<p id="durum"></p>
+		<div class="cubuk"><i id="dolan"></i></div>
+	</div>
+	<div id="uyari" role="alert" hidden><p id="neden"></p><button id="yine"><span data-l="tr">Yeniden dene</span><span data-l="en">Try again</span></button></div>
+	</div>
+	<dl data-l="tr">
+		<dt>Yürü, koş</dt><dd>W A S D, Shift</dd>
+		<dt>Bak</dt><dd>Fare</dd>
+		<dt>Zıpla</dt><dd>Boşluk; basılı tutarsan daha yükseğe</dd>
+		<dt>Pati at, it</dt><dd>Sol tık; itmek için basılı tut</dd>
+		<dt>Ağzınla tut, fırlat</dt><dd>Sağ tık; fırlatmak için basılı tutup bırak</dd>
+		<dt>Miyavla</dt><dd>F</dd>
+		<dt>Görev saatine bak</dt><dd>Tab</dd>
+		<dt>Menü</dt><dd>Esc</dd>
+	</dl>
+	<dl data-l="en">
+		<dt>Walk, run</dt><dd>W A S D, Shift</dd>
+		<dt>Look</dt><dd>Mouse</dd>
+		<dt>Jump</dt><dd>Space; hold to jump higher</dd>
+		<dt>Swat, push</dt><dd>Left click; hold to push</dd>
+		<dt>Grab with your mouth, throw</dt><dd>Right click; hold and let go to throw</dd>
+		<dt>Meow</dt><dd>F</dd>
+		<dt>Look at your mission watch</dt><dd>Tab</dd>
+		<dt>Menu</dt><dd>Esc</dd>
+	</dl>
+	<p class="kunye" data-l="tr">Kod, metinler, modeller, müzik ve seslerin çoğu Anthropic'in yapay zekâsı Claude ile yapıldı. Kırılma ve miyav sesleri: Joseph Sardin, <a href="https://bigsoundbank.com">BigSoundBank</a> (CC0). <a href="https://godotengine.org">Godot Engine</a> ile yapıldı. <a href="https://github.com/skoc10/game-cat">Kaynak kodu</a></p>
+	<p class="kunye" data-l="en">Code, texts, models, music and most sounds were made with Claude, an AI by Anthropic. Breaking and meowing sounds: Joseph Sardin, <a href="https://bigsoundbank.com">BigSoundBank</a> (CC0). Made with <a href="https://godotengine.org">Godot Engine</a>. <a href="https://github.com/skoc10/game-cat">Source code</a></p>
+</main>
+<div id="dil" role="group" aria-label="Dil / Language"><button data-dil="tr">Türkçe</button><button data-dil="en">English</button></div>
+</div>
+<noscript><p style="position:fixed;inset:auto 1rem 1rem">Oyun JavaScript ister. / The game needs JavaScript.</p></noscript>
+<script src="$GODOT_URL"></script>
+<script src="isit.js?@SURUM@"></script>
+<script>
+"use strict"
+const CONFIG = $GODOT_CONFIG
+const THREADS = $GODOT_THREADS_ENABLED
+// Büyük dosyalar sıkıştırılmış durur (tools/web_surum.sh): dosya → türü.
+const PACKED = { "index.pck": "application/octet-stream", "index.wasm": "application/wasm" }
+const PACKED_MB = @BOYUT@
+// İndirme bittikten sonra gölgelendiriciler en çok bu kadar beklenir (ms); kalanı oyun kendi kurar.
+const PATIENCE = 60000
+const WORDS = {
+	tr: {
+		get: (mb) => `İndiriliyor: ${mb} / ${PACKED_MB} MB`, build: "Ev hazırlanıyor…",
+		phone: "Bu oyun klavye ve fareyle oynanır. Bilgisayarında aç.",
+		old: "Tarayıcın bu oyun için eski kalmış. Güncelle ya da Chrome, Edge, Firefox veya Safari'nin son sürümünü dene.",
+		shut: "Tarayıcı oyunun çalışması için gereken izni vermedi. Gizli pencerede ya da çerezler kapalıyken olur; olağan bir pencerede aç.",
+		failed: "Oyun yüklenemedi. Bağlantını denetleyip yeniden dene.",
+	},
+	en: {
+		get: (mb) => `Downloading: ${mb} / ${PACKED_MB} MB`, build: "Getting the house ready…",
+		phone: "This game needs a keyboard and a mouse. Open it on a computer.",
+		old: "Your browser is too old for this game. Update it, or try the latest Chrome, Edge, Firefox or Safari.",
+		shut: "The browser refused something the game needs. That happens in private windows or when cookies are blocked; open it in a normal window.",
+		failed: "The game could not be loaded. Check your connection and try again.",
+	},
+}
+const $ = (id) => document.getElementById(id)
+const canvas = $("canvas")
+
+// --- Oyunun okuduğu değerler (game/ui/browser.gd) ---
+const kedi = window.kedi = { wanted: false, card: "", lang: "en" }
+
+function speak(lang) {
+	kedi.lang = lang
+	document.documentElement.lang = lang
+	document.title = lang === "tr" ? "Kediyi İçeri Almayın" : "Don't Let the Cat In"
+	for (const one of document.querySelectorAll("[data-dil]")) one.setAttribute("aria-pressed", String(one.dataset.dil === lang))
+}
+const kept = localStorage.getItem("kedi-dil")
+speak(kept ?? (navigator.languages.some((one) => /^tr\b|-TR\b/i.test(one)) ? "tr" : "en"))
+$("dil").addEventListener("click", (event) => {
+	const lang = event.target.dataset?.dil
+	if (lang) { localStorage.setItem("kedi-dil", lang); speak(lang) }
+})
+
+try {
+	const gl = document.createElement("canvas").getContext("webgl2")
+	const name = String(gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER))
+	kedi.card = name.match(/Apple (M\d+( (Pro|Max|Ultra))?|GPU)/)?.[0] ?? name
+	gl.getExtension("WEBGL_lose_context")?.loseContext()
+} catch { }
+
+// Fare yalnızca oyuncunun bir hareketi üzerine kilitlenebilir.
+const hold = (event) => {
+	if (kedi.wanted && document.pointerLockElement !== canvas && event.key !== "Escape") canvas.requestPointerLock()?.catch?.(() => { })
+}
+addEventListener("mousedown", hold, true)
+addEventListener("keydown", hold, true)
+
+// 120 Hz ekranda oyun iki karede bir çizer: 70 kare 120'ye tam bölünmez, hareket titrer (Settings.frame_limit).
+const ask = window.requestAnimationFrame.bind(window)
+let gap = 0
+let last = -Infinity
+window.requestAnimationFrame = (then) => ask(function step(now) {
+	if (now - last < gap) return ask(step)
+	last = now
+	then(now)
+})
+{
+	const all = []
+	let before = 0
+	ask(function look(now) {
+		if (before) all.push(now - before)
+		before = now
+		if (all.length < 40) return ask(look)
+		const period = all.sort((a, b) => a - b)[8]
+		const turns = Math.floor((1000 / period + 2) / 60)
+		if (turns > 1) gap = period * (turns - 0.5)
+	})
+}
+
+// --- Yükleme ---
+
+function complain(why) {
+	for (const one of ["giris", "yukleme"]) $(one).hidden = true
+	$("neden").textContent = WORDS[kedi.lang][why]
+	$("yine").hidden = why === "phone" || why === "old"
+	$("uyari").hidden = false
+}
+
+/** Başlıkları ekleyen hizmet kurulmadıysa kurar ve sayfayı bir kez yeniler. */
+async function isolate() {
+	if (window.crossOriginIsolated || !THREADS) return true
+	const tries = Number(sessionStorage.getItem("kedi-deneme") ?? 0)
+	if (!("serviceWorker" in navigator) || tries >= 2) return false
+	try {
+		await navigator.serviceWorker.register("basliklar.js")
+		await navigator.serviceWorker.ready
+		if (!navigator.serviceWorker.controller)
+			await Promise.race([new Promise((done) => navigator.serviceWorker.addEventListener("controllerchange", done, { once: true })), new Promise((done) => setTimeout(done, 1500))])
+	} catch (error) {
+		console.warn(error)
+		return false
+	}
+	sessionStorage.setItem("kedi-deneme", String(tries + 1))
+	location.reload()
+	return new Promise(() => { })
+}
+
+const plain = window.fetch.bind(window)
+window.fetch = async (what, how) => {
+	const name = String(what?.url ?? what).split("?")[0].split("/").pop()
+	if (!(name in PACKED)) return plain(what, how)
+	const got = await plain(`${name}.gz?@SURUM@`, how)
+	if (!got.ok) return got
+	return new Response(got.body.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": PACKED[name] } })
+}
+
+async function play() {
+	$("uyari").hidden = true
+	$("giris").hidden = true
+	$("yukleme").hidden = false
+	const words = WORDS[kedi.lang]
+	const done = { get: 0, build: 0 }
+	const show = (now) => {
+		Object.assign(done, now)
+		$("durum").textContent = done.get < 1 ? words.get(Math.floor(done.get * PACKED_MB)) : words.build
+		$("dolan").style.width = `${done.get * 80 + done.build * 20}%`
+	}
+	show()
+	// İlk ziyarette sayfa tam bu sırada yenilenebilir; tıklama boşa gitmesin.
+	sessionStorage.setItem("kedi-oyna", "1")
+	const allowed = await ready
+	sessionStorage.removeItem("kedi-oyna")
+	if (!allowed) return complain("shut")
+	sessionStorage.removeItem("kedi-deneme")
+	// Oyunun bu ekran kartında seçeceği kenar yumuşatma (Settings.quality_for, WebStage.fit).
+	const smooth = /Intel|Radeon\(TM\) Graphics/.test(kedi.card) ? 0 : /^Apple (?!.*(Pro|Max|Ultra))/.test(kedi.card) ? 2 : 4
+	const warm = isit("golgeler.json.gz?@SURUM@", smooth, (share) => show({ build: share })).catch(console.warn)
+	const pack = `${CONFIG.executable}.pck`
+	const engine = new Engine({ ...CONFIG, canvas, onProgress: (now, all) => show({ get: all > 0 ? now / all : 0 }) })
+	try {
+		await Promise.all([engine.init(CONFIG.executable), engine.preloadFile(pack, pack)])
+		show({ get: 1 })
+		await Promise.race([warm, new Promise((enough) => setTimeout(enough, PATIENCE))])
+		$("yukleme").classList.add("bekle")
+		// Motor açılırken sayfa donar; çubuk ondan önce son hâlini alsın.
+		await new Promise((drawn) => setTimeout(drawn, 60))
+		await engine.start({ args: ["--main-pack", pack] })
+		canvas.focus()
+		$("kapak").classList.add("gitti")
+		setTimeout(() => $("kapak").remove(), 600)
+	} catch (error) {
+		console.error(error)
+		complain("failed")
+	}
+}
+
+$("oyna").addEventListener("click", play)
+$("yine").addEventListener("click", () => location.reload())
+if (!("DecompressionStream" in window) || !Engine.isWebGLAvailable(2)) complain("old")
+else if (!matchMedia("(any-pointer: fine)").matches) complain("phone")
+const ready = isolate()
+if (sessionStorage.getItem("kedi-oyna")) play()
+</script>
+</body>
+</html>

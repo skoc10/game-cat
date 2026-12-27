@@ -3,6 +3,9 @@ shader_type spatial;
 render_mode cull_back, unshaded, shadows_disabled;
 // "Yer lav" oyununda zemini kaplayan lav: ağır ağır yüzen koyu levhalar, aralarında parlayan çatlaklar.
 
+#define WITHOUT_LAMP
+#include "res://game/world/room_light.gdshaderinc"
+
 uniform float amount = 1.0;
 
 varying vec2 place;
@@ -61,6 +64,6 @@ void fragment() {
 	// Kimi yerde ince bir çatlak, kimi yerde küçük bir lav gölü.
 	float pool = 0.05 + 0.34 * smoothstep(0.35, 0.80, noise(p * 0.62 + TIME * 0.05));
 	vec3 hot = mix(vec3(1.55, 0.46, 0.022), vec3(0.95, 0.105, 0.004), smoothstep(0.0, pool, edge + (rough - 0.5) * 0.12));
-	ALBEDO = mix(hot * beat, crust, smoothstep(pool, pool + 0.13, edge));
+	ALBEDO = to_paint(mix(hot * beat, crust, smoothstep(pool, pool + 0.13, edge)));
 	ALPHA = clamp(amount, 0.0, 1.0);
 }

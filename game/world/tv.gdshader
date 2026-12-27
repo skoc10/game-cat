@@ -2,6 +2,9 @@ shader_type spatial;
 render_mode unshaded, shadows_disabled;
 // Eski televizyonda yüzen balık: baloncuklar, tarama çizgileri, yuvarlak köşeli cam.
 
+#define WITHOUT_LAMP
+#include "res://game/world/room_light.gdshaderinc"
+
 uniform float power : hint_range(0.0, 1.0) = 0.0;
 
 float disc(vec2 p, float r) {
@@ -46,5 +49,5 @@ void fragment() {
 	color *= 0.86 + 0.14 * sin(UV.y * 260.0);
 	color *= 0.97 + 0.03 * sin(TIME * 43.0);
 	color *= 1.0 - 0.45 * dot(face, face) * 0.5;
-	ALBEDO = mix(vec3(0.85, 0.95, 1.0), color * 1.35, smoothstep(0.2, 1.0, power));
+	ALBEDO = to_paint(mix(vec3(0.85, 0.95, 1.0), color * 1.35, smoothstep(0.2, 1.0, power)));
 }

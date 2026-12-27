@@ -95,7 +95,8 @@ func open() -> void:
 		_add("TITLE_START", func() -> void: new_requested.emit())
 	_add("MENU_SETTINGS", _show_settings)
 	_add("TITLE_CREDITS", func() -> void: credits_requested.emit())
-	_add("MENU_QUIT", PauseMenu.quit)
+	if not Browser.is_here():
+		_add("MENU_QUIT", PauseMenu.quit)
 	camera.make_current()
 	_time = 0.0
 	_view = 0

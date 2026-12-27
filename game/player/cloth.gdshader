@@ -7,6 +7,8 @@ render_mode cull_back;
 //   CUSTOM1  parçanın çevresindeki yön (iki sayı), boyunca yeri (metre), çevrenin yarıçapı (metre)
 //   CUSTOM2  girintilerin gölgesi (kumaşın iç yüzünde 2), astar
 
+#include "res://game/world/room_light.gdshaderinc"
+
 uniform vec3 main_color : source_color = vec3(0.75, 0.25, 0.22);
 uniform vec3 second_color : source_color = vec3(0.95, 0.90, 0.80);
 /** 0 düz kumaş, 1 örgü */
@@ -127,8 +129,8 @@ void fragment() {
 		second = smoothstep(share * 0.5 + soft, share * 0.5 - soft, length((fract(dot_at) - 0.5) * vec2(1.0, 0.87)));
 	}
 	second = mix(second, 1.0, smoothstep(trim + 0.0002, trim - 0.0002, edge) * step(0.0001, trim));
-	vec3 color = mix(main_color, second_color, second);
-	color = mix(color, second_color, step(0.5, more.y));
+	vec3 color = mix(to_light(main_color), to_light(second_color), second);
+	color = mix(color, to_light(second_color), step(0.5, more.y));
 
 	// İlmeklerin kabarıklığı: yükseklik, ekrandaki değişiminden yüzey normaline çevrilir.
 	float here = height(at, ribs);
@@ -149,7 +151,7 @@ void fragment() {
 	color *= 0.94 + 0.12 * noise(rest * 60.0);
 	color *= 1.0 - 0.45 * smoothstep(0.10, 0.95, more.x) - 0.35 * smoothstep(1.1, 1.9, more.x);
 	float grazing = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	ALBEDO = color * (1.0 + fuzz * grazing);
+	ALBEDO = to_paint(color * (1.0 + fuzz * grazing));
 	// Aşağı bakan kumaş kürk gibi (coat.gdshader) yerden yansıyan ışığı biraz alır.
 	float down = clamp(-(INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, 0.0, 1.0);
 	NORMAL = normalize(NORMAL + VIEW * down * 0.6);
@@ -157,4 +159,5 @@ void fragment() {
 	SPECULAR = mix(0.25, 0.5, gloss);
 	CLEARCOAT = gloss;
 	CLEARCOAT_ROUGHNESS = 0.18;
+	TAKE_ROOM_LIGHT(VERTEX, NORMAL, VIEW)
 }

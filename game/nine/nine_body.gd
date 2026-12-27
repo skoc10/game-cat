@@ -310,7 +310,7 @@ func _dress() -> void:
 					var pearl: BaseMaterial3D = paint.duplicate()
 					pearl.emission_enabled = true
 					pearl.emission = Color(0.42, 0.41, 0.40)
-					mesh.set_surface_override_material(surface, pearl)
+					mesh.set_surface_override_material(surface, RoomLight.adapt(pearl))
 				"nine_ten":
 					var skin: BaseMaterial3D = paint.duplicate()
 					# Loş köşede de sıcak ve güler yüzlü kalsın.
@@ -318,7 +318,10 @@ func _dress() -> void:
 					skin.emission = Color(0.95, 0.72, 0.60)
 					skin.emission_energy_multiplier = 0.20
 					skin.metallic_specular = 0.25
-					mesh.set_surface_override_material(surface, skin)
+					mesh.set_surface_override_material(surface, RoomLight.adapt(skin))
+				_:
+					if RoomLight.is_needed():
+						mesh.set_surface_override_material(surface, RoomLight.adapt(paint))
 
 
 func _make_sockets() -> void:
