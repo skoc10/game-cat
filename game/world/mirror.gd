@@ -8,6 +8,8 @@ extends MeshInstance3D
 const RANGE := 2.2
 const CLEAR := 1.85
 const PIXELS := 640.0
+## Tarayıcıda görüntü ham ışık değeri tutamaz: yansıma bu kadar kat koyu çizilir, camda geri açılır.
+const DIM := 4.0
 ## Oyuncunun önündeki patiler aynada görünmez, yerine kedinin gövdesi görünür.
 const MASK := 0xFFFFF & ~Cat.PAWS_LAYER
 
@@ -95,7 +97,12 @@ func _switch(on: bool) -> void:
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	_paint.set_shader_parameter("ready", 0.0)
 	if on:
-		_camera.environment = daylight.plain_air()
+		var air := daylight.plain_air()
+		if RoomLight.is_needed():
+			_view.msaa_3d = WebStage.SMOOTH[Settings.quality]
+			air.tonemap_exposure = 1.0 / DIM
+			_paint.set_shader_parameter("bright", DIM)
+		_camera.environment = air
 
 
 ## Şu an yansıtıyor mu? (testler ve görevler sorar)

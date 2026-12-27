@@ -39,7 +39,7 @@ func _breathe() -> void:
 	if _steam.emitting != hot:
 		_steam.emitting = hot
 	_amount = clampf(_amount + (0.1 / FOG_SECONDS if hot else -0.1 / 40.0), 0.0, 1.0)
-	_paint.albedo_color.a = smoothstep(0.0, 1.0, _amount) * 0.80
+	_paint.albedo_color.a = RoomLight.cover(smoothstep(0.0, 1.0, _amount) * 0.80)
 
 
 func is_foggy() -> bool:

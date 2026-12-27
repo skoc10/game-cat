@@ -15,14 +15,16 @@ var length := 0.0
 
 var _points := PackedVector3Array()
 var _drawn := ImmediateMesh.new()
-var _material := StandardMaterial3D.new()
+var _paint: Material
 
 
 func _ready() -> void:
 	mesh = _drawn
-	_material.albedo_color = color
-	_material.roughness = 0.95
-	_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = color
+	paint.roughness = 0.95
+	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_paint = RoomLight.adapt(paint)
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
@@ -55,7 +57,7 @@ func _draw() -> void:
 	_drawn.clear_surfaces()
 	if _points.size() < 2:
 		return
-	_drawn.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _material)
+	_drawn.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _paint)
 	var sides := 1 if flat else 4
 	var last: Array[PackedVector3Array] = []
 	for i in _points.size():

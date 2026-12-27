@@ -238,15 +238,15 @@ func _toggle_lamp(lamp: Item) -> void:
 	(lamp.get_node(^"Glow") as Light3D).visible = not off
 	for mesh: MeshInstance3D in lamp.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():
-			var paint: BaseMaterial3D = mesh.mesh.surface_get_material(i)
-			if paint.resource_name != "isik":
+			if mesh.mesh.surface_get_material(i).resource_name != "isik":
 				continue
-			var dark: BaseMaterial3D = null
+			var dark: StandardMaterial3D = null
 			if off:
-				dark = paint.duplicate()
-				dark.emission_enabled = false
+				dark = StandardMaterial3D.new()
 				dark.albedo_color = Color(0.78, 0.70, 0.57)
-			mesh.set_surface_override_material(i, dark)
+				dark.roughness = 0.8
+				dark.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mesh.set_surface_override_material(i, RoomLight.adapt(dark) if dark else null)
 
 
 func _toggle_tune(item: Item) -> void:

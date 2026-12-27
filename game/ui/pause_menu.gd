@@ -40,7 +40,8 @@ func _ready() -> void:
 	left.add_child(Ui.button("MENU_SETTINGS", _show_page.bind(&"settings"), WIDTH))
 	left.add_child(Ui.button("MENU_RESET", _leave_for.bind(reset_requested), WIDTH))
 	left.add_child(Ui.button("MENU_TITLE", _leave_for.bind(title_requested), WIDTH))
-	left.add_child(Ui.button("MENU_QUIT", quit, WIDTH))
+	if not Browser.is_here():
+		left.add_child(Ui.button("MENU_QUIT", quit, WIDTH))
 	var version := Ui.label("", 13, Color(Ui.INK, 0.6))
 	version.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	version.text = tr("HUD_VERSION").format({"version": ProjectSettings.get_setting("application/config/version")})

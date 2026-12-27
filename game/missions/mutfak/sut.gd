@@ -53,7 +53,7 @@ func _fill(bowl: Item) -> void:
 	var white := StandardMaterial3D.new()
 	white.albedo_color = Color(0.99, 0.98, 0.95)
 	white.roughness = 0.25
-	disc.material = white
+	disc.material = RoomLight.adapt(white)
 	milk.mesh = disc
 	milk.position.y = 0.040
 	bowl.add_child(milk)

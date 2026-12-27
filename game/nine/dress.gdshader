@@ -4,6 +4,9 @@ shader_type spatial;
 // UV'si PLAIN'den büyük yerler (etek bandı, şalın kenarı) düz boyanır.
 render_mode cull_disabled;
 
+#define WITHOUT_LAMP
+#include "res://game/world/room_light.gdshaderinc"
+
 const float PLAIN = 4.0;
 
 // 0: çiçekli basma, 1: örgü, 2: saç telleri, 3: düz kumaş
@@ -40,10 +43,10 @@ vec4 flowers(vec2 at, float cell, float size, float blur, float seed) {
 			float leaf = far - scale * (0.72 + 0.62 * pow(abs(cos(turn * 1.5 + 0.6)), 6.0));
 			float petal = far - scale * (0.70 + 0.30 * abs(cos(turn * 2.5)));
 			float heart = far - scale * 0.27;
-			vec3 color = mix(petal_color, rose_color, step(0.62, dice.w) + 0.55 * smoothstep(0.62, 0.20, far / scale) * step(dice.w, 0.62));
-			vec4 here = vec4(leaf_color, 1.0 - smoothstep(-blur, blur, leaf));
+			vec3 color = mix(to_light(petal_color), to_light(rose_color), step(0.62, dice.w) + 0.55 * smoothstep(0.62, 0.20, far / scale) * step(dice.w, 0.62));
+			vec4 here = vec4(to_light(leaf_color), 1.0 - smoothstep(-blur, blur, leaf));
 			here = mix(here, vec4(color, 1.0), 1.0 - smoothstep(-blur, blur, petal));
-			here = mix(here, vec4(heart_color, 1.0), 1.0 - smoothstep(-blur, blur, heart));
+			here = mix(here, vec4(to_light(heart_color), 1.0), 1.0 - smoothstep(-blur, blur, heart));
 			made = mix(made, here, here.a);
 		}
 	}
@@ -115,6 +118,7 @@ void fragment() {
 			SPECULAR = 0.35;
 		}
 	}
-	ALBEDO = color;
-	EMISSION = color * glow;
+	ALBEDO = to_paint(color);
+	EMISSION = to_paint(color * glow);
+	TAKE_ROOM_LIGHT(VERTEX, NORMAL, VIEW)
 }

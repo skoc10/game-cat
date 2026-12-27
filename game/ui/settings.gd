@@ -70,8 +70,10 @@ func use_file(new_path: String) -> void:
 	sound_volume = clampf(file.get_value(SECTION, "sound_volume", 1.0), 0.0, 1.0)
 	var wanted := str(file.get_value(SECTION, "language", ""))
 	language = wanted if LANGUAGES.has(wanted) else ""
-	fullscreen = bool(file.get_value(SECTION, "fullscreen", false))
-	quality = clampi(int(file.get_value(SECTION, "quality", quality_for(RenderingServer.get_video_adapter_name()))), QUALITY_LOW, QUALITY_HIGH)
+	# Tarayıcı, sayfa kendiliğinden tam ekran olsun istemez; oyuncu her seferinde kendi açar.
+	fullscreen = bool(file.get_value(SECTION, "fullscreen", false)) and not Browser.is_here()
+	var card: String = Browser.ask("card", "") if Browser.is_here() else RenderingServer.get_video_adapter_name()
+	quality = clampi(int(file.get_value(SECTION, "quality", quality_for(card))), QUALITY_LOW, QUALITY_HIGH)
 
 
 func save() -> void:
@@ -83,7 +85,8 @@ func save() -> void:
 
 
 func apply_language() -> void:
-	TranslationServer.set_locale(language if language else pick_locale(OS.get_locale()))
+	var own: String = Browser.ask("lang", OS.get_locale()) if Browser.is_here() else OS.get_locale()
+	TranslationServer.set_locale(language if language else pick_locale(own))
 
 
 ## Bilgisayarı İngilizce kullanan ama Türkiye'de olan oyuncu da oyunu Türkçe görür ("en_TR").
@@ -95,9 +98,9 @@ static func pick_locale(os_locale: String) -> String:
 ## Oyun ilk açıldığında ekran kartının adına göre seçilen kalite. Pro, Max ve Ultra çiplerin ekran kartı
 ## düz çiptekinin yaklaşık iki katıdır; Intel Mac'lerin tümleşik kartı ise çok daha yavaştır.
 static func quality_for(card: String) -> int:
-	if card.contains("Intel"):
+	if card.contains("Intel") or card.contains("Radeon(TM) Graphics"):
 		return QUALITY_LOW
-	if card.begins_with("Apple M"):
+	if card.begins_with("Apple"):
 		for strong: String in ["Pro", "Max", "Ultra"]:
 			if card.contains(strong):
 				return QUALITY_HIGH
@@ -112,7 +115,11 @@ static func frame_limit(refresh: float) -> int:
 
 
 func _match_screen() -> void:
-	Engine.max_fps = frame_limit(DisplayServer.screen_get_refresh_rate(get_window().current_screen)) if DisplayServer.get_name() != "headless" else 0
+	if Browser.is_here():
+		# Kare sınırını sayfa koyar. Oyuncu tam ekrandan Esc ile de çıkabilir.
+		fullscreen = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	elif DisplayServer.get_name() != "headless":
+		Engine.max_fps = frame_limit(DisplayServer.screen_get_refresh_rate(get_window().current_screen))
 
 
 func _set_bus(bus: StringName, share: float) -> void:
@@ -124,4 +131,5 @@ func _set_bus(bus: StringName, share: float) -> void:
 
 func _set_window() -> void:
 	if DisplayServer.get_name() != "headless":
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_MAXIMIZED)
+		var plain := DisplayServer.WINDOW_MODE_WINDOWED if Browser.is_here() else DisplayServer.WINDOW_MODE_MAXIMIZED
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else plain)

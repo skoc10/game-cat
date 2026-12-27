@@ -43,6 +43,9 @@ const WARM_AIR := Color(0.94, 0.76, 0.58)
 const SKY_SHARE := 0.6
 ## Seken ışık hesaplanmadığında ortam ışığının payı.
 const PLAIN_AIR := 0.62
+## Tarayıcı sürümünde güneş vuran çimden bahçedeki yüzeylere dönen ışık: çimin rengi ve güneş gören payı.
+const LAWN := Color(0.147, 0.319, 0.064)
+const LAWN_SHARE := 0.12
 const LAMP_AIR := 0.24
 
 ## Odası görünmeyen ışık bu sürede söner, görünen bu sürede yanar (saniye).
@@ -55,6 +58,10 @@ var _now := {}
 var _turn: Tween
 ## Işığı açık odalar (bit başına bir oda).
 var _seen := ~0
+## Tarayıcı sürümünde o saatin seken ışığı.
+var _record: RoomLight
+var _recorded := RoomLight.is_needed()
+var _web_sun: WebSun
 
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _environment: Environment = $WorldEnvironment.environment
@@ -68,6 +75,9 @@ func _ready() -> void:
 ## Düşük kalitede duvarlardan seken ışık hesaplanmaz; onun yerini biraz daha güçlü ortam ışığı tutar.
 func _match_quality() -> void:
 	var quality := Settings.quality
+	if _recorded:
+		_match_recorded(quality)
+		return
 	_environment.sdfgi_enabled = quality > Settings.QUALITY_LOW
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_VERY_LOW if quality == Settings.QUALITY_LOW else RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
 	_environment.ambient_light_color = WARM_AIR if quality == Settings.QUALITY_LOW else Color.BLACK
@@ -78,6 +88,45 @@ func _match_quality() -> void:
 	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if quality == Settings.QUALITY_LOW else Viewport.SCREEN_SPACE_AA_DISABLED
 	if not _now.is_empty():
 		_show(_now)
+
+
+## Tarayıcı sürümü: seken ışık kayıttan gelir, düşük kalitede de aynıdır.
+func _match_recorded(quality: int) -> void:
+	_environment.sdfgi_enabled = false
+	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	# Köşe gölgesi açıkken motor 1'den parlak her yeri tek renge keser.
+	_environment.ssao_enabled = false
+	if _web_sun == null:
+		_web_sun = WebSun.over_house(_sun, _windows)
+		add_child(_web_sun)
+		# Motorun güneşi yalnızca gökte durur; eve düşen güneşi gölgelendiriciler hesaplar.
+		_sun.sky_mode = DirectionalLight3D.SKY_MODE_SKY_ONLY
+		_sun.shadow_enabled = false
+	_web_sun.match_quality(quality)
+	if not _now.is_empty():
+		_show(_now)
+
+
+## Kayıttaki ışığı gölgelendiricilere verir; seconds sürerse iki saat arasında yavaşça geçilir.
+func _show_record(name: StringName, seconds: float) -> void:
+	var next: RoomLight = load(RoomLight.FILE % name)
+	if seconds <= 0.0 or _record == null:
+		_record = next
+		RenderingServer.global_shader_parameter_set(&"room_light", next.texture())
+		RenderingServer.global_shader_parameter_set(&"room_light_turn", 0.0)
+		return
+	RenderingServer.global_shader_parameter_set(&"room_light_next", next.texture())
+	var turn := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	turn.tween_method(func(t: float) -> void: RenderingServer.global_shader_parameter_set(&"room_light_turn", t), 0.0, 1.0, seconds)
+	turn.tween_callback(_show_record.bind(name, 0.0))
+
+
+## Kaydı okumayan ufak tefek (toz, cam, notalar) kedinin çevresindeki ortalama ışığı alır.
+func _match_air(eye: Vector3) -> void:
+	var light := _record.around(eye)
+	var power := maxf(maxf(light.r, light.g), maxf(light.b, 0.01))
+	_environment.ambient_light_color = (light / power).linear_to_srgb()
+	_environment.ambient_light_energy = power
 
 
 ## Aynalar için havanın renk ayarsız eşi: aynı gök ve ortam ışığı, ama ham ışık değerleriyle.
@@ -106,6 +155,12 @@ func flash() -> void:
 	for power: float in [3.4, 0.3, 2.2]:
 		tween.tween_property(_sun, "light_energy", power, 0.05)
 	tween.tween_property(_sun, "light_energy", calm, 0.5)
+
+
+## Evin kabuğu ve bahçe; tarayıcı sürümünde güneşin haritası bunları hep çizer.
+func set_shell(shell: Node) -> void:
+	if _web_sun:
+		_web_sun.shell = shell
 
 
 ## Pencerenin içine, odaya bakan ışık koyar. at camın ortası, inward odanın içi.
@@ -144,6 +199,8 @@ func _mask(room: int) -> int:
 ## Saati değiştirir; seconds verilirse ışık yavaşça döner.
 func set_time(name: StringName, seconds := 0.0) -> void:
 	time = name
+	if _recorded:
+		_show_record(name, seconds)
 	var goal: Dictionary = TIMES[name]
 	if _turn:
 		_turn.kill()
@@ -170,7 +227,16 @@ func _show(now: Dictionary) -> void:
 	sky.sky_horizon_color = now.horizon
 	sky.ground_horizon_color = now.horizon.lerp(Color(0.5, 0.6, 0.4), 0.35)
 	sky.ground_bottom_color = Color(0.36, 0.45, 0.28) * clampf(now.ambient * 1.6, 0.1, 1.0)
-	_environment.ambient_light_energy = now.ambient * (1.0 if _environment.sdfgi_enabled else PLAIN_AIR)
+	if _recorded:
+		var above: Color = now.top.lerp(now.horizon, 0.4).srgb_to_linear() * SKY_SHARE
+		var lawn: Color = now.sun_color.srgb_to_linear() * now.sun_energy * sin(deg_to_rad(now.sun.x)) * LAWN * LAWN_SHARE
+		var below: Color = sky.ground_bottom_color.srgb_to_linear() * SKY_SHARE + lawn
+		var beside: Color = now.horizon.srgb_to_linear() * SKY_SHARE
+		RenderingServer.global_shader_parameter_set(&"garden_light_up", Vector3(above.r, above.g, above.b))
+		RenderingServer.global_shader_parameter_set(&"garden_light_side", Vector3(beside.r + below.r, beside.g + below.g, beside.b + below.b) * 0.5)
+		RenderingServer.global_shader_parameter_set(&"garden_light_down", Vector3(below.r, below.g, below.b))
+	else:
+		_environment.ambient_light_energy = now.ambient * (1.0 if _environment.sdfgi_enabled else PLAIN_AIR)
 	_environment.tonemap_exposure = now.exposure
 	Effects.air = Color(1.05, 1.05, 1.05).lerp(Color(1.08, 1.02, 0.92), now.lamps)
 	for light in _windows:
@@ -190,6 +256,10 @@ func show_rooms(rooms: PackedInt32Array) -> void:
 
 func _process(delta: float) -> void:
 	_apply(delta / FADE)
+	if _recorded and _record:
+		var camera := get_viewport().get_camera_3d()
+		if camera:
+			_match_air(camera.global_position)
 
 
 func _apply(step: float) -> void:

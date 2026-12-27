@@ -1,6 +1,12 @@
 // Fanusun camı ve suyu: ortası berrak, kenarları belirgin. Böylece hem cam hem içindeki balık seçilir.
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode blend_premul_alpha, depth_draw_never, cull_back, shadows_disabled;
+#else
 render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled;
+#endif
+
+#include "res://game/world/room_light.gdshaderinc"
 
 uniform vec4 tint : source_color = vec4(0.80, 0.92, 0.96, 1.0);
 // Tam karşıdan ve kenardan bakınca örtücülük.
@@ -13,5 +19,5 @@ void fragment() {
 	ALBEDO = tint.rgb;
 	ROUGHNESS = 0.05;
 	SPECULAR = 0.6;
-	ALPHA = mix(middle, edge, pow(slant, sharpness));
+	TAKE_ROOM_LIGHT_IN_GLASS(mix(middle, edge, pow(slant, sharpness)), 1.0)
 }

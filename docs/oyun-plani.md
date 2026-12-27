@@ -1,8 +1,8 @@
 # Kediyi İçeri Almayın: Oyun Planı
 
-26 Aralık 2026 · 4. taslak · İngilizce adı: *Don't Let the Cat In*
+27 Aralık 2026 · 5. taslak · İngilizce adı: *Don't Let the Cat In*
 
-**Durum:** Bütün fazlar bitti, oyun baştan sona oynanıyor. Sıra senin denemende; yayın kararı da sende ([bölüm 11](#11-durum)).
+**Durum:** Bütün fazlar bitti, oyun baştan sona oynanıyor ve tarayıcıda yayında: [skoc10.github.io/game-cat](https://skoc10.github.io/game-cat/). Sıra senin denemende ([bölüm 11](#11-durum)).
 
 > Meraklı bir kedisin. Babaannenin köy evini birbirine katıyor, kapısında "KEDİ GİREMEZ" yazan odada ne saklandığını bulmaya çalışıyorsun.
 
@@ -15,7 +15,9 @@
 | Konu | Karar |
 |---|---|
 | Görsel stil | *I Am Cat* kalitesinde stilize 3D; kutu gibi duran model yok |
-| Platform ve motor | Şimdilik yalnızca Mac, Windows kararı sonra; Godot 4.7 |
+| Platform ve motor | Mac ve tarayıcı, Windows kararı sonra; Godot 4.7 |
+| Tarayıcı sürümü | Yalnızca görüntü Mac'teki kadar iyiyse yayınlanır, istenince geri alınabilir |
+| Mac dosyası | Şimdilik indirmeye açılmıyor |
 | İlk sürüm | Sadece ev, ama dopdolu: eşyalar sık ve çeşitli |
 | Tema | Ülkesi belirsiz, sevimli bir köy evi |
 | Hikâye | Görevler ile başı ve sonu olan küçük bir hikâye |
@@ -31,7 +33,7 @@
 - **Para harcanmadı:** Satın alınan model, ses ya da araç yok.
 - **Balığın adı:** Lokma. İngilizcede Lokma "Morsel", Pamuk Nine "Nana Cotton" olur.
 - **Dil:** Menüler Türkçe ve İngilizce. Karakterler anlamsız mırıltılarla konuşuyor, böylece dublaj gerekmiyor.
-- **Yayın yeri:** Önce itch.io, çünkü masrafsız. Steam kararı sonra (bölüm 10).
+- **Yayın yeri:** Önce GitHub Pages'te, tarayıcıda. itch.io ve Steam kararı sonra (bölüm 10).
 
 ## 2. Orijinalden neyi alıyoruz, neyi değiştiriyoruz
 
@@ -230,8 +232,23 @@ Toplam 33 oda görevi, dört mini oyun ve bir final var. Hedef süre 2-3 saat; g
 - **Otomatik testler:** 186 test her görevi baştan sona oynar; Nine'nin tepkilerini, kaydı, menüleri ve gamepad'i de dener. Rastgele tuşlara basan bir oyuncu ayrıca çökme arar.
 - **Görüntü denetimi:** Yedi sabit açıdan oda resimleri kayıtlı. Bir değişiklik görüntüyü bozarsa betik gösterir.
 - **Kare hızı:** Bu Mac'te bütün odalarda ve kovalamacada saniyede 60 kare. Oyun, ekran kartına göre kaliteyi kendi seçer; ağır bir uygulama araya girerse 3B görüntüyü kademe kademe küçültüp sonra geri büyütür.
-- **Kayıt:** Oyun kendiliğinden kaydeder. Dosya bozulursa silinmez, `.bozuk` uzantısıyla kenara konur ve oyun yine açılır.
+- **Kayıt:** Oyun kendiliğinden kaydeder. Dosya bozulursa silinmez, `.bozuk` uzantısıyla kenara konur ve oyun yine açılır. Tarayıcıda kayıt o tarayıcıda durur.
 - **Ses:** Bütün müzikler aynı yükseklikte. En gürültülü anda bile cızırtı yok.
+
+**Tarayıcı sürümü**
+
+Tarayıcıdaki çizim motoru seken ışığı, yumuşak güneş gölgesini ve köşe gölgesini hesaplayamıyor. İlk hâli bu yüzden Mac'tekinden belirgin biçimde kötüydü. Şimdi:
+
+- Seken ışık altı saat için Mac sürümünde ölçülüp kayda alındı, tarayıcı onu okuyor.
+- Güneşi, gölgesini ve köşe gölgesini oyunun kendi gölgelendiricileri hesaplıyor.
+- Aynı sahneler iki sürümde çekilip yan yana kondu; odalar, tüyler, aynalar ve kıyafetler aynı görünüyor. Küçük farklar: fırın ve televizyon camı biraz daha yeşil, yıldızlar hafif yeşilimsi, eşyaların yere değdiği yerdeki gölge biraz daha açık.
+- İlk açılışta ekran kartı 300'den çok küçük programı hazırlıyor. Sayfa bunu oyun inerken yapıyor; önceden oyun 19 saniye donuyor, sonra da her yeni şeyde takılıyordu.
+
+| Ölçüm (M3 Pro) | Chrome | Safari'nin motoru |
+|---|---|---|
+| İlk açılışta hazırlık, indirmeyle aynı anda | 16 sn | 19 sn |
+| Sonraki açılışlar | 5 sn | 6 sn |
+| En ağır sahnelerde hız (sınır kaldırılınca) | Saniyede 68-80 kare | Ölçülmedi |
 
 **Yolda öğrendiklerimiz**
 
@@ -251,10 +268,12 @@ game-cat/
 │   ├── audio/       sesleri ve müzikleri çalan betikler
 │   └── ui/          menüler, görev kutusu, dolap, dil dosyaları
 ├── assets/          modeller, dokular, sesler, müzikler ve KAYNAKLAR.csv
-├── addons/          ışık hesabını komut satırından başlatan eklenti
-├── tools/           kontrol, Mac sürümü ve görüntü denetimi betikleri
+├── addons/          modelleri tarayıcıya uyarlayan ve ışık hesabını başlatan eklentiler
+├── web/             oyunun sayfası ve sayfanın yükleme betikleri
+├── tools/           kontrol, sürüm, yayın ve görüntü denetimi betikleri
 │   ├── blender/     modelleri, dokuları, sesleri ve müzikleri üreten betikler
-│   └── fragman/     tanıtım videosu ve kapak
+│   ├── fragman/     tanıtım videosu ve kapak
+│   └── web_golge/   sayfanın önceden hazırlayacağı malzemeleri toplayan tur
 ├── tests/           oyunun testleri ve oda resimleri
 ├── docs/            bu plan, kat planı
 │   └── tanitim/     itch.io metni, kapak, ekran görüntüleri, videolar
@@ -272,7 +291,7 @@ game-cat/
 | 4. İlk bölüm | Salonun görevleri, Lokma, dolap, kayıt, fotoğraf sistemi | Bitti |
 | 5. Evin kalanı | Mutfak, banyo, yatak odası | Bitti |
 | 6. Final ve cila | Kilitli oda, açılış, müzik, ayarlar, gamepad, iki dil | Bitti |
-| 7. Yayın | itch.io metni, tanıtım videosu, jenerik | Dosyalar hazır, **yayınlanmadı**; karar senin |
+| 7. Yayın | Tarayıcı sürümü, itch.io metni, tanıtım videosu, jenerik | Tarayıcıda **yayında**; itch.io dosyaları hazır, karar senin |
 
 **Sırada:** Sen oynarsın, notlarını yazarsın, ben düzeltirim. Sen "tamam" deyince sürüm numarası 1.0 olur.
 
@@ -283,6 +302,8 @@ game-cat/
 | Oyunun eğlencesi ve zorluğu yalnızca testlerle ölçüldü | En önemli bilgi senin denemenden gelecek |
 | Sesleri ben duyamıyorum | Yükseklikler ölçüldü; kulağa hoş gelip gelmediğini sen söyleyeceksin |
 | Oyun tek bir Mac'te denendi (M3 Pro) | Zayıf Mac'ler için düşük ayar var ama gerçek cihazda denenmedi |
+| Tarayıcı sürümü Windows'ta ve Firefox'ta denenmedi | Chrome'da ve Safari'nin motorunda baştan denendi; biri sorun bildirirse bakarız |
+| Çok kişi oynarsa GitHub'ın aylık sınırı dolar | Sayfa için önerilen üst sınır ayda 100 GB, yani yaklaşık 1.400 ilk açılış; dolarsa itch.io'ya taşınır |
 | Gerçek gamepad ile denenmedi | Tuşlar yazılımla denendi; gamepad'in varsa bir kez dene |
 | Oyun *I Am Cat*'in kopyası sayılır | Bölüm 2'deki ayrım, özgün isim ve görevler, lisans kaydı |
 | Yere yakın birinci şahıs kamera mide bulandırır | Görüş açısı ayarı, kapatılabilir kamera sallantısı |
@@ -296,7 +317,7 @@ game-cat/
 | Kalem | Tutar | Gerekli mi? |
 |---|---|---|
 | Godot, Blender, sesler ve modeller | 0 $ | Evet |
-| itch.io'da yayın | 0 $ | Evet |
+| GitHub Pages'te ve itch.io'da yayın | 0 $ | Evet |
 | Apple geliştirici üyeliği | Yılda yaklaşık 99 $ | İsteğe bağlı |
 | Steam başvurusu | 100 $ | İsteğe bağlı |
 
@@ -305,7 +326,7 @@ game-cat/
 
 ## 11. Durum
 
-**Oyun bitti, senin denemeni bekliyor (26 Aralık 2026, sürüm 0.9.0)**
+**Oyun tarayıcıda yayında, senin denemeni bekliyor (27 Aralık 2026, sürüm 0.9.0)**
 
 | İş | Sonuç |
 |---|---|
@@ -315,11 +336,12 @@ game-cat/
 | Ses | 165 ses, 7 müzik |
 | Hız | Bu Mac'te her odada saniyede 60 kare |
 | Otomatik testler | 186 test geçiyor; rastgele tuşlara basan oyuncu 20 dakikalık oyunda hata bulmadı |
+| Tarayıcı sürümü | [skoc10.github.io/game-cat](https://skoc10.github.io/game-cat/); görüntüsü Mac sürümüyle aynı, ilk açılışta 70 MB iner |
 | Tanıtım | Türkçe ve İngilizce video, kapak, ekran görüntüleri, itch.io metni ([tanitim](tanitim/itch-sayfasi.md)) |
 
 **Senden beklediklerim**
 
-1. `build/mac/Kediyi İçeri Almayın.app` dosyasına çift tıkla ve baştan sona oyna. Bir oturuşta bitirmen gerekmez, oyun kendisi kaydeder.
+1. [Tarayıcıda](https://skoc10.github.io/game-cat/) ya da `build/mac/Kediyi İçeri Almayın.app` dosyasına çift tıklayıp baştan sona oyna. Bir oturuşta bitirmen gerekmez, oyun kendisi kaydeder.
 2. Oynarken şunlara bak:
    - Pamuk Nine artık sevimli mi?
    - Kovalamaca komik mi, adil mi? Nine fazla mı kör, fazla mı sert?
@@ -330,11 +352,16 @@ game-cat/
 3. Kulağına güveniyorum: Nine'nin sesi, horlaması ve mırıldanması; kedinin mırlaması; ördek, çalar saat, telefon, radyo ve soba; müziklerin yüksekliği; yağmur ve gök gürültüsü.
 4. Gamepad'in varsa bir kez onunla da oyna.
 
+**Tarayıcı sürümünü geri almak istersen**
+
+`tools/web_yayin.sh kaldir` komutu sayfayı kapatır ve yayın dalını siler; Mac sürümüne dokunmaz. Aynı iş GitHub'da Settings → Pages → Unpublish site ile de yapılır. Tarayıcı işinden önceki hâl `surum-0.9.0` dalında duruyor.
+
 **Senin kararını bekleyenler**
 
 | Karar | Önerim |
 |---|---|
-| itch.io'da yayınlayalım mı? | Önce sen oyna, sonra yayınlayalım |
+| itch.io'da da yayınlayalım mı? | Önce sen oyna; itch.io tarayıcı oyunlarını da sunuyor, çok kişi oynarsa oraya taşınabilir |
+| Mac dosyası indirmeye açılsın mı? | Tarayıcı sürümü yetiyorsa gerek yok |
 | Jenerikte adın nasıl geçsin? | Şimdi "Fikir ve yönetim: oyunun sahibi" yazıyor |
 | Apple üyeliği alınsın mı? | İlk yayında gerek yok; oyuncular açarken zorlanırsa düşünürüz |
 | Windows sürümü yapılsın mı? | Mac sürümü oturduktan sonra; denemek için bir Windows bilgisayar gerekir |
@@ -342,9 +369,10 @@ game-cat/
 
 ## Kaynaklar
 
-26 Aralık 2026'da bakıldı.
+26 ve 27 Aralık 2026'da bakıldı.
 
 - Oyun: [Google Play](https://play.google.com/store/apps/details?id=com.NewFolderGames.IAmCat&hl=en), [App Store](https://apps.apple.com/app/id6740168334), [Steam](https://store.steampowered.com/app/3016840/I_Am_Cat/), [AppiReview](https://appireview.pages.dev/com.NewFolderGames.IAmCat), [MP1st incelemesi](https://mp1st.com/reviews/i-am-cat-review-meowtastic), [BlueStacks rehberi](https://www.bluestacks.com/blog/game-guides/i-am-cat/iac-beginners-guide-en.html)
 - Sesler: [BigSoundBank](https://bigsoundbank.com) (kırılma ve miyav kayıtları, CC0)
 - Araçlar: [Godot lisansı](https://godotengine.org/license/), [Godot macOS dışa aktarma](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html), [Git LFS kotası](https://docs.github.com/en/billing/concepts/product-billing/git-lfs) (ücretsiz hesapta 10 GiB)
+- Tarayıcı: [Godot web dışa aktarma](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html), [GitHub Pages sınırları](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 - Yayın: [itch.io SSS](https://itch.io/docs/creators/faq), [itch.io kalite kuralları](https://itch.io/docs/creators/quality-guidelines) (yapay zekâ beyanı), [Mac'te onaysız uygulama açmak](https://support.apple.com/en-us/102445), [Steam başvuru ücreti](https://partner.steamgames.com/doc/gettingstarted/appfee), [Steam yayın süreci](https://partner.steamgames.com/doc/gettingstarted/onboarding), [Apple Developer ID](https://developer.apple.com/support/developer-id)

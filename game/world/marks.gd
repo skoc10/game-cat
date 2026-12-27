@@ -19,6 +19,7 @@ static func stamp(picture: StringName, parent: Node, at: Vector3, normal: Vector
 	decal.normal_fade = 0.4
 	decal.cull_mask = ~(Cat.PAWS_LAYER | Cat.BODY_LAYER)
 	parent.add_child(decal)
+	WebDecal.back_up(decal)
 	var y := normal.normalized()
 	var z := -up.slide(y)
 	z = z.normalized() if z.length() > 0.01 else y.cross(Vector3.RIGHT).normalized()
@@ -35,6 +36,7 @@ static func stamp(picture: StringName, parent: Node, at: Vector3, normal: Vector
 static func _fade(decal: Decal) -> void:
 	var tween := decal.create_tween()
 	tween.tween_property(decal, "albedo_mix", 0.0, 0.6)
+	WebDecal.fade(decal, tween, 0.6)
 	tween.tween_callback(decal.queue_free)
 
 

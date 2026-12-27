@@ -112,6 +112,10 @@ var _blink_time := -1.0
 var _flick: Array[float] = [0.0, 0.0]
 var _flick_wait := 3.0
 var _tail_sway := 0.0
+## Tarayıcı sürümünde kemiklerin dönüşü gölgelendiricilere bu dokuyla gider (lay.gdshaderinc).
+var _turns: ImageTexture
+var _turn_order: Array[StringName] = []
+var _turn_data: PackedFloat32Array = []
 
 @onready var skeleton: Skeleton3D = $Model/Skeleton3D
 @onready var fur: MeshInstance3D = $Model/Skeleton3D/fur
@@ -151,6 +155,21 @@ func _grow_fur() -> void:
 	for part: MeshInstance3D in [fur, eyes, trim]:
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	only_shadow(false)
+	if RoomLight.is_needed():
+		_share_turns()
+
+
+func _share_turns() -> void:
+	for i in fur.skin.get_bind_count():
+		_turn_order.append(fur.skin.get_bind_name(i))
+	_turn_data.resize(_turn_order.size() * 4)
+	_turns = ImageTexture.create_from_image(_turn_picture())
+	_set_fur("bone_turns", _turns)
+	_eye_paint.set_shader_parameter("bone_turns", _turns)
+
+
+func _turn_picture() -> Image:
+	return Image.create_from_data(_turn_order.size(), 1, false, Image.FORMAT_RGBAF, _turn_data.to_byte_array())
 
 
 ## Kedi odanın dolaylı ışığını alır ama ona katılmaz; yoksa geçtiği yerde karanlık bir iz bırakır.
@@ -215,7 +234,7 @@ func set_flour(amount: float) -> void:
 func _paint_coat(coat: Dictionary) -> void:
 	for uniform: Dictionary in COAT.get_shader_uniform_list():
 		# Tabloda olmayan ayar gölgelendiricinin kendi değerine döner.
-		if uniform.name not in ["shell", "flour"] and not uniform.name.begins_with("hat_") and not uniform.name.begins_with("neck_") and not uniform.name.begins_with("cloth"):
+		if uniform.name not in ["shell", "flour", "bone_turns"] and not uniform.name.begins_with("hat_") and not uniform.name.begins_with("neck_") and not uniform.name.begins_with("cloth"):
 			_set_fur(uniform.name, coat.get(uniform.name))
 	var nose: Color = coat.get("nose", CatLook.PINK)
 	_paint(trim, {"burun": nose, "yastik": nose.lerp(CatLook.PINK, 0.35)})
@@ -259,7 +278,11 @@ func _add_shadow(part: MeshInstance3D, shadow_name: String) -> MeshInstance3D:
 	shadow.name = shadow_name.to_pascal_case()
 	shadow.mesh = part.mesh
 	shadow.skin = part.skin
-	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	if RoomLight.is_needed():
+		# Tarayıcıda gölgeyi güneşin kamerası çizer; bu katmanı yalnızca o görür.
+		shadow.layers = WebSun.LIT_LAYER
+	else:
+		shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	skeleton.add_child(shadow)
 	shadow.skeleton = NodePath("..")
 	_make_movable(shadow)
@@ -274,7 +297,7 @@ func _paint(part: MeshInstance3D, colors: Dictionary) -> void:
 		if paint is Color:
 			var tinted: BaseMaterial3D = original.duplicate()
 			tinted.albedo_color = paint
-			part.set_surface_override_material(i, tinted)
+			part.set_surface_override_material(i, RoomLight.adapt(tinted))
 		elif paint is Dictionary:
 			var cloth := ShaderMaterial.new()
 			cloth.shader = CLOTH
@@ -283,6 +306,8 @@ func _paint(part: MeshInstance3D, colors: Dictionary) -> void:
 				if key != "base":
 					cloth.set_shader_parameter(key, settings[key])
 			part.set_surface_override_material(i, cloth)
+		elif RoomLight.is_needed():
+			part.set_surface_override_material(i, RoomLight.adapt(original))
 
 
 ## Kostümlerin altındaki tüyü kısaltır. Nerelerin örtüldüğü modellerin içinde yazılıdır (make_cat_body.py).
@@ -353,6 +378,14 @@ func _animate(delta: float) -> void:
 		if parent >= 0:
 			local = _placed[StringName(skeleton.get_bone_name(parent))].affine_inverse() * local
 		skeleton.set_bone_pose(_bone[bone], local)
+	if _turns:
+		for i in _turn_order.size():
+			var turn := _placed[_turn_order[i]].basis.get_rotation_quaternion()
+			_turn_data[i * 4] = turn.x
+			_turn_data[i * 4 + 1] = turn.y
+			_turn_data[i * 4 + 2] = turn.z
+			_turn_data[i * 4 + 3] = turn.w
+		_turns.update(_turn_picture())
 
 
 static func _turn(degrees: Vector3) -> Basis:

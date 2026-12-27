@@ -51,7 +51,7 @@ static func _make(picture: StringName, options: Dictionary) -> CPUParticles3D:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.albedo_color = Color.WHITE if options.get("bright", false) else air
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mesh.material = material
+	mesh.material = RoomLight.adapt(material)
 	cloud.mesh = mesh
 	cloud.amount = options.get("count", 24)
 	cloud.lifetime = options.get("seconds", 1.2)

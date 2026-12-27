@@ -25,6 +25,7 @@ func begin() -> void:
 	_light.cull_mask = ~Cat.BODY_LAYER
 	_light.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	house.add_child(_light)
+	WebDecal.back_up(_light)
 	var glow := OmniLight3D.new()
 	glow.position = Vector3.UP * 0.16
 	glow.light_color = Color(1.0, 0.78, 0.36)

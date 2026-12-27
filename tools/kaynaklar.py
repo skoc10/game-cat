@@ -134,6 +134,11 @@ def row(path, made, more_sounds):
         base = stem.removesuffix("_n")
         script = "make_marks.py" if made.get(base) == "make_marks.py" else "make_textures.py"
         return name, title(base) + (" kabartması" if base != stem else ""), *ours(name, script)
+    if folder == "web":
+        hour = {"sabah": "sabah", "ogle": "öğle", "ikindi": "ikindi", "aksam": "akşam", "gece": "gece", "yagmur": "yağmur"}[stem.removeprefix("isik_")]
+        return name, f"Tarayıcı sürümünün ışık kaydı: {hour}", "Proje", "OZGUN", "", "tools/web_isik.sh ile oyundan ölçüldü"
+    if name == "sayfa/kapak.jpg":
+        return name, "Oyun sayfasının kapağı", "Proje", "OZGUN", "", "oyunun kendi ekran görüntüsü"
     if name == "ui/icon.svg":
         return name, "Oyun simgesi", "Proje", "OZGUN", "", ""
     raise KeyError(name)

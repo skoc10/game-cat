@@ -183,7 +183,7 @@ func _rain(at: Vector3, box: Vector3, count: int) -> void:
 	water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	water.albedo_color = Color(0.74, 0.84, 1.0, 0.26)
-	streak.material = water
+	streak.material = RoomLight.adapt(water)
 	rain.mesh = streak
 	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rain.position = at
