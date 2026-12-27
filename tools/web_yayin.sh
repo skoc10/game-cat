@@ -21,8 +21,9 @@ out=build/web
 [ -f "$out/index.pck.gz" ] || { echo "Önce tools/web_surum.sh"; exit 1; }
 version="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)"
 
-# Repo herkese açık: kayıt, git ayarındaki e-postayla değil reponun son kaydındaki kimlikle yazılır.
-export GIT_AUTHOR_NAME="$(git log -1 --format=%an)" GIT_AUTHOR_EMAIL="$(git log -1 --format=%ae)"
+# Repo herkese açık: kayıt, git ayarındaki e-postayla değil GitHub'ın gizli adresiyle yazılır.
+export GIT_AUTHOR_NAME="$(gh api user --jq .login)"
+export GIT_AUTHOR_EMAIL="$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
 export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
 index="$(mktemp -d)"
 trap 'rm -rf "$index"' EXIT

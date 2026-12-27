@@ -60,6 +60,7 @@ Tarayıcıdaki çizim motoru daha basittir: seken ışığı ve yumuşak gölgey
 - **Işık:** Evin ışığı Mac sürümünde ölçülür ve kayıttan okunur (`assets/web`). Lamba, pencere, duvar ya da büyük mobilya değişirse `tools/web_isik.sh` ile yeniden ölçülür.
 - **Yüzeyler:** Modeller, tarayıcı sürümü çıkarılırken `addons/web_surumu` eklentisiyle uyarlanır. Mac sürümü bundan etkilenmez.
 - **İlk açılış:** Ekran kartı her malzemeyi ilk gördüğünde hazırlar ve oyun takılır. Sayfa bu işi oyun inerken yapar (`web/isit.js`). Malzemelerin listesi eskiyince `tools/web_surum.sh` onu yeniler; bunun için Chrome gerekir.
+- **Sonraki açılışlar:** Sayfa indirdiklerini tarayıcıda saklar, yeni sürüm çıkana dek yeniden indirmez.
 
 ## Dosya eklemek
 
