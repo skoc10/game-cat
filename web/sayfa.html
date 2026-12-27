@@ -77,7 +77,8 @@ html[lang=tr] [data-l=en], html[lang=en] [data-l=tr] { display: none !important 
 	<div id="kutu">
 	<div id="giris">
 		<button id="oyna"><span data-l="tr">Oyna</span><span data-l="en">Play</span></button>
-		<p class="not"><span data-l="tr">Ücretsiz. İlk açılışta @BOYUT@ MB indirir. Kaldığın yer bu tarayıcıda saklanır.</span><span data-l="en">Free. Downloads @BOYUT@ MB the first time. Your progress is kept in this browser.</span></p>
+		<p class="not"><span data-l="tr">Ücretsiz. İlk açılışta @BOYUT@ MB indirir. Kaldığın yer bu tarayıcıda saklanır.</span><span data-l="en">Free. Downloads @BOYUT@ MB the first time. Your progress is kept in this browser.</span>
+			<span class="safari" hidden><span data-l="tr">Bir hafta uğramazsan Safari kaydını silebilir.</span><span data-l="en">Safari may erase it if you stay away for a week.</span></span></p>
 	</div>
 	<div id="yukleme" role="status" hidden>
 		<p id="durum"></p>
@@ -163,6 +164,8 @@ try {
 	kedi.card = name.match(/Apple (M\d+( (Pro|Max|Ultra))?|GPU)/)?.[0] ?? name
 	gl.getExtension("WEBGL_lose_context")?.loseContext()
 } catch { }
+// Ekran kartının adını yalnızca Safari gizler. Yedi gün uğranmayan sitelerin kaydını da o siler.
+document.querySelector(".safari").hidden = kedi.card !== "Apple GPU"
 
 // Fare yalnızca oyuncunun bir hareketi üzerine kilitlenebilir.
 const hold = (event) => {
@@ -221,13 +224,34 @@ async function isolate() {
 	return new Promise(() => { })
 }
 
+// Büyük dosyaları sayfa kendisi saklar: tarayıcılar kendi önbelleğinde bu boyda dosyayı tutmayabilir, oyun her
+// açılışta yeniden inerdi. Yeni sürüm inince eskisi silinir.
+const SHELF = "kedi"
 const plain = window.fetch.bind(window)
+let downloading = false
+// Bağlantı yarıda koparsa ya da saklanan dosya bozuksa motorun yükleyicisi haber vermez, sonsuza dek bekler.
+let lose
+const lost = new Promise((_, fail) => { lose = fail })
 window.fetch = async (what, how) => {
 	const name = String(what?.url ?? what).split("?")[0].split("/").pop()
 	if (!(name in PACKED)) return plain(what, how)
-	const got = await plain(`${name}.gz?@SURUM@`, how)
-	if (!got.ok) return got
-	return new Response(got.body.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": PACKED[name] } })
+	const address = `${name}.gz?@SURUM@`
+	const shelf = await window.caches?.open(SHELF).catch(() => null)
+	let got = await shelf?.match(address).catch(() => null)
+	if (!got) {
+		downloading = true
+		got = await plain(address, shelf ? { ...how, cache: "no-store" } : how)
+		if (!got.ok) return got
+		shelf?.put(address, got.clone()).then(async () => {
+			for (const old of await shelf.keys()) if (!old.url.endsWith("?@SURUM@")) await shelf.delete(old)
+		}).catch(() => { })
+	}
+	const { readable, writable } = new DecompressionStream("gzip")
+	got.body.pipeTo(writable).catch((error) => {
+		shelf?.delete(address)
+		lose(error)
+	})
+	return new Response(readable, { headers: { "Content-Type": PACKED[name] } })
 }
 
 async function play() {
@@ -238,7 +262,7 @@ async function play() {
 	const done = { get: 0, build: 0 }
 	const show = (now) => {
 		Object.assign(done, now)
-		$("durum").textContent = done.get < 1 ? words.get(Math.floor(done.get * PACKED_MB)) : words.build
+		$("durum").textContent = downloading && done.get < 1 ? words.get(Math.floor(done.get * PACKED_MB)) : words.build
 		$("dolan").style.width = `${done.get * 80 + done.build * 20}%`
 	}
 	show()
@@ -254,7 +278,7 @@ async function play() {
 	const pack = `${CONFIG.executable}.pck`
 	const engine = new Engine({ ...CONFIG, canvas, onProgress: (now, all) => show({ get: all > 0 ? now / all : 0 }) })
 	try {
-		await Promise.all([engine.init(CONFIG.executable), engine.preloadFile(pack, pack)])
+		await Promise.race([Promise.all([engine.init(CONFIG.executable), engine.preloadFile(pack, pack)]), lost])
 		show({ get: 1 })
 		await Promise.race([warm, new Promise((enough) => setTimeout(enough, PATIENCE))])
 		$("yukleme").classList.add("bekle")

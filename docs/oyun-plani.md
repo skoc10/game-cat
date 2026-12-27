@@ -243,6 +243,7 @@ Tarayıcıdaki çizim motoru seken ışığı, yumuşak güneş gölgesini ve k�
 - Güneşi, gölgesini ve köşe gölgesini oyunun kendi gölgelendiricileri hesaplıyor.
 - Aynı sahneler iki sürümde çekilip yan yana kondu; odalar, tüyler, aynalar ve kıyafetler aynı görünüyor. Küçük farklar: fırın ve televizyon camı biraz daha yeşil, yıldızlar hafif yeşilimsi, eşyaların yere değdiği yerdeki gölge biraz daha açık.
 - İlk açılışta ekran kartı 300'den çok küçük programı hazırlıyor. Sayfa bunu oyun inerken yapıyor; önceden oyun 19 saniye donuyor, sonra da her yeni şeyde takılıyordu.
+- İndirilenleri sayfa saklıyor, 70 MB yalnızca ilk açılışta iniyor. İndirme yarıda koparsa sayfa söylüyor; yeniden denenince yalnızca eksik dosya iniyor.
 
 | Ölçüm (M3 Pro) | Chrome | Safari'nin motoru |
 |---|---|---|
@@ -303,6 +304,7 @@ game-cat/
 | Sesleri ben duyamıyorum | Yükseklikler ölçüldü; kulağa hoş gelip gelmediğini sen söyleyeceksin |
 | Oyun tek bir Mac'te denendi (M3 Pro) | Zayıf Mac'ler için düşük ayar var ama gerçek cihazda denenmedi |
 | Tarayıcı sürümü Windows'ta ve Firefox'ta denenmedi | Chrome'da ve Safari'nin motorunda baştan denendi; biri sorun bildirirse bakarız |
+| Safari, yedi gün uğranmayan sitenin kaydını silebiliyor | Sayfa bunu Safari'de yazıyor; uzun ara verecek oyuncu için Chrome ya da Mac sürümü daha güvenli |
 | Çok kişi oynarsa GitHub'ın aylık sınırı dolar | Sayfa için önerilen üst sınır ayda 100 GB, yani yaklaşık 1.400 ilk açılış; dolarsa itch.io'ya taşınır |
 | Gerçek gamepad ile denenmedi | Tuşlar yazılımla denendi; gamepad'in varsa bir kez dene |
 | Oyun *I Am Cat*'in kopyası sayılır | Bölüm 2'deki ayrım, özgün isim ve görevler, lisans kaydı |
@@ -374,5 +376,5 @@ game-cat/
 - Oyun: [Google Play](https://play.google.com/store/apps/details?id=com.NewFolderGames.IAmCat&hl=en), [App Store](https://apps.apple.com/app/id6740168334), [Steam](https://store.steampowered.com/app/3016840/I_Am_Cat/), [AppiReview](https://appireview.pages.dev/com.NewFolderGames.IAmCat), [MP1st incelemesi](https://mp1st.com/reviews/i-am-cat-review-meowtastic), [BlueStacks rehberi](https://www.bluestacks.com/blog/game-guides/i-am-cat/iac-beginners-guide-en.html)
 - Sesler: [BigSoundBank](https://bigsoundbank.com) (kırılma ve miyav kayıtları, CC0)
 - Araçlar: [Godot lisansı](https://godotengine.org/license/), [Godot macOS dışa aktarma](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html), [Git LFS kotası](https://docs.github.com/en/billing/concepts/product-billing/git-lfs) (ücretsiz hesapta 10 GiB)
-- Tarayıcı: [Godot web dışa aktarma](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html), [GitHub Pages sınırları](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+- Tarayıcı: [Godot web dışa aktarma](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html), [GitHub Pages sınırları](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [Safari'nin yedi gün kuralı](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)
 - Yayın: [itch.io SSS](https://itch.io/docs/creators/faq), [itch.io kalite kuralları](https://itch.io/docs/creators/quality-guidelines) (yapay zekâ beyanı), [Mac'te onaysız uygulama açmak](https://support.apple.com/en-us/102445), [Steam başvuru ücreti](https://partner.steamgames.com/doc/gettingstarted/appfee), [Steam yayın süreci](https://partner.steamgames.com/doc/gettingstarted/onboarding), [Apple Developer ID](https://developer.apple.com/support/developer-id)
