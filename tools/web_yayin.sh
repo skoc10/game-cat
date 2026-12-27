@@ -20,7 +20,6 @@ fi
 out=build/web
 [ -f "$out/index.pck.gz" ] || { echo "Önce tools/web_surum.sh"; exit 1; }
 version="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)"
-stamp="$(sed -n 's/.*isit\.js?\([0-9a-f]*\).*/\1/p' "$out/index.html" | head -1)"
 
 # Repo herkese açık: kayıt, git ayarındaki e-postayla değil reponun son kaydındaki kimlikle yazılır.
 export GIT_AUTHOR_NAME="$(git log -1 --format=%an)" GIT_AUTHOR_EMAIL="$(git log -1 --format=%ae)"
@@ -30,15 +29,15 @@ trap 'rm -rf "$index"' EXIT
 # Dosyalar LFS'e girmeden olduğu gibi eklenir; GitHub Pages LFS'teki dosyayı sunamaz.
 GIT_INDEX_FILE="$index/index" git --work-tree="$out" add --all --force .
 tree="$(GIT_INDEX_FILE="$index/index" git write-tree)"
-commit="$(git commit-tree "$tree" -m "Oyunun $version sürümü, tarayıcı için ($stamp)")"
+commit="$(git commit-tree "$tree" -m "Oyunun $version sürümü, tarayıcı için")"
 git push --force origin "$commit:refs/heads/$branch"
 
 gh api "$pages" --silent 2>/dev/null || gh api -X POST "$pages" -f "source[branch]=$branch" -f "source[path]=/" --silent
 url="$(gh api "$pages" --jq .html_url)"
 echo "Gönderildi, sayfanın yenilenmesi bekleniyor: $url"
 for i in {1..40}; do
-	if curl -fsS "$url?$RANDOM" 2>/dev/null | grep -q "$stamp"; then
-		echo "Yayında: $url (sürüm $stamp)"
+	if curl -fsS "$url?$RANDOM" 2>/dev/null | cmp -s - "$out/index.html"; then
+		echo "Yayında: $url"
 		exit
 	fi
 	sleep 10

@@ -5,6 +5,7 @@
 #
 # Oyunun kendi kendine gezen bir kopyası (tools/web_golge/tur.gd) penceresiz Chrome'da oynatılır, motorun
 # kurdukları kaydedilir. Sayfa (web/isit.js) bunları oyun inerken kurar; oyunda bir şey ilk göründüğünde takılmaz.
+# Damga yalnızca gölgelendirici dosyalarına bakar. Yeni bir malzeme ya da ışık eklediysen elle çalıştır.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

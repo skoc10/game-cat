@@ -242,7 +242,11 @@ async function play() {
 		$("dolan").style.width = `${done.get * 80 + done.build * 20}%`
 	}
 	show()
-	if (!await ready) return complain("shut")
+	// İlk ziyarette sayfa tam bu sırada yenilenebilir; tıklama boşa gitmesin.
+	sessionStorage.setItem("kedi-oyna", "1")
+	const allowed = await ready
+	sessionStorage.removeItem("kedi-oyna")
+	if (!allowed) return complain("shut")
 	sessionStorage.removeItem("kedi-deneme")
 	// Oyunun bu ekran kartında seçeceği kenar yumuşatma (Settings.quality_for, WebStage.fit).
 	const smooth = /Intel|Radeon\(TM\) Graphics/.test(kedi.card) ? 0 : /^Apple (?!.*(Pro|Max|Ultra))/.test(kedi.card) ? 2 : 4
@@ -271,6 +275,7 @@ $("yine").addEventListener("click", () => location.reload())
 if (!("DecompressionStream" in window) || !Engine.isWebGLAvailable(2)) complain("old")
 else if (!matchMedia("(any-pointer: fine)").matches) complain("phone")
 const ready = isolate()
+if (sessionStorage.getItem("kedi-oyna")) play()
 </script>
 </body>
 </html>
