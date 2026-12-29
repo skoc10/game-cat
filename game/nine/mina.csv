@@ -1,0 +1,108 @@
+keys,tr,en
+NAME_NINE,Mina,Mina
+STAT_CAUGHT,Mina'ya yakalanma: {n},Caught by Mina: {n}
+OPEN_NINE1,"Aaa! Sen de kimsin, minnoş? Sırılsıklam olmuşsun!","Oh! Who are you, cutie? You're soaking wet!"
+OPEN_NINE2,"Gel, gel, çabuk içeri! Donacaksın!","Come in, come in, quick! You'll freeze!"
+OPEN_NAME,"Peki, sana ne isim versek?","So, what should we call you?"
+OPEN_WELCOME,"Hoş geldin, {name}! Artık kankayız!","Welcome home, {name}! We're besties now!"
+M_SATRANC_HINT,"Mina hamlesini düşünürken taşları tek tek it. Aklı bir karış havada, fark etmez... belki.","Push the pieces one by one while Mina is thinking. Her head is in the clouds, she won't notice... maybe."
+M_KUCAK_DO,Mina'nın kucağında {n} saniye mırla,Purr in Mina's lap for {n} seconds
+M_KUCAK_NEW,Mina'nın kucağında mırlama görevi geldi,New task: purr in Mina's lap
+M_KUCAK_HINT,"Mina sallanan sandalyede oyun oynuyor, gözü ekranda. Kucağına zıpla ve kıpırdamadan dur.","Mina is in the rocking chair, glued to her game console. Jump into her lap and stay still."
+M_SOBA_HINT,"Anahtar çalar saatin arkasında. Mina uyuyakalmış; kırma, dökme, yoksa uyanır!",The key is behind the alarm clock. Mina has dozed off; no crashing about or she'll wake up!
+M_UN_DO,Una bulan ve Mina'yı korkut,Get covered in flour and scare Mina
+M_UN_NEW,Una bulanıp Mina'yı korkutma görevi geldi,New task: scare Mina as a flour ghost
+M_UN_HINT,"Un çuvalını tezgâhtan devir, bembeyaz ol. Sonra Mina'nın önüne geçip miyavla!",Tip the flour sack off the counter and turn white. Then get in front of Mina and meow!
+M_KRUVASAN_HINT,Duvardaki kedi geçidi salona açılır. Mina seni ağzında kruvasanla görürse geri alır!,"The cat flap in the wall leads to the living room. If Mina sees you with one, she takes it back!"
+M_KASIK_DO,Tahta kaşığı bulup Mina'ya götür,Find the wooden spoon and bring it to Mina
+M_KASIK_NEW,Mina'nın kaşığını bulma görevi geldi,New task: find Mina's wooden spoon
+M_KASIK_HINT,"Mina kaşığını düşürdü. Masanın altına bak, sonra ona götür.","Mina dropped her spoon. Look under the table, then bring it to her."
+M_DUS,Su Şakası,Splash Prank
+M_DUS_DO,Mina küveti silerken suyu aç,Turn on the water while Mina wipes the tub
+M_DUS_NEW,Mina'ya soğuk su şakası görevi geldi,New task: splash Mina with cold water
+M_DUS_HINT,"Mina küveti silmeye eğilsin, sen küvetin musluğuna pati at. Sonra da kaç!","Wait until Mina leans over to wipe the tub, then swat its tap. And run!"
+M_GOZLUK,Toka Servisi,Hair Clip Service
+M_GOZLUK_DO,Mina'nın saç tokasını bulup götür,Find Mina's hair clip and bring it to her
+M_GOZLUK_NEW,Mina'nın saç tokasını bulma görevi geldi,New task: find Mina's hair clip
+M_GOZLUK_HINT,"Kâkülü gözüne düştü, önünü göremiyor. Kovanın oralara bak, sonra tokayı ona götür.","Her fringe fell over her eyes and she can't see a thing. Look around the bucket, then bring her the clip."
+M_TUY_HINT,"Yastıklara art arda pati at, tüyler uçuşsun! Beyaz olan Mina'nın, ona dokunma.","Swat the pillows until feathers fly! The white one is Mina's, leave it."
+M_BAVUL_DO,"Bavula saklan, Mina gelince fırla",Hide in the suitcase and jump out at Mina
+M_BAVUL_HINT,Açık bavula gir ve çömel. Mina yaklaşınca zıpla!,"Get into the open suitcase and crouch. When Mina comes close, jump!"
+M_BATTANIYE_DO,Üşüyen Mina'nın üstünü ört,"Cover Mina, she is cold"
+M_BATTANIYE_NEW,Üşüyen Mina'yı örtme görevi geldi,"New task: cover Mina, she is cold"
+M_YASTIK_NEW,Anahtar görevi geldi: Mina'nın yastığına bak,Key task: look at Mina's pillow
+M_HAPSU_DO,Mina'yı {n} kere hapşırt,Make Mina sneeze {n} times
+M_HAPSU_NEW,Mina'yı {n} kere hapşırtma görevi geldi,New task: make Mina sneeze {n} times
+M_HAPSU_HINT,"Karabiberlik ocağın yanında. Mina yemeğin başındayken ona pati at, gerisini burnu halleder.","The pepper pot is next to the stove. Swat it while Mina is cooking, her nose will do the rest."
+M_HAPSU_HINT2,"Mina henüz ocağın başına geçmedi, biraz bekle.","Mina isn't at the stove yet, wait a little."
+M_MACUN_HINT,"Mina dev macunu yerde unutmuş, lavabonun yanında. Zıpla ve göbeğine in: fışşş!",Mina left the giant toothpaste on the floor by the sink. Jump and land on its tummy: splurt!
+M_YILDIZ_HINT,"Mina'nın yatağı yay gibidir! Tam değdiğin anda zıplama tuşuna bas, her seferinde daha yükseğe çıkarsın. Yıldızlara kafanla ya da patinle dokun.",Mina's bed is full of springs! Press jump right as you land and you go higher each time. Touch the stars with your head or paw.
+M_PELUS_HINT,Peluş rafının ortasında tam sana göre bir boşluk var. Otur ve donakal! Mina peluşlarını saymaya gelecek.,There's a gap just your size in the middle of the plushie shelf. Sit and freeze! Mina is coming to count her plushies.
+L_HELLO3,"Mina dört anahtarı odalarda unuttu. Sen ortalığı karıştır, anahtarlar ortaya çıksın.",Mina forgot the four keys around the rooms. Stir things up and the keys will show.
+L_YATAK1,Şşş... Burası Mina'nın odası. Son anahtar burada.,Shh... This is Mina's room. The last key is here.
+L_PRAISE3,Mina bunu görünce ne yapacak acaba...,I wonder what Mina will do when she sees this...
+N_CURIOUS1,Hı? O ses neydi?,Huh? What was that?
+N_CURIOUS2,"Rüzgârdır ya... Rüzgârdır, değil mi?",Just the wind... right? Right?
+N_CURIOUS3,Yine ne düştü ya?,"Okay, what fell this time?"
+N_LOOK1,Bunu ben mi devirdim? Yapmış olabilirim.,"Did I knock this over? Honestly, maybe."
+N_LOOK2,"Hmm... Kesin ben koydum, kesin ben unuttum.",Hmm... I put it there and forgot. Classic me.
+N_LOOK3,"Bir saniye, burada ne olmuş böyle?","Wait a sec, what happened here?"
+N_WARN1,"Pofuduk, hayır! Sakın!","Fluffball, no! Don't you dare!"
+N_WARN2,"Kanka, seni görüyorum!","Buddy, I can see you!"
+N_ANGRY1,Yok artık! Bu kadarı da fazla!,No way! That's too much!
+N_ANGRY2,"Gel buraya, minik canavar!","Get back here, tiny monster!"
+N_ANGRY3,Yakalarsam fena mıncırırım!,"When I catch you, I'm squishing you!"
+N_FORGOT1,Bir dakika... ben ne yapıyordum?,Wait... what was I doing?
+N_FORGOT2,Bu süpürge niye elimde ki?,Why am I holding a broom again?
+N_FORGOT3,Niye koşuyordum ben ya?,Why was I even running?
+N_CAUGHT1,"Yakaladım! Mola zamanı, minnoş.","Gotcha! Time-out, cutie."
+N_CAUGHT2,"Hop! Doğruca kutuya, kanka.","Hop! Into the carrier, buddy."
+N_CAUGHT3,Hop! Biraz çoraplarla takıl.,Hop! Go hang out with the socks.
+N_SOFT1,"Ayyy, çok tatlısın, dayanamıyorum!","Awww, you're too cute, I can't!"
+N_SOFT2,Bu surata kim kızabilir ki?,Who could stay mad at that face?
+N_BOO1,AAA! Hayalet! Hem de minik!,AAAH! A ghost! A tiny one!
+N_BOO2,Aklım çıktı ya! Yapma kanka!,"You scared the life out of me, buddy!"
+N_COLD,Brrr! Buz gibi bu!,Brrr! That's freezing!
+N_SPOON,"Aa, kaşığım! Sen bir dâhisin, pofuduk!","Oh, my spoon! You're a genius, fluffball!"
+N_GLASSES,"Tokam! Oh, dünya varmış!","My hair clip! Finally, I can see!"
+N_BLIND,Tokam nerede? Saçım gözüme giriyor!,Where's my hair clip? My hair's in my eyes!
+N_LOSTSPOON,Kaşığım nereye kayboldu ya?,Where did my spoon run off to?
+N_WAKE,Hı? Ne? Uyumuyordum ki!,Huh? What? I wasn't asleep!
+N_CROISSANT,Hey! O benim kruvasanım!,Hey! That's my croissant!
+N_CLOCK,"Saat mi durdu, zaman mı?","Did the clock stop, or time itself?"
+N_CHESS,"Dur, burada bir at yok muydu?","Hang on, wasn't there a knight here?"
+N_PARTY1,"Sürpriiiz! İyi ki geldin, {name}!","Surpriiise! I'm so glad you came, {name}!"
+N_PARTY2,Tam bir yıl önce bugün kapıma geldin.,You showed up at my door exactly a year ago.
+N_PARTY3,"Kapıları bu yüzden kapattım. Sürpriz saklamak çok zor, hele senden!",That's why I shut the doors. Keeping a surprise from you is impossible!
+N_SPOON_CHASE,"Süpürgeyi kaptım! Bu... kaşık mı? Neyse, olur!","Got the broom! Is this... a spoon? Whatever, it works!"
+N_PHONE1,"Telefon! Geldim, geldim, kapatma!","The phone! Coming, don't hang up!"
+N_PHONE2,"Alo? Ses yok... Bir dakika, o miyav mıydı?","Hello? Nobody... wait, was that a meow?"
+N_PHONE3,"Alo? Yanlış numara mı? Olsun, günün nasıldı?","Hello? Wrong number? That's fine, how was your day?"
+N_PHONE4,"Alo, Elif? Yine mi kapattı bu kız?","Hello, Lily? Did she hang up on me again?"
+N_COOKIE,Aaa! Kurabiyelerimde pati var! Böylesi daha havalı.,"Whoa, paw prints on my cookies! They look way cooler."
+N_ACHOO1,Ha... ha... hapşi! Pardon!,Ah... ah... achii! Excuse me!
+N_ACHOO2,Bir tane daha... Ha... HAPŞİİ!,Here's another... Ah... ACHIII!
+N_ACHOO3,Haa... haaa... HAAAPŞUUU! Rekor!,Aah... aaah... AAACHOOO! New record!
+N_POST,Bana mektup var! Köşesini kim yedi bunun?,I got a letter! Who ate the corner?
+N_SCALE,Bu terazi miyavla mı ölçüyor? Bayıldım!,This scale counts in meows? I love it!
+N_SLIPPER1,Terliğimin teki nereye gitti ya?,Where did my other slipper go?
+N_SLIPPER2,"Yok artık, öteki de mi?","No way, that one too?"
+N_SLIPPER3,Terliklerim evden mi kaçtı?,Did my slippers run away from home?
+N_SLIPPER4,"Terliksiz dışarı çıkılmaz. Evde film günü, kanka!","Can't go out without slippers. Movie day at home, buddy!"
+N_BED,"Telefonum mu titriyor, ev mi?","Is that my phone buzzing, or the whole house?"
+N_ORDER1,"Kargo mu? Geldim, geldim!","A parcel? Coming, coming!"
+N_ORDER2,İki yüz kutu balık kraker mi? Uykumda mı sipariş verdim ben?,Two hundred boxes of fish crackers? Did I order those in my sleep?
+N_PLUSH1,"Peluş ekibi, yoklama! Bir, iki, üç...","Plushie squad, roll call! One, two, three..."
+N_PLUSH2,"...dört, beş, altı... yedi mi?!","...four, five, six... seven?!"
+N_PLUSH3,Bu yedinci aşırı gerçekçi. Bayıldım!,This seventh one is super realistic. I love it!
+N_PLUSH4,AAA! Peluş kımıldadı!,AAAH! The plushie moved!
+N_ART,Bunu kim yaptı? Efsane olmuş! Hemen duvara asıyorum.,Who made this? It's amazing! It's going straight on the wall.
+N_LULLABY,Bu ninni... Küçükken bununla uyurdum.,This lullaby... I used to fall asleep to it when I was little.
+LAPTOP_IDLE,"Ödev: Kediler
+1. Dosyayı aç
+2. Başlığı yaz
+3. Kediyi klavyeden indir","Homework: Cats
+1. Open the file
+2. Write a title
+3. Take the cat off
+   the keyboard"

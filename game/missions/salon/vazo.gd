@@ -40,4 +40,4 @@ func _watch() -> void:
 
 
 func focus() -> Vector3:
-	return Vector3(0.08, 1.1, 2.31)
+	return house.home_of(_vases[1]).origin + Vector3.UP * 0.1

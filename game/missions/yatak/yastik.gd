@@ -1,18 +1,21 @@
 extends Mission
 ## Yastık Altı (anahtar): Nine uyanmadan yastığının altından anahtarı al.
 
-const HIDING := Transform3D(Basis(Vector3.UP, 0.25), Vector3(6.80, 0.590, 2.07))
+## Anahtarın yeri, yastığa göre.
+const HIDING := Vector3(-0.30, 0.020, -0.05)
 const HEARS := 3.4
 const WALK_NOISE := 0.030
 const RUN_NOISE := 0.10
 
 var _key: Key
+var _hiding: Transform3D
 
 
 func begin() -> void:
 	prepare(["yatak/NineYastigi"])
 	call_nine("Sleep")
-	_key = Key.place(house, 3, HIDING)
+	_hiding = Transform3D(Basis(Vector3.UP, 0.25), house.home_of("yatak/NineYastigi").origin + HIDING)
+	_key = Key.place(house, 3, _hiding)
 	_key.item.freeze = true
 	_key.taken.connect(_on_taken)
 	_key.watch(cat)
@@ -40,7 +43,7 @@ func _on_taken() -> void:
 	(func() -> void:
 		cat.mouth.drop()
 		_key.item.freeze = true
-		_key.item.global_transform = HIDING
+		_key.item.global_transform = _hiding
 		nine.say("N_WARN2")
 		story.retry(self)).call_deferred()
 
@@ -54,4 +57,4 @@ func hint() -> String:
 
 
 func focus() -> Vector3:
-	return HIDING.origin
+	return _hiding.origin

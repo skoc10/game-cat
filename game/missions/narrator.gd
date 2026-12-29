@@ -7,9 +7,8 @@ extends Node
 ## Saat göründükten sonra kutunun inmesine kadar geçen süre ve iki duyuru arası (saniye).
 const BOX_AFTER := 2.2
 const NEXT_AFTER := 3.0
-const TEAL := Color(0.29, 0.47, 0.46)
-const GOLD := Color(0.80, 0.55, 0.16)
-const RED := Color(0.76, 0.28, 0.24)
+## Duyuruların rengi
+const COLORS := {"TASK_NEW": Ui.ROSE, "TASK_MINI": Ui.LILAC, "TASK_KEY": Ui.GOLD}
 const HELLO: Array[String] = ["L_HELLO1", "L_HELLO2", "L_HELLO3", "L_HELLO4"]
 const WELCOME := {&"mutfak": ["L_MUTFAK1", "L_MUTFAK2"], &"banyo": ["L_BANYO1", "L_BANYO2"], &"yatak": ["L_YATAK1", "L_YATAK2"], &"gizli": ["L_FINAL1"]}
 ## Bölümün saat başlangıcı; koldaki saat bundan ileri sayar (dakika).
@@ -42,6 +41,14 @@ func begin() -> void:
 	story.mission_retried.connect(_on_retried)
 	story.tracked_changed.connect(_on_tracked)
 	story.chapter_started.connect(_on_chapter)
+	story.shouted.connect(hud.shout)
+	story.remarked.connect(lokma_says)
+	story.unlocked.connect(func(text: String) -> void: hud.tasks.announce(tr("CLOSET_GIFT"), text, "★", Ui.GOLD, 3.4))
+	story.noted.connect(func(text: String) -> void:
+		if text:
+			hud.notice(text)
+		else:
+			hud.hide_notice())
 	house.lokma.poked.connect(ask_for_hint)
 	house.room_opened.connect(_on_room_opened)
 	house.carrier.shut.connect(hud.notice.bind("ESCAPE_HINT"))
@@ -80,6 +87,8 @@ func _choose_music() -> void:
 		_chase_music = CHASE_TAIL
 	if _chase_music > 0.0:
 		Music.play(&"kovalama", 0.35)
+	elif story.tracked and story.tracked.own_music:
+		Music.play(&"", 0.4)
 	elif story.tracked and story.is_mini(story.tracked.id) and house.room_at(cat.global_position) == story.tracked.room:
 		Music.play(&"mini", 0.8)
 	elif gadgets.is_music_near() or nine.has_in_lap(cat):
@@ -143,7 +152,7 @@ func _tell_next() -> void:
 func _drop_box() -> void:
 	if is_instance_valid(_told) and not _told.is_done:
 		var head := "TASK_KEY" if story.is_key(_told.id) else ("TASK_MINI" if story.is_mini(_told.id) else "TASK_NEW")
-		hud.tasks.announce(tr(head), _told.news(), "!", GOLD if head == "TASK_KEY" else TEAL)
+		hud.tasks.announce(tr(head), _told.news(), "!", COLORS[head])
 		hud.tasks.follow(story.tracked)
 		Sfx.play(&"gorev_yeni", cat.eye_position(), -8.0)
 		hud.learn_watch()
@@ -166,7 +175,7 @@ func _on_progressed(mission: Mission) -> void:
 
 
 func _on_retried(mission: Mission) -> void:
-	hud.tasks.announce(mission.title(), tr("TASK_RETRY"), "↻", RED, 2.4)
+	hud.tasks.announce(mission.title(), tr("TASK_RETRY"), "↻", Ui.BERRY, 2.4)
 
 
 func _on_tracked(mission: Mission) -> void:
@@ -181,11 +190,11 @@ func _on_completed(mission: Mission) -> void:
 	photos.snap(mission.id, mission.focus())
 	if mission.record() > 0.0:
 		var best := Save.beat(mission.id, mission.record())
-		hud.tasks.announce(tr("RECORD_NEW") if best else tr("TASK_DONE"), "%s  %s" % [mission.title(), mission.record_text()], "★", GOLD, 3.2)
+		hud.tasks.announce(tr("RECORD_NEW") if best else tr("TASK_DONE"), "%s  %s" % [mission.title(), mission.record_text()], "★", Ui.GOLD, 3.2)
 	elif story.is_key(mission.id) and mission.id != &"final":
-		hud.tasks.announce(tr("TASK_DONE"), tr("TASK_KEY_FOUND"), "✓", GOLD, 2.6)
+		hud.tasks.announce(tr("TASK_DONE"), tr("TASK_KEY_FOUND"), "✓", Ui.GOLD, 2.6)
 	else:
-		hud.tasks.announce(tr("TASK_DONE"), mission.title(), "✓", GOLD, 2.6)
+		hud.tasks.announce(tr("TASK_DONE"), mission.title(), "✓", Ui.MINT, 2.6)
 	if not story.is_key(mission.id) and not hud.talk.is_talking() and cat.global_position.distance_to(house.lokma.global_position) < 6.0 and randf() < 0.5:
 		_later(1.4, func() -> void: lokma_says(["L_PRAISE1", "L_PRAISE2", "L_PRAISE3"].pick_random()))
 
@@ -204,9 +213,9 @@ func _on_room_opened(room: StringName) -> void:
 	if room == &"gizli":
 		return
 	_later(2.8, func() -> void:
-		hud.tasks.announce(tr("ROOM_OPENED").format({room = tr("ROOM_" + String(room).to_upper())}), tr("CHAPTER_CARD").format({n = story.chapter + 1}), "", GOLD, 3.2))
+		hud.tasks.announce(tr("ROOM_OPENED").format({room = tr("ROOM_" + String(room).to_upper())}), tr("CHAPTER_CARD").format({n = story.chapter + 1}), "", Ui.GOLD, 3.2))
 
 
 func found_button(id: String) -> void:
 	Save.add_button(id)
-	hud.tasks.announce(tr("BUTTON_FOUND").format({n = Save.buttons.size(), all = House.button_total()}), Closet.news(Save.buttons.size()), "", GOLD, 2.6)
+	hud.tasks.announce(tr("BUTTON_FOUND").format({n = Save.buttons.size(), all = House.button_total()}), Closet.news(Save.buttons.size()), "", Ui.GOLD, 2.6)

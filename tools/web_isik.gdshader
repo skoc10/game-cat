@@ -24,7 +24,7 @@ void vertex() {
 	vec2 corner = (vec2(float(INSTANCE_ID % columns), float(INSTANCE_ID / columns)) + VERTEX.xy + 0.5) * side / screen;
 	// Bu motorda ekranın üstü eksidir.
 	POSITION = vec4(corner * 2.0 - 1.0, 0.5, 1.0);
-	mark = vec3(float(spot % grid.x), float(spot / grid.x % grid.y), float(spot / (grid.x * grid.y))) / 64.0 + float(turn) / 512.0;
+	mark = vec3(float(spot % grid.x), float(spot / grid.x % grid.y), float(spot / (grid.x * grid.y))) / 128.0 + float(turn) / 1024.0;
 	VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
 	NORMAL = normalize((VIEW_MATRIX * vec4(way, 0.0)).xyz);
 }

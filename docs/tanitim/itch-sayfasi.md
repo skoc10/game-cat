@@ -1,6 +1,6 @@
 # itch.io sayfası
 
-**Durum:** Hazır, yayınlanmadı. Yayın kararı senin; bu dosyadakileri sayfaya olduğu gibi yapıştırabilirsin.
+**Durum:** Metin ve resimler hazır, yayınlanmadı. Yayın kararı senin; bu dosyadakileri sayfaya olduğu gibi yapıştırabilirsin. Tanıtım videosu hâlâ ilk evi gösteriyor; sayfaya koymadan önce yenisi çekilmeli.
 
 ## 1. Ayarlar
 
@@ -11,42 +11,44 @@
 | Short description | One small cat. Four keys. Far too many vases. |
 | Classification | Games |
 | Kind of project | Downloadable |
-| Release status | In development |
+| Release status | Released |
 | Pricing | No payments |
 | Uploads | `build/Kediyi-Iceri-Almayin-mac.zip`, yanında **macOS** işaretli |
 | Genre | Adventure |
-| Tags | cat, funny, physics, first-person, singleplayer, cute, sandbox, 3d, destruction, family-friendly |
+| Tags | cat, cute, kawaii, funny, physics, first-person, singleplayer, sandbox, 3d, family-friendly |
 | Languages | English, Turkish |
 | Inputs | Keyboard, Mouse, Gamepad (any) |
 | AI disclosure | **Yes**: Code, Graphics, Sounds, Text & dialog |
 | Cover image | `kapak-en.png` (630×500) |
 | Screenshots | `ekran/` klasöründekiler, numara sırasıyla. İki dilde olanların `-en` ile biteni |
-| Gameplay video | `fragman-en.mp4`. itch.io videoyu YouTube ya da Vimeo bağlantısı olarak istiyor, yani önce oraya yüklenmeli |
+| Gameplay video | Yeni video çekilince `fragman-en.mp4`. itch.io videoyu YouTube ya da Vimeo bağlantısı olarak istiyor, yani önce oraya yüklenmeli |
 
 **Yapay zekâ beyanı neden "Yes"?** Kodu, metinleri, modelleri, müziği ve seslerin çoğunu Claude yazdı ya da yazdığı betiklerle üretti. itch.io bunu soruyor. Sayfada açıkça söylemek hem kurala uyar hem de oyuncuya karşı dürüst olur.
 
 ## 2. Sayfa metni (İngilizce)
 
-> **One rainy night, Nana Cotton let a wet little cat into her house.**
-> **She really shouldn't have.**
+> **One rainy night, somebody let a wet little cat into their candy-coloured house.**
+> **They really shouldn't have.**
 >
-> You are that cat. A year later every door in the house is suddenly shut, and the one at the end of the hall says NO CATS ALLOWED. Something is glowing behind it. A very nervous little fish says he knows what it is. All you need are four keys, and Nana has forgotten where she left them.
+> You are that cat. A year later every door in the house is suddenly shut, and the one at the end of the hall says NO CATS ALLOWED. Something is glowing behind it. A very nervous little fish says he knows what it is. All you need are four keys, and nobody remembers where they were left.
 >
 > **What you do**
 >
+> - Choose who you live with: sweet, dreamy Nana Cotton or cheerful Mina, 15. Then pick one of her four outfits.
 > - Push cups off the table, one centimetre at a time, while looking her straight in the eye.
-> - Explore a whole house full of things to knock over, carry, throw, shred and climb.
-> - 33 room missions and four mini games: the floor is lava, apple bowling, soap racing and chasing the light.
+> - Explore a big kawaii house where even the stove has a face.
+> - Climb the shelves and the rope bridge in your very own cat room. Ball pit, running wheel, trampoline and karaoke stage included.
+> - 61 room missions: rob the fridge, ride the washing machine, order things online by walking on the keyboard.
+> - 11 mini games, from "the floor is lava" to Meowraoke.
 > - Missions arrive on your wrist watch. It buzzes. It beeps. It has bad ideas.
-> - Annoy Nana and she grabs her broom. Then she forgets why she was chasing you.
-> - Curl up in her lap and all is forgiven.
-> - Find 40 shiny buttons and unlock hats, glasses, scarves, costumes and coat colours.
+> - Make her angry and she grabs her broom. Curl up in her lap and all is forgiven.
+> - Dress up with 118 pieces: coats, eyes, hats, collars, costumes, glasses, wings, tail ribbons and boots.
 > - The game secretly photographs your crimes. You will see them again.
 >
 > **Good to know**
 >
 > - Completely free. No ads, no purchases, no account.
-> - Nobody gets hurt. Not Nana, not the cat, not the fish.
+> - Nobody gets hurt. Not Nana, not Mina, not the cat, not the fish.
 > - English and Turkish. The characters mumble, so everyone understands them equally.
 > - Keyboard and mouse, trackpad or gamepad.
 >
@@ -79,26 +81,28 @@
 
 ## 3. Sayfa metni (Türkçe)
 
-> **Pamuk Nine yağmurlu bir gece, sırılsıklam bir kediyi evine aldı.**
-> **Keşke almasaydı.**
+> **Yağmurlu bir gece, şeker renkli bir evin kapısında sırılsıklam bir kedi miyavladı.**
+> **Keşke içeri almasalardı.**
 >
-> O kedi sensin. Aradan bir yıl geçti ve evdeki bütün kapılar bir anda kapandı. Holün ucundakinde "KEDİ GİREMEZ" yazıyor, altından da ışık sızıyor. Çok telaşlı bir balık, içeride ne olduğunu bildiğini söylüyor. Tek ihtiyacın dört anahtar. Nine onları nereye koyduğunu unuttu.
+> O kedi sensin. Aradan bir yıl geçti ve evdeki bütün kapılar bir anda kapandı. Holün ucundakinde "KEDİ GİREMEZ" yazıyor, altından da ışık sızıyor. Çok telaşlı bir balık, içeride ne olduğunu bildiğini söylüyor. Tek ihtiyacın dört anahtar. Nereye konduklarını kimse hatırlamıyor.
 >
 > **Neler yapıyorsun?**
 >
-> - Fincanı, Nine'nin gözünün içine baka baka, santim santim masadan itiyorsun.
-> - Devrilecek, taşınacak, fırlatılacak, tırmalanacak eşyayla dolu koca bir evi geziyorsun.
-> - 33 oda görevi ve dört mini oyun: Yer Lav, Elma Bowlingi, Sabun Pisti ve Işık Avı.
+> - Kiminle yaşayacağını seçiyorsun: tatlı, dalgın Pamuk Nine ya da 15 yaşındaki neşeli Mina. Sonra ona dört takımdan birini giydiriyorsun.
+> - Fincanı, gözünün içine baka baka, santim santim masadan itiyorsun.
+> - Sobasının bile yüzü olan koca bir kawaii evi geziyorsun.
+> - Kendi odandaki raflara ve asma köprüye tırmanıyorsun. Top havuzu, koşu tekeri, trambolin ve karaoke sahnesi de var.
+> - 61 oda görevi: buzdolabını soy, çamaşır makinesine bin, klavyenin üstünde gezip internetten alışveriş yap.
+> - Yer Lav'dan Miyavoke'ye 11 mini oyun.
 > - Görevler kol saatine geliyor. Saat titriyor, "dıt" diyor ve hep kötü fikirler veriyor.
-> - Nine'yi kızdırırsan süpürgesini kapıyor. Sonra seni neden kovaladığını unutuyor.
-> - Kucağına kıvrılırsan her şey affediliyor.
-> - 40 parlak düğme bulup şapka, gözlük, atkı, kıyafet ve tüy rengi açıyorsun.
+> - Kızdırırsan süpürgesini kapıyor. Kucağına kıvrılırsan her şey affediliyor.
+> - 118 parçayla süsleniyorsun: tüy, göz, şapka, tasma, kostüm, gözlük, kanat, kuyruk fiyongu ve pati ayakkabısı.
 > - Oyun, suç üstü fotoğraflarını gizlice çekiyor. Onları yeniden göreceksin.
 >
 > **Bilmekte yarar var**
 >
 > - Tamamen ücretsiz. Reklam, satın alma, üyelik yok.
-> - Kimse zarar görmüyor: ne Nine, ne kedi, ne balık.
+> - Kimse zarar görmüyor: ne Nine, ne Mina, ne kedi, ne balık.
 > - Türkçe ve İngilizce. Karakterler mırıldandığı için onları herkes eşit derecede anlıyor.
 > - Klavye ve fare, dokunmatik yüzey ya da gamepad ile oynanıyor.
 >

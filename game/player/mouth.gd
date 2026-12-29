@@ -25,6 +25,8 @@ var _lost_time := 0.0
 ## Eşyanın ağızdaki duruşu ve ortasının kameraya göre yeri.
 var _grip := Basis.IDENTITY
 var _place := Vector3.ZERO
+## Açık şemsiye baş ne yana eğilirse eğilsin dik durur.
+var _upright := false
 
 @onready var _cat: Cat = owner
 @onready var _camera: Camera3D = get_parent()
@@ -114,6 +116,12 @@ func _forget() -> void:
 ## Uzun eşya enine tutulur, kısa eşya nasıl duruyorsa öyle kalır; ikisi de görüşü kapatmaz.
 func _choose_grip() -> void:
 	var size := item.box.size
+	_upright = item.kind == &"semsiye_acik"
+	if _upright:
+		# Sapının ucu ağızda, kubbesi başın üstünde.
+		_grip = Basis.IDENTITY
+		_place = Vector3(0.0, -0.075, -0.115) + item.box.get_center()
+		return
 	var longest := size.max_axis_index()
 	if size[longest] > LONG_SIDE:
 		var thinnest := size.min_axis_index()
@@ -140,8 +148,9 @@ func _physics_process(delta: float) -> void:
 		_charge += delta
 	# Fırlatmaya hazırlanırken baş geri çekilir.
 	var windup := smoothstep(THROW_HOLD * 0.5, FULL_CHARGE, _charge) if _charging else 0.0
-	var tilt := Basis(Vector3.RIGHT, _camera.rotation.x)
-	var basis := _yaw() * Basis(Vector3.RIGHT, _camera.rotation.x * 0.5) * _grip
+	var pitch := 0.0 if _upright else _camera.rotation.x
+	var tilt := Basis(Vector3.RIGHT, pitch)
+	var basis := _yaw() * Basis(Vector3.RIGHT, pitch * 0.5) * _grip
 	var middle := _cat.eye_position() + _yaw() * (tilt * (_place + Vector3(0.0, -0.01, 0.045) * windup))
 	var target := middle - basis * item.box.get_center()
 

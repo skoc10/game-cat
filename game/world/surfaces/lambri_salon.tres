@@ -5,7 +5,7 @@
 
 [resource]
 resource_name = "lambri_salon"
-albedo_color = Color(0.955, 0.925, 0.85, 1)
+albedo_color = Color(0.995, 0.8, 0.845, 1)
 albedo_texture = ExtResource("albedo")
 roughness = 0.5
 normal_enabled = true

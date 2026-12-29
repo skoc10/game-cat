@@ -12,13 +12,14 @@ const GRID := Vector2i(64, 36)
 const LIMIT := 0.055
 ## ad: [saat, kedinin yeri, baktığı yer]
 const VIEWS := {
-	"salon": [&"sabah", Vector3(2.5, 0.02, 0.2), Vector3(-2.0, 0.6, 0.2)],
-	"salon_kose": [&"aksam", Vector3(-1.4, 0.02, 2.0), Vector3(1.2, 0.6, -2.0)],
-	"mutfak": [&"ogle", Vector3(2.0, 0.02, -3.4), Vector3(-2.0, 0.8, -6.0)],
-	"hol": [&"ogle", Vector3(4.0, 0.02, 2.0), Vector3(4.0, 0.5, -5.0)],
-	"banyo": [&"ikindi", Vector3(5.5, 0.02, -2.7), Vector3(9.0, 0.6, -3.0)],
-	"yatak": [&"aksam", Vector3(5.4, 0.02, 0.6), Vector3(9.0, 0.7, 0.4)],
-	"gizli": [&"gece", Vector3(5.4, 0.02, -5.2), Vector3(9.0, 0.6, -5.2)],
+	"salon": [&"sabah", Vector3(3.0, 0.02, 0.4), Vector3(-2.0, 0.7, 0.2)],
+	"salon_kose": [&"aksam", Vector3(-3.2, 0.02, 0.5), Vector3(2.6, 0.8, -0.4)],
+	"mutfak": [&"ogle", Vector3(3.0, 0.02, -5.2), Vector3(-2.0, 0.9, -6.6)],
+	"hol": [&"ogle", Vector3(4.6, 0.02, 2.4), Vector3(4.4, 0.7, -6.0)],
+	"banyo": [&"ikindi", Vector3(6.2, 0.02, -2.8), Vector3(10.0, 0.7, -4.4)],
+	"yatak": [&"aksam", Vector3(6.2, 0.02, 0.6), Vector3(10.0, 0.9, 1.0)],
+	"gizli": [&"gece", Vector3(6.2, 0.02, -6.4), Vector3(10.0, 0.8, -6.8)],
+	"kedi": [&"sabah", Vector3(-4.6, 0.02, 0.6), Vector3(-8.8, 0.8, 0.6)],
 }
 
 var main: Node

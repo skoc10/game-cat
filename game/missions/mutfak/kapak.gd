@@ -50,4 +50,4 @@ func score() -> String:
 
 
 func focus() -> Vector3:
-	return Vector3(0.78, 1.25, -6.30)
+	return house.home_of(_pans[2]).origin + Vector3(0.0, 0.06, 0.06)

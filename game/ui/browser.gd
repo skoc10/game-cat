@@ -17,7 +17,7 @@ var needs_mouse: Callable
 var _wanted := false
 var _held := false
 var _waited := 0.0
-var _hint := Ui.shadow(Ui.label("WEB_CLICK", 26, Color(1.0, 0.95, 0.86), true), 0.8)
+var _hint := Ui.label("WEB_CLICK", 25)
 
 
 static func is_here() -> bool:
@@ -33,6 +33,7 @@ static func ask(what: String, otherwise: Variant) -> Variant:
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	layer = 50
+	_hint.add_theme_stylebox_override("normal", UiStyle.pill_box(22.0, 6.0))
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_hint.anchor_top = 0.74
 	_hint.anchor_bottom = 0.74

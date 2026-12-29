@@ -9,7 +9,6 @@ signal poked
 const CENTER := Vector3(0.0, 0.135, 0.0)
 const SWIM := 0.050
 const FISH_SIZE := 1.25
-const GLASS := preload("res://game/world/bowl.gdshader")
 ## İki kabarcık arası (saniye).
 const BUBBLES: Array[float] = [3.0, 9.0]
 
@@ -33,27 +32,15 @@ func _ready() -> void:
 	_fish = (load("res://assets/house/lokma.glb") as PackedScene).instantiate()
 	add_child(_fish)
 	_fish.scale = Vector3.ONE * FISH_SIZE
-	_clear(_bowl, &"cam_seffaf", Color(0.84, 0.94, 0.97), 0.03, 0.62)
-	_clear(_water, &"su", Color(0.42, 0.74, 0.86), 0.10, 0.34)
+	# Düz saydam boyayla balık pusun arkasında kalırdı.
+	Glass.clear(_bowl, &"cam_seffaf", Color(0.84, 0.94, 0.97), 0.03, 0.62)
+	Glass.clear(_water, &"su", Color(0.42, 0.74, 0.86), 0.10, 0.34)
 	_tail = _fish.find_child("kuyruk")
 	for name: String in ["yuzgec_sag", "yuzgec_sol"]:
 		_fins.append(_fish.find_child(name))
 	_bowl.swatted.connect(func(_at: Vector3, _normal: Vector3, _direction: Vector3) -> void:
 		panic()
 		poked.emit())
-
-
-## Modelin düz saydam boyasının yerine ortası berrak camı koyar; yoksa balık pusun arkasında kalır.
-func _clear(model: Node, paint: StringName, tint: Color, middle: float, edge: float) -> void:
-	var glass := ShaderMaterial.new()
-	glass.shader = GLASS
-	glass.set_shader_parameter(&"tint", tint)
-	glass.set_shader_parameter(&"middle", middle)
-	glass.set_shader_parameter(&"edge", edge)
-	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		for i in part.mesh.get_surface_count():
-			if part.mesh.surface_get_material(i).resource_name == paint:
-				part.set_surface_override_material(i, glass)
 
 
 ## Balığın gözlediği kedi.

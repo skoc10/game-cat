@@ -5,7 +5,7 @@
 
 [resource]
 resource_name = "zemin_gizli"
-albedo_color = Color(0.98, 0.88, 0.82, 1)
+albedo_color = Color(1, 0.96, 0.93, 1)
 albedo_texture = ExtResource("albedo")
 roughness = 0.42
 normal_enabled = true

@@ -2,7 +2,8 @@ extends Mission
 ## Alarm Sabotajı: çalar saati yatağın altına sakla; Nine uyurken çalsın.
 
 const CLOCK := "yatak/CalarSaat"
-const UNDER := Rect2(6.72, 0.42, 1.46, 1.96)
+## Yatağın altı, yatağın kendi eksenlerinde.
+const UNDER := Rect2(-0.73, -0.98, 1.46, 1.96)
 const RINGS_AFTER := 5.0
 const RINGS_FOR := 3.2
 
@@ -25,7 +26,8 @@ func _watch() -> void:
 		house.restore(CLOCK)
 		return
 	var at := clock.center()
-	if clock.held or at.y > 0.26 or not UNDER.has_point(Vector2(at.x, at.z)):
+	var inside := house.fixture(&"yatak", "Yatak").to_local(at)
+	if clock.held or at.y > 0.26 or not UNDER.has_point(Vector2(inside.x, inside.z)):
 		_wait = RINGS_AFTER
 		return
 	_wait -= 0.1

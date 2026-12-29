@@ -10,9 +10,16 @@ const LAYERS := 14
 const COAT := preload("res://game/player/coat.gdshader")
 const CLOTH := preload("res://game/player/cloth.gdshader")
 const EYE := preload("res://game/player/cat_eye.gdshader")
+## Bütün süslerin ve zar kanatların ortak malzemesi: renkleri modelin köşelerindedir.
+const CHARM := preload("res://game/player/charm.tres")
+const WING := preload("res://game/player/wing.tres")
 const COSTUME := "res://assets/cat/kostum_%s.glb"
-const COSTUME_SLOTS: Array[StringName] = [&"hat", &"neck", &"clothes", &"glasses"]
+const COSTUME_SLOTS: Array[StringName] = [&"hat", &"neck", &"clothes", &"glasses", &"back", &"tail", &"paws"]
 const STRAW_HAT := &"hasir_sapka"
+## coat.gdshader'ın aynı anda bastırabildiği dilim sayısı.
+const PRESSES := 8
+## Kostümlerin verdiği, tüyün rengiyle ilgisi olmayan ayarların başları.
+const COVERS: Array[String] = ["hat_", "neck_", "cloth", "press_"]
 
 ## Duruşlar. Konumlar metre, açılar derece; +x sağ, +y yukarı, -z ileri. Dönüşler (yukarı, sola, yana yatış).
 ## front/back: patinin yere bastığı nokta (sağ pati; sol pati aynalanır), *_turn: patinin dönüşü,
@@ -77,6 +84,14 @@ const RUN_SPEED := 2.2
 const HEAD_SIZE := 1.12
 const TAIL_BONES := 8
 const TAIL_RADIUS := 0.020
+## Dinlenirken omurganın yerden yüksekliği ve sırtın ona uzaklığı (metre).
+const SPINE_HEIGHT := 0.150
+const BACK_RADIUS := 0.076
+## Boyunluğun ortası, boynun ve gerdanın yönü (make_cat_body.py: NECK) ve göğüste kumaşın başladığı derinlik.
+const NECK_AT := Vector3(0, 0.196, -0.127)
+const NECK_WAY := Vector3(0, 0.64698, -0.76251)
+const THROAT := Vector3(0, -0.76251, -0.64698)
+const BIB := 0.030
 
 @export var pose: StringName = &"stand"
 ## Yürüyüş hızı (metre/saniye); yalnızca ayaktayken işler.
@@ -98,8 +113,9 @@ var _costume_shadows: Dictionary[StringName, MeshInstance3D] = {}
 ## Dolaptan seçili şapka ve onun yerine görevde takılan bir şapka var mı?
 var _own_hat := CatLook.NONE
 var _borrowed := false
-## Şapkanın kulakları ittiği yer: (geriye, yana, dışa kayma).
+## Şapkanın kulakları ittiği yer: (geriye, yana, dışa kayma) ve kulağın kalan boyu (başlığın içinde 0'a yakın).
 var _ear_push := Vector3.ZERO
+var _ear_size := 1.0
 var _layers := 1
 var _hidden := false
 var _time := 0.0
@@ -184,12 +200,17 @@ func wear(look: CatLook) -> void:
 	var iris := CatLook.entry(&"eyes", look.picked(&"eyes"))
 	_eye_paint.set_shader_parameter("iris_right", iris.right)
 	_eye_paint.set_shader_parameter("iris_left", iris.get("left", iris.right))
+	for extra: String in ["iris_low", "iris_blend", "rainbow", "starry"]:
+		# Tabloda olmayan ayar gölgelendiricinin kendi değerine döner.
+		_eye_paint.set_shader_parameter(extra, iris.get(extra))
 	_own_hat = look.picked(&"hat")
 	for slot in COSTUME_SLOTS:
 		# Görevde takılan şapka çıkana kadar dolaptaki şapka bekler.
 		if _worn.get(slot) != look.picked(slot) and not (slot == &"hat" and _borrowed):
 			_put_on(slot, look.picked(slot))
 	_press_fur()
+	_lift_over_clothes()
+	_hide_pads()
 
 
 ## Yatak odasındaki hasır şapkalardan birini takar (kurdelesi ribbon renginde) ya da çıkarıp kendininkini geri takar.
@@ -221,6 +242,10 @@ func only_shadow(on: bool) -> void:
 	_shadow_paint.grow_amount = 0.005 if on else 0.0
 
 
+## Giyilen tüyün kendi kıl boyu çarpanı.
+var _fur_scale := 1.0
+
+
 func _set_fur(parameter: String, value: Variant) -> void:
 	for shell in _shells:
 		shell.set_shader_parameter(parameter, value)
@@ -231,13 +256,20 @@ func set_flour(amount: float) -> void:
 	create_tween().tween_method(func(value: float) -> void: _set_fur("flour", value), 1.0 - amount, amount, 0.5)
 
 
+## Tüylerin kabarma payı (0-1).
+func set_fluff(amount: float) -> void:
+	_set_fur("fur_scale", _fur_scale * (1.0 + 1.3 * amount))
+
+
 func _paint_coat(coat: Dictionary) -> void:
+	_fur_scale = coat.get("fur_scale", 1.0)
 	for uniform: Dictionary in COAT.get_shader_uniform_list():
 		# Tabloda olmayan ayar gölgelendiricinin kendi değerine döner.
-		if uniform.name not in ["shell", "flour", "bone_turns"] and not uniform.name.begins_with("hat_") and not uniform.name.begins_with("neck_") and not uniform.name.begins_with("cloth"):
-			_set_fur(uniform.name, coat.get(uniform.name))
+		var known: String = uniform.name
+		if known not in ["shell", "flour", "bone_turns"] and not COVERS.any(func(start: String) -> bool: return known.begins_with(start)):
+			_set_fur(known, coat.get(known))
 	var nose: Color = coat.get("nose", CatLook.PINK)
-	_paint(trim, {"burun": nose, "yastik": nose.lerp(CatLook.PINK, 0.35)})
+	dye(trim, {"burun": nose, "yastik": nose.lerp(CatLook.PINK, 0.35)})
 
 
 func _put_on(slot: StringName, id: StringName) -> void:
@@ -267,7 +299,7 @@ func _put_on(slot: StringName, id: StringName) -> void:
 	part.visible = not _hidden
 	part.extra_cull_margin = 0.02
 	_make_movable(part)
-	_paint(part, option.get("paint", {}))
+	dye(part, option.get("paint", {}))
 	_costumes[slot] = part
 	_costume_shadows[slot] = _add_shadow(part, slot + "Shadow")
 
@@ -290,11 +322,16 @@ func _add_shadow(part: MeshInstance3D, shadow_name: String) -> MeshInstance3D:
 
 
 ## Malzemeleri adına göre boyar: değer renkse yalnızca rengi değişir, sözlükse kumaş gölgelendiricisi kullanılır.
-func _paint(part: MeshInstance3D, colors: Dictionary) -> void:
+## "boya" ve "zar" yüzeylerinin rengi köşelerindedir (charm.gdshader, wing.gdshader).
+static func dye(part: MeshInstance3D, colors: Dictionary) -> void:
 	for i in part.mesh.get_surface_count():
 		var original := part.mesh.surface_get_material(i)
 		var paint: Variant = colors.get(original.resource_name)
-		if paint is Color:
+		if original.resource_name == "boya":
+			part.set_surface_override_material(i, CHARM)
+		elif original.resource_name == "zar":
+			part.set_surface_override_material(i, WING)
+		elif paint is Color:
 			var tinted: BaseMaterial3D = original.duplicate()
 			tinted.albedo_color = paint
 			part.set_surface_override_material(i, RoomLight.adapt(tinted))
@@ -310,17 +347,66 @@ func _paint(part: MeshInstance3D, colors: Dictionary) -> void:
 			part.set_surface_override_material(i, RoomLight.adapt(original))
 
 
-## Kostümlerin altındaki tüyü kısaltır. Nerelerin örtüldüğü modellerin içinde yazılıdır (make_cat_body.py).
+## Kıyafetin üstüne takılanlar kumaşın kalınlığı kadar dışarı alınır, yoksa içinde kalırlar: sırttakiler omurganın
+## çevresinde genişler, boyundan göğse sarkanlar aşağı indikçe öne açılır.
+func _lift_over_clothes() -> void:
+	var clothes := CatLook.entry(&"clothes", _worn.get(&"clothes", CatLook.NONE))
+	var thick := 0.0
+	if _costumes.has(&"clothes"):
+		thick = clothes.get("thick", (_costumes[&"clothes"].get_meta("extras", {}) as Dictionary).get("thick", 0.0))
+	var wide := 1.0 + thick / BACK_RADIUS
+	# Kanatlar bir de kıyafetin sırtındaki fiyonga, kapüşona yer açar.
+	var ahead: float = clothes.get("wing_ahead", 0.0) if CatLook.entry(&"back", _worn.get(&"back", CatLook.NONE)).get("wing", false) else 0.0
+	_reshape(&"back", Transform3D(Basis.from_scale(Vector3(wide, wide, 1.0)), Vector3(0, SPINE_HEIGHT * (1.0 - wide), -ahead)))
+	var open := THROAT * thick / BIB
+	_reshape(&"neck", Transform3D(Basis(Vector3.RIGHT, Vector3.UP - open * NECK_WAY.y, Vector3.BACK - open * NECK_WAY.z), open * NECK_AT.dot(NECK_WAY)))
+
+
+## Parçanın dinlenme biçimini değiştirir; kemiklere bağlılığı bozulmaz.
+func _reshape(slot: StringName, change: Transform3D) -> void:
+	var part: MeshInstance3D = _costumes.get(slot)
+	if not part:
+		return
+	var skin: Skin = part.get_meta("own_skin", part.skin)
+	part.set_meta("own_skin", skin)
+	if change != Transform3D.IDENTITY:
+		skin = skin.duplicate()
+		for i in skin.get_bind_count():
+			skin.set_bind_pose(i, skin.get_bind_pose(i) * change)
+	part.skin = skin
+	_costume_shadows[slot].skin = skin
+
+
+## Çorabın, çizmenin içinde kalan pati yastıkları çizilmez; yoksa tabanından dışarı çıkar.
+func _hide_pads() -> void:
+	var socks: MeshInstance3D = _costumes.get(&"paws")
+	if not socks or not (socks.get_meta("extras", {}) as Dictionary).get("sole", false):
+		return
+	for i in trim.mesh.get_surface_count():
+		if trim.mesh.surface_get_material(i).resource_name == "yastik":
+			var clear := StandardMaterial3D.new()
+			clear.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			clear.albedo_color = Color(1, 1, 1, 0)
+			trim.set_surface_override_material(i, clear)
+
+
+## Kostümlerin altındaki tüyü kısaltır. Nerelerin örtüldüğü modellerin içinde yazılıdır (make_cat_body.py, cat_wear.py).
 func _press_fur() -> void:
 	var data := {}
+	var strips: Array = []
 	for part in _costumes.values():
-		data.merge(part.get_meta("extras", {}))
+		var extras: Dictionary = part.get_meta("extras", {})
+		strips.append_array(extras.get("press", []))
+		data.merge(extras)
 	var hat: Array = data.get("hat", [0, 0, 0, 0, 1, 0, 0])
 	_set_fur("hat_at", Vector3(hat[0], hat[1], hat[2]))
 	_set_fur("hat_way", Vector3(hat[3], hat[4], hat[5]))
 	_set_fur("hat_radius", hat[6])
+	_set_fur("hat_floor", Vector4(hat[7], hat[8], hat[9], hat[10]) if hat.size() > 7 else Vector4(0, 0, 0, 1))
 	var ears: Array = data.get("ears", [0, 0, 0])
 	_ear_push = Vector3(ears[0], ears[1], ears[2])
+	_ear_size = ears[3] if ears.size() > 3 else 1.0
+	_set_fur("hat_ears", minf(_ear_size, 1.0))
 	var neck: Array = data.get("neck", [0, 0, 0, 0, 1, 0, 0, 1, 0, 0])
 	_set_fur("neck_at", Vector3(neck[0], neck[1], neck[2]))
 	_set_fur("neck_way", Vector3(neck[3], neck[4], neck[5]))
@@ -336,6 +422,19 @@ func _press_fur() -> void:
 		_set_fur("cloth_hole", clothes.hole)
 		_set_fur("cloth_vee", clothes.vee)
 		_set_fur("cloth_fur", clothes.fur)
+		_set_fur("cloth_tail", clothes.get("tail", false))
+	var at: Array[Vector4] = []
+	var way: Array[Vector4] = []
+	var left: PackedFloat32Array = []
+	for i in PRESSES:
+		var strip: Array = strips[i] if i < strips.size() else [0, 0, 0, 0, 1, 0, 0, 0, 1]
+		at.append(Vector4(strip[0], strip[1], strip[2], strip[6]))
+		way.append(Vector4(strip[3], strip[4], strip[5], strip[7]))
+		left.append(strip[8])
+	_set_fur("press_at", at)
+	_set_fur("press_way", way)
+	_set_fur("press_fur", left)
+	_set_fur("press_count", mini(strips.size(), PRESSES))
 
 
 func _process(delta: float) -> void:
@@ -584,7 +683,7 @@ func _place_face(delta: float) -> void:
 		var ears: Vector2 = _now.ears
 		var ear := _turn(Vector3(ears.x + _ear_push.x + twitch * 9.0, side * -(ears.y + twitch * 16.0), side * -(ears.y * 0.8 + _ear_push.y)))
 		var ear_name := StringName("ear_" + tag)
-		_child(&"head", ear_name, _placed[&"head"].basis * ear)
+		_child(&"head", ear_name, _placed[&"head"].basis * ear.scaled(Vector3.ONE * _ear_size))
 		_placed[ear_name].origin += _placed[&"head"].basis.x * side * _ear_push.z
 		_child(&"head", StringName("eye_" + tag), _placed[&"head"].basis * _turn(Vector3(clampf(_look.x * 0.35, -9, 9), clampf(_look.y * 0.35 + idle.x * 0.8, -14, 14), 0)))
 	_blink(delta)

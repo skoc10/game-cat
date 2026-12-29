@@ -22,11 +22,28 @@ func _ready() -> void:
 	column.anchor_bottom = MIDDLE
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.mouse_filter = MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", -6)
+	column.add_theme_constant_override("separation", 0)
 	add_child(column)
-	_small = _label(column, 26, Color(1.0, 0.88, 0.62))
-	_big = _label(column, 68, Color(1.0, 0.97, 0.92))
+	_small = _label(column, 22, Ui.INK)
+	_small.size_flags_horizontal = SIZE_SHRINK_CENTER
+	var pill := UiStyle.box(Color(Ui.PAPER, 0.95), 18, 3, Ui.EDGE)
+	pill.content_margin_left = 18
+	pill.content_margin_right = 18
+	pill.content_margin_top = 2
+	pill.content_margin_bottom = 4
+	_small.add_theme_stylebox_override("normal", pill)
+	# Başlığın iki yanında birer kalp ve yıldız durur.
+	var row := Ui.row(16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(row)
+	row.add_child(UiIcon.make(&"star", 34.0, Ui.GOLD))
+	row.add_child(UiIcon.make(&"heart", 46.0, Ui.ROSE))
+	_big = _label(row, 68, Ui.MILK)
 	_big.add_theme_font_override("font", Ui.TITLE_FONT)
+	_big.add_theme_color_override("font_outline_color", Ui.ROSE)
+	_big.add_theme_constant_override("outline_size", 20)
+	row.add_child(UiIcon.make(&"heart", 46.0, Ui.ROSE))
+	row.add_child(UiIcon.make(&"star", 34.0, Ui.GOLD))
 
 
 func _label(parent: Node, size: int, color: Color) -> Label:
@@ -34,10 +51,6 @@ func _label(parent: Node, size: int, color: Color) -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_shadow_color", Color(0.12, 0.06, 0.04, 0.55))
-	label.add_theme_constant_override("shadow_offset_x", 0)
-	label.add_theme_constant_override("shadow_offset_y", 3)
-	label.add_theme_constant_override("shadow_outline_size", 12)
 	parent.add_child(label)
 	return label
 

@@ -38,7 +38,7 @@ func watch(cat: Cat) -> void:
 
 func _physics_process(_delta: float) -> void:
 	# Anahtar bir yerin altına kaçarsa ya da evden çıkarsa yerine döner.
-	if is_instance_valid(item) and not item.held and (item.global_position.y < -0.5 or not House.BOUNDS.has_point(item.global_position)):
+	if is_instance_valid(item) and not item.held and (item.global_position.y < -0.5 or not Plan.is_inside(item.global_position)):
 		item.global_transform = _home
 		item.linear_velocity = Vector3.ZERO
 

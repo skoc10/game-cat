@@ -1,11 +1,21 @@
 class_name Ui
-## Menülerin ortak parçaları: aynı renkler, aynı düğmeler, aynı sesler.
+## Menülerin ortak parçaları: aynı pastel renkler, aynı şeker düğmeler, aynı sesler. Kutuların biçimi UiStyle'dadır.
 
-const INK := Color(0.24, 0.17, 0.14)
-const CREAM := Color(0.98, 0.95, 0.89)
-const TEAL := Color(0.29, 0.47, 0.46)
-const GOLD := Color(0.88, 0.63, 0.24)
-const RED := Color(0.76, 0.28, 0.24)
+## Yazılar
+const INK := Color(0.42, 0.25, 0.33)
+const MILK := Color(1.0, 0.985, 0.97)
+const BLUSH := Color(1.0, 0.925, 0.95)
+const PINK := Color(1.0, 0.80, 0.87)
+const ROSE := Color(0.96, 0.44, 0.60)
+const GOLD := Color(1.0, 0.76, 0.32)
+const MINT := Color(0.60, 0.88, 0.76)
+const LILAC := Color(0.78, 0.70, 0.98)
+const BERRY := Color(0.88, 0.33, 0.44)
+## Kartların zemini ve kenarı
+const PAPER := Color(1.0, 0.965, 0.973)
+const EDGE := Color(0.97, 0.71, 0.79)
+## Evin üstüne düşen yazıların gölgesi, menülerin arkasındaki örtü
+const PLUM := Color(0.36, 0.15, 0.28)
 const TITLE_FONT := preload("res://game/ui/title_font.tres")
 const THEME := preload("res://game/ui/theme.tres")
 
@@ -32,16 +42,20 @@ static func _round(made: Control, size: int, color: Color) -> void:
 
 ## Metnin arkası hareketli bir görüntüyse okunması için koyu bir gölge.
 static func shadow(made: Label, strength := 0.55) -> Label:
-	made.add_theme_color_override("font_shadow_color", Color(0.12, 0.06, 0.04, strength))
+	made.add_theme_color_override("font_shadow_color", Color(PLUM, strength))
 	made.add_theme_constant_override("shadow_offset_x", 0)
 	made.add_theme_constant_override("shadow_offset_y", 3)
 	made.add_theme_constant_override("shadow_outline_size", 12)
 	return made
 
 
-static func button(text: String, what: Callable, width := 0.0, size := 20) -> Button:
+## icon verilirse yazının önünde UiIcon resmi durur ve yazı sola dayanır.
+static func button(text: String, what: Callable, width := 0.0, size := 20, icon := &"", tint := ROSE) -> Button:
 	var made := Button.new()
 	made.text = text
+	if icon:
+		made.icon = UiIcon.texture(icon, size * 1.4, tint)
+		made.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	made.custom_minimum_size.x = width
 	made.add_theme_font_override("font", TITLE_FONT)
 	made.add_theme_font_size_override("font_size", size)
@@ -55,16 +69,20 @@ static func button(text: String, what: Callable, width := 0.0, size := 20) -> Bu
 	return made
 
 
+## Sayfanın asıl düğmesi: beyaz yazılı pembe şeker.
+static func main_button(text: String, what: Callable, width := 0.0, size := 20, icon := &"") -> Button:
+	var made := button(text, what, width, size, icon, MILK.lerp(ROSE, 0.12))
+	UiStyle.candy(made, ROSE)
+	_round(made, size, MILK)
+	return made
+
+
+## Kedi kulaklı kart.
 static func panel(padding := 30) -> PanelContainer:
 	var made := PanelContainer.new()
 	made.theme = THEME
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(CREAM, 0.97)
-	style.set_corner_radius_all(24)
-	style.set_content_margin_all(padding)
-	style.shadow_color = Color(0.15, 0.09, 0.07, 0.35)
-	style.shadow_size = 18
-	made.add_theme_stylebox_override("panel", style)
+	made.add_theme_stylebox_override("panel", UiStyle.shaded(UiStyle.box(PAPER, 30, 4, EDGE, padding), 0.30, 22, 8.0))
+	UiStyle.ears(made, 46.0)
 	return made
 
 

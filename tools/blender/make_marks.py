@@ -10,6 +10,9 @@ from pathlib import Path
 import bpy
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kawaii import kalp_cizgisi, yildiz_cizgisi  # noqa: E402
+
 N = 256
 v, u = np.meshgrid((np.arange(N) + 0.5) / N, (np.arange(N) + 0.5) / N, indexing="ij")  # v aşağı doğru
 BUILDS = {}
@@ -29,6 +32,21 @@ def ellipse(cx, cy, rx, ry, angle=0.0):
     a = np.radians(angle)
     x, y = (u - cx) * np.cos(a) + (v - cy) * np.sin(a), -(u - cx) * np.sin(a) + (v - cy) * np.cos(a)
     return np.sqrt((x / rx) ** 2 + (y / ry) ** 2)
+
+
+def dolu(cizgi, soft=0.006):
+    """Ortası resmin ortasında, yukarısı +y olan kapalı hattın içi."""
+    x, y = u - 0.5, 0.5 - v
+    inside, away = np.zeros((N, N), bool), np.full((N, N), 9.0)
+    for (ax, ay), (bx, by) in zip(cizgi, cizgi[1:] + cizgi[:1]):
+        dx, dy = bx - ax, by - ay
+        if dx == dy == 0:
+            continue
+        if dy:
+            inside ^= ((ay > y) != (by > y)) & (x < dx * (y - ay) / dy + ax)
+        t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+        away = np.minimum(away, np.hypot(x - ax - t * dx, y - ay - t * dy))
+    return smooth(-soft, soft, np.where(inside, away, -away))
 
 
 def white(alpha):
@@ -109,17 +127,14 @@ def tuy():
 
 @mark
 def kalp():
-    x, y = (u - 0.5) * 2.5, (0.46 - v) * 2.5
-    shape = (x ** 2 + y ** 2 - 0.62) ** 3 - 1.35 * x ** 2 * y ** 3
-    return white(1 - smooth(-0.010, 0.010, shape))
+    """Eşyalardaki tombul kalbin aynısı."""
+    return white(dolu(kalp_cizgisi(0.92, 120)))
 
 
 @mark
 def yildiz():
-    a, r = np.arctan2(v - 0.5, u - 0.5) + np.pi / 2, np.hypot(u - 0.5, v - 0.5)
-    share = np.abs(((a / (2 * np.pi) * 5) % 1) - 0.5) * 2
-    edge = 0.20 + 0.25 * share ** 1.5
-    return white(1 - smooth(edge - 0.02, edge, r))
+    """Eşyalardaki yumuşak köşeli yıldızın aynısı."""
+    return white(dolu([(x, y - 0.03) for x, y in yildiz_cizgisi(1.06, adim=10)]))
 
 
 @mark

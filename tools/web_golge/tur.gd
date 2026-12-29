@@ -3,7 +3,7 @@ extends Node
 ## sırada kurduğu gölgelendiricileri toplar. Sayfa onları oyun inerken kurar (web/isit.js); yoksa oyunda bir şey ilk
 ## kez göründüğünde görüntü takılır.
 ##
-## Dört bölümü vardır. Hangisinin oynanacağını sayfanın adresi söyler (#0 … #3); hepsi aynı anda çalışabilir.
+## Yedi bölümü vardır. Hangisinin oynanacağını sayfanın adresi söyler (#0 … #6); hepsi aynı anda çalışabilir.
 
 const HOURS: Array[StringName] = [&"sabah", &"ogle", &"ikindi", &"aksam", &"gece", &"yagmur"]
 const MIDDLE := Vector3(3.0, 1.0, -1.0)
@@ -30,9 +30,12 @@ func _ready() -> void:
 	var part: String = JavaScriptBridge.eval("location.hash", true)
 	match part:
 		"#0": await _play_opening()
-		"#1": await _play_missions([&"salon", &"mutfak"])
-		"#2": await _play_missions([&"banyo", &"yatak", &"gizli"])
-		"#3": await _play_rest()
+		"#1": await _play_missions([&"salon"])
+		"#2": await _play_missions([&"mutfak"])
+		"#3": await _play_missions([&"banyo", &"gizli"])
+		"#4": await _play_missions([&"yatak"])
+		"#5": await _play_things()
+		"#6": await _play_closet()
 	print("TUR bitti ", part)
 	JavaScriptBridge.eval("window.tur_bitti = true", true)
 
@@ -118,6 +121,7 @@ func _play_opening() -> void:
 	await _frames(10)
 	main.title._close_page()
 	main.title.new_requested.emit()
+	await _choose_mate()
 	await _seconds(6.4)
 	main.opening._knock()
 	await _seconds(12.5)
@@ -135,7 +139,7 @@ func _play_missions(rooms: Array[StringName]) -> void:
 	for chapter: Dictionary in Story.CHAPTERS:
 		if chapter.room not in rooms:
 			continue
-		for id: StringName in chapter.missions + [chapter.mini, chapter.key]:
+		for id: StringName in chapter.missions + chapter.minis + [chapter.key]:
 			if id:
 				await _play_mission(id)
 	if &"gizli" in rooms:
@@ -153,7 +157,7 @@ func _play_mission(id: StringName) -> void:
 	await _frames(12)
 
 
-func _play_rest() -> void:
+func _play_things() -> void:
 	await _open_house()
 	for hour in HOURS:
 		house.daylight.set_time(hour)
@@ -167,6 +171,10 @@ func _play_rest() -> void:
 	await _use_things()
 	await _show_nine()
 	await _break_things()
+
+
+func _play_closet() -> void:
+	await _open_house()
 	await _dress_cat()
 	await _look_in_mirrors()
 	main.open_closet()
@@ -179,10 +187,28 @@ func _play_rest() -> void:
 
 # --- Ayrıntılar ---
 
+## Ev arkadaşı seçimi: iki kişi, kart resimleri, takım değiştirmenin dönüşü ve parıltısı.
+func _choose_mate() -> void:
+	var menu: WhoMenu = main.who_menu
+	await _frames(20)
+	for who: StringName in [&"mina", &"nine"]:
+		menu.pick(who)
+		await _seconds(0.8)
+		menu.go_on()
+		await _seconds(0.6)
+		for number in NineLook.OUTFITS[who].size():
+			menu.wear(number)
+			await _seconds(1.0)
+		if who == &"mina":
+			menu.go_back()
+			await _seconds(0.6)
+	menu.go_on()
+
+
 ## Dolaptaki kartların resimleri sırayla çekilir.
 func _wait_for_cards() -> void:
 	await _frames(20)
-	while main.closet._queue or main.closet._shooting:
+	while main.closet.is_drawing():
 		await _frames(1)
 
 
@@ -204,8 +230,9 @@ func _scatter() -> void:
 ## Her eşyadan bir tane kırılır.
 func _break_things() -> void:
 	var seen := {}
-	for item: Item in house.items():
-		if item.pieces_path and not seen.has(item.pieces_path):
+	# Eşyalar bu arada kendiliğinden de kırılır; yayın sürümü yok olmuş eşyaya dokununca çöker.
+	for item in house.items():
+		if is_instance_valid(item) and item.pieces_path and not seen.has(item.pieces_path):
 			seen[item.pieces_path] = true
 			item._shatter(Vector3.DOWN, Vector3.UP)
 			await _frames(1)
@@ -215,9 +242,9 @@ func _break_things() -> void:
 
 func _use_things() -> void:
 	var seen := {}
-	for item: Item in house.items():
-		var what := "%s %s" % [item.kind, item.role]
-		if is_instance_valid(item) and not seen.has(what):
+	for item in house.items():
+		var what := "%s %s" % [item.kind, item.role] if is_instance_valid(item) else ""
+		if what and not seen.has(what):
 			seen[what] = true
 			main.gadgets.use(item)
 	await _frames(40)
@@ -225,8 +252,14 @@ func _use_things() -> void:
 	await _frames(12)
 
 
+## Evdeki iki kişi, bütün takımlarıyla. Işıkların dört hâli sekiz karede bir döner.
 func _show_nine() -> void:
 	nine.appear(&"mutfak", "Look")
+	for who in NineLook.WHO:
+		for number in NineLook.OUTFITS[who].size():
+			nine.become(who, number)
+			_put_in_sun()
+			await _frames(9)
 	for picture: StringName in [&"unlem", &"soru"]:
 		nine._show_sign(picture, 2.0)
 		await _frames(10)

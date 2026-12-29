@@ -7,7 +7,7 @@ const KEYBOARD_AND_PAD: Array[String] = [
 ]
 
 
-const TEXTS: Array[String] = ["res://game/ui/ceviri.csv", "res://game/missions/gorevler.csv"]
+const TEXTS: Array[String] = ["res://game/ui/ceviri.csv", "res://game/ui/dolap.csv", "res://game/missions/gorevler.csv"]
 
 
 func test_engine_choices() -> void:
@@ -80,6 +80,41 @@ func test_every_script_and_scene_opens() -> void:
 			count += 1
 			check(load(path) != null, "%s açılamadı" % path)
 	check(count > 0, "hiç dosya bulunamadı")
+
+
+## Başka bir nesnede çalışan canlandırma görevden uzun yaşar. İçinden görevin değişkenine dokunulursa
+## silinmiş görev aranır; çıkarılan sürümde oyun çöker. Gereken değer önce yerel bir değişkene alınmalı.
+func test_animations_do_not_touch_a_finished_mission() -> void:
+	var foreign := RegEx.create_from_string("(?:var (\\w+) := )?[\\w)\\]]\\.create_tween\\(\\)")
+	var named := RegEx.create_from_string("var (\\w+) := [\\w.()\\[\\]\"&]+\\.create_tween\\(\\)")
+	var uses := RegEx.create_from_string("(?<![\\w.\"&])(_[a-z]\\w*|cat|house|nine|story|count|goal|is_done|add|finish)\\b")
+	var fixed := RegEx.create_from_string("static func (\\w+)")
+	for path in _files_in("res://game/missions"):
+		if not path.ends_with(".gd"):
+			continue
+		var text := FileAccess.get_file_as_string(path)
+		var statics := fixed.search_all(text).map(func(one: RegExMatch) -> String: return one.get_string(1))
+		var lines := text.split("\n")
+		var tweens: Array[String] = []
+		for i in lines.size():
+			var line := lines[i]
+			if line.begins_with("func ") or line.begins_with("static func "):
+				tweens.clear()
+			var one := named.search(line)
+			if one:
+				tweens.append(one.get_string(1))
+			var on_other := foreign.search(line) != null or tweens.any(func(name: String) -> bool: return line.strip_edges().begins_with(name + ".tween_"))
+			if not on_other or not "func(" in line:
+				continue
+			var body := line.get_slice("func(", 1).get_slice(").set_delay(", 0)
+			var depth := line.length() - line.lstrip("\t").length()
+			for k in range(i + 1, lines.size()):
+				if lines[k].length() - lines[k].lstrip("\t").length() <= depth:
+					break
+				# Gecikme canlandırma kurulurken hesaplanır, sonra değil.
+				body += "\n" + lines[k].get_slice(").set_delay(", 0)
+			for use in uses.search_all(body):
+				check(use.get_string(1) in statics, "%s, %d. satır: canlandırma görevin %s değişkenine dokunuyor" % [path.get_file(), i + 1, use.get_string(1)])
 
 
 func _files_in(folder: String) -> PackedStringArray:

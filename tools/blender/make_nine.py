@@ -1,7 +1,11 @@
-"""Pamuk Nine'yi üretir: yüz, saç, elbise, iskelet ve yüz ifadeleri.
+"""Pamuk Nine'yi üretir: yüz, saç, elbise, kıyafet takımlarının parçaları, iskelet ve yüz ifadeleri.
 
 Yumuşak yerler (gövde, el, terlik) uzaklık alanlarıyla (SDF) tarif edilip tek yüzeye kaynatılır; yüz, etek ve saç gibi
 akışı önemli yerler düzenli ızgaradır. Ağırlıklar konuma göre hesaplanır, bu yüzden üst üste giyilenler birlikte hareket eder.
+
+Kıyafetler aynı gövdede değişir: kumaşların köşelerine yalnızca gölge yazılır, rengi ve deseni oyunda boya kaplarından gelir
+(Part.dyed, dress.gdshader); şal, hırka kenarı, kedi yüzlü göğüslük, fiyonk gibi ekler ayrı düğümlerdir ve
+game/nine/nine_look.gd'deki tabloya göre açılıp kapanır.
 
 Kullanım: blender --background --factory-startup --python tools/blender/make_nine.py -- assets/nine
 """
@@ -10,14 +14,17 @@ import json
 import math
 import struct
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import bmesh
 import bpy
 import numpy as np
 import openvdb as vdb
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kawaii  # noqa: E402
 import shapes  # noqa: E402
 
 # Renkler köşelere boyanır; malzeme yalnızca parlaklığı belirler. ad -> (sRGB renk, pürüzlülük, metal, saydamlık)
@@ -29,17 +36,28 @@ shapes.PALETTE.update({
     "nine_koyu": ((0.200, 0.120, 0.090), 0.60, 0.0, 1.0),
     "nine_tel": ((0.860, 0.650, 0.300), 0.30, 0.9, 1.0),
     "nine_cam": ((0.900, 0.960, 0.980), 0.03, 0.0, 0.10),
-    "nine_elbise": ((0.560, 0.570, 0.780), 0.90, 0.0, 1.0),
-    "nine_onluk": ((0.965, 0.915, 0.820), 0.92, 0.0, 1.0),
-    "nine_sal": ((0.880, 0.490, 0.550), 0.95, 0.0, 1.0),
+    "nine_elbise": ((1.000, 0.800, 0.850), 0.90, 0.0, 1.0),
+    "nine_ust": ((1.000, 0.800, 0.850), 0.90, 0.0, 1.0),
+    "nine_onluk": ((1.000, 0.965, 0.915), 0.92, 0.0, 1.0),
+    "nine_sal": ((1.000, 0.690, 0.770), 0.95, 0.0, 1.0),
     "nine_kumas": ((0.930, 0.890, 0.810), 0.95, 0.0, 1.0),
-    "nine_astar": ((0.230, 0.190, 0.290), 1.00, 0.0, 1.0),
+    "nine_orgu": ((1.000, 0.780, 0.420), 0.95, 0.0, 1.0),
+    "nine_astar": ((0.400, 0.260, 0.360), 1.00, 0.0, 1.0),
     "nine_inci": ((0.970, 0.950, 0.920), 0.18, 0.0, 1.0),
     "nine_sis": ((0.760, 0.550, 0.330), 0.50, 0.0, 1.0),
 })
 
 HEAD = np.array([0.0, 0.030, 1.228])
 """Başın ortası; yüz ve saç bu noktaya göre tarif edilir."""
+
+# Takımla değişen kumaşların boya kapları ve modeldeki (ilk takımın) renkleri. Sıraları nine_look.gd'dekiyle aynıdır.
+DYES = {
+    "nine_elbise": ((1.000, 0.800, 0.850), (0.970, 0.590, 0.690)),  # elbise, etek ucundaki şerit
+    "nine_ust": ((1.000, 0.800, 0.850), (1.000, 0.880, 0.910)),  # kollar ve sırt (elbise ya da hırka), hırkanın kenarı
+    "nine_onluk": ((1.000, 0.965, 0.915), (1.000, 0.740, 0.800), (1.000, 0.980, 0.965), (0.960, 0.460, 0.540)),  # önlük, fırfır, yaka ve dantel, kuşak
+    "nine_sal": ((1.000, 0.690, 0.770), (1.000, 0.900, 0.910), (0.960, 0.460, 0.540)),  # şal, kenarı, topuzun bağı
+    "nine_kumas": ((1.000, 0.970, 0.950), (0.960, 0.520, 0.600), (1.000, 0.975, 0.960), (0.960, 0.420, 0.500)),  # çorap, terlik, tüy, fiyonklar
+}
 
 
 PLAIN = 8.0
@@ -51,6 +69,11 @@ THIN = ("nine_sal", "nine_onluk", "nine_cam")
 
 def tone(name):
     return np.array(shapes.PALETTE[name][0])
+
+
+def dye(paint, slot):
+    """Kumaşın slot numaralı boya kabının modeldeki rengi."""
+    return np.array(DYES[paint][slot - 1])
 
 
 # --- Küçük matematik ---------------------------------------------------------------
@@ -135,6 +158,21 @@ class Part:
         self.uv = uv  # yüz köşesi başına (toplam köşe, 2)
         self.weights = {}
         self.keys = {}
+        # Oyunda kıyafetle değişen renk: hangi boya kabından boyandığı (0: rengi hiç değişmez) ve modeldeki rengi.
+        self.slot, self.base = 0, None
+        # Elle verilen yüzey yönleri ve kendi biçimindeki yönün payı; verilmezse örgünün kendi yönleri kullanılır.
+        self.normals, self.shaded = None, None
+
+    def dyed(self, slot, base=None):
+        """Parçanın rengi oyunda slot numaralı boyayla (dress.gdshader, dye_1...) değişir. base boyanın modeldeki karşılığıdır;
+        köşe renginin ondan farkı gölge sayılır ve her boyada kalır."""
+        self.slot, self.base = slot, np.asarray(tone(self.paint) if base is None else base, float)
+        return self
+
+    def pot(self, slot):
+        """Parçayı kendi kumaşının slot numaralı kabından boyar."""
+        self.color[:] = dye(self.paint, slot)
+        return self.dyed(slot, dye(self.paint, slot))
 
     def on(self, bone):
         """Bütün parçayı tek kemiğe bağlar."""
@@ -178,6 +216,7 @@ class Part:
         """Aynı parçanın noktaları başka yere taşınmış kopyası."""
         made = Part(function(self.points), self.faces, self.paint, self.color, self.uv)
         made.weights = dict(self.weights)
+        made.slot, made.base = self.slot, self.base
         made.keys = {name: function(points) for name, points in self.keys.items()}
         return made
 
@@ -216,6 +255,8 @@ def mirrored(part, swap=True):
         other = bone[:-2] + "_l" if bone.endswith("_r") else bone[:-2] + "_r" if bone.endswith("_l") else bone
         made.weights[other if swap else bone] = value
     made.keys = {name: points * flip for name, points in part.keys.items()}
+    made.slot, made.base, made.shaded = part.slot, part.base, part.shaded
+    made.normals = None if part.normals is None else part.normals * flip
     return made
 
 
@@ -320,6 +361,144 @@ def rotation(axis, degrees):
     return np.array([[t * x * x + c, t * x * y - s * z, t * x * z + s * y],
                      [t * x * y + s * z, t * y * y + c, t * y * z - s * x],
                      [t * x * z - s * y, t * y * z + s * x, t * z * z + c]])
+
+
+def smooth_normals(part):
+    """Örgünün köşe yönleri: çevredeki yüzlerin alan ağırlıklı ortalaması."""
+    total = np.zeros_like(part.points)
+    for face in part.faces:
+        p = part.points[list(face)]
+        normal = sum(np.cross(p[k] - p[0], p[k + 1] - p[0]) for k in range(1, len(face) - 1))
+        total[list(face)] += normal
+    return unit(total)
+
+
+def split(part, owner, looks):
+    """Parçayı yüz yüz boya kaplarına böler; bölünen çizgide gölge kesilmez. owner yüz başına looks'taki sıra,
+    looks: (kap, renk) çiftleri; renk None ise parçanın kendi rengi kalır."""
+    normals = smooth_normals(part) if part.normals is None else part.normals
+    sizes = [len(face) for face in part.faces]
+    starts = np.concatenate([[0], np.cumsum(sizes)])
+    made = []
+    for k, (slot, color) in enumerate(looks):
+        mine = np.nonzero(np.asarray(owner) == k)[0]
+        if not len(mine):
+            continue
+        used, place = np.unique(np.concatenate([np.array(part.faces[i]) for i in mine]), return_inverse=True)
+        place, at, faces = place.ravel(), 0, []
+        for i in mine:
+            faces.append(tuple(place[at:at + sizes[i]]))
+            at += sizes[i]
+        piece = Part(part.points[used], faces, part.paint, part.color[used] if color is None else color)
+        if part.uv is not None:
+            piece.uv = np.concatenate([part.uv[starts[i]:starts[i + 1]] for i in mine])
+        piece.weights = {bone: value[used] for bone, value in part.weights.items()}
+        piece.keys = {name: points[used] for name, points in part.keys.items()}
+        piece.normals, piece.shaded = normals[used], np.zeros(len(used)) if part.shaded is None else part.shaded[used]
+        made.append(piece.dyed(slot, part.base if color is None else color) if slot else piece)
+    return made
+
+
+# --- Süsler ----------------------------------------------------------------------------
+
+BERRY, LEAF = (0.970, 0.360, 0.430), (0.560, 0.800, 0.520)
+
+
+def seated_on(spot, out, up=(0, 0, 1.0)):
+    """Bir yüzeye oturan süsün yeri: (sağ, yukarı, dışa) noktalarını taşır; sağ bakana göredir."""
+    out = unit(np.asarray(out, float))
+    up = unit(np.asarray(up, float) - out * (np.asarray(up, float) @ out))
+    axes = np.stack([np.cross(up, out), up, out])
+    return lambda local: np.asarray(local, float) @ axes + spot
+
+
+def puffy(outline, high, place, color, rows=4, shrink=0.40, paint="nine_kumas"):
+    """Bir dış hattı yastık gibi şişirir; arkası açıktır, saça yaslanır."""
+    line = np.asarray(outline, float)
+    count = len(line)
+    a = np.linspace(0, np.pi / 2, rows)
+    rings = [np.column_stack([line * (1 - shrink * (1 - math.cos(k))), np.full(count, high * math.sin(k))]) for k in a]
+    local = np.vstack(rings + [[[0, 0, high * 1.02]]])
+    faces = weave(rows, count, closed=True)
+    cap(faces, rows - 1, count, len(local) - 1)
+    return Part(place(local), faces, paint, color).facing(place(np.zeros((1, 3)))[0])
+
+
+def dot(place, at, radii, color, segments=14, paint="nine_kumas"):
+    """Yüzeye oturan yassı, yuvarlak düğme: göz, burun, yanak, çilek tanesi."""
+    a = 2 * np.pi * np.arange(segments) / segments
+    outline = np.stack([radii[0] * np.cos(a), radii[1] * np.sin(a)], -1)
+    return puffy(outline, radii[2], lambda local: place(np.asarray(local) + at), color, rows=2 if segments < 12 else 3, shrink=0.45, paint=paint)
+
+
+def bow(place, wide, color, knot=None, tails=True, paint="nine_kumas"):
+    """Tombul fiyonk: iki ilmek, iki uç, bir düğüm. place süsün (sağ, yukarı, dışa) noktalarını yerine taşır."""
+    r = wide / 2
+    parts = []
+    for side in (1, -1):
+        loop = kawaii.yuvarla([(0.0, 0.02), (0.30, 0.34), (0.80, 0.52), (1.02, 0.28), (1.02, -0.26), (0.80, -0.46), (0.30, -0.28)], 0.40, 2)
+        parts.append(puffy(np.array(loop) * (side * r, r), r * 0.36, place, color, rows=3, shrink=0.42, paint=paint))
+        if tails:
+            tail = kawaii.yuvarla([(0.02, 0.00), (0.42, -0.92), (0.62, -0.78), (0.84, -0.84), (0.26, 0.04)], 0.16, 1)
+            parts.append(puffy(np.array(tail) * (side * r, r), r * 0.14, place, color, rows=2, shrink=0.15, paint=paint))
+    parts.append(dot(place, (0, 0.02 * r, r * 0.20), (r * 0.20, r * 0.25, r * 0.22), color if knot is None else knot, segments=12, paint=paint))
+    return parts
+
+
+def ear_shell(place, wide, tall, outer, inner, paint, slots=(1, 2)):
+    """Kumaştan kedi kulağı: üçgen koni, içi ayrı renk (ve ayrı boya kabı)."""
+    rows = np.array([(0.50, 0.00), (0.47, 0.22), (0.38, 0.50), (0.24, 0.76), (0.10, 0.94)])
+    sides = 16
+    a = 2 * np.pi * np.arange(sides) / sides
+    local = np.vstack([np.stack([wide * w * np.cos(a), np.full(sides, tall * h), wide * (0.10 + 0.34 * w) * np.sin(a)], -1) for w, h in rows] + [[[0, tall, 0], [0, 0, 0]]])
+    faces = weave(len(rows), sides, closed=True)
+    cap(faces, len(rows) - 1, sides, len(local) - 2)
+    cap(faces, 0, sides, len(local) - 1, flip=True)
+    made = Part(place(local), faces, paint, outer).facing()
+    inside = (local[:, 2] > 0.004) & (np.abs(local[:, 0]) < wide * 0.34 * (1 - local[:, 1] / tall / 0.95) + 0.001)
+    return split(made, [int(inside[list(face)].all()) for face in made.faces], [(slots[0], outer), (slots[1], inner)])
+
+
+def fine(line, step=0.016):
+    """Uzun kenarları böler; yuvarlak yüzeye yaslanan parçanın kenarı kumaşın içine girmez."""
+    made = []
+    for a, b in zip(line, line[1:] + line[:1]):
+        count = max(1, math.ceil(math.dist(a, b) / step))
+        made += [mix(np.array(a), np.array(b), k / count) for k in range(count)]
+    return np.array(made)
+
+
+def quilt(line, face, deep, out, color, paint, rows=4):
+    """Bir kumaşın önüne yaslanan, kenarı kalın parça. line: (x, z) dış hat; face altındaki yüzün öne uzaklığı (y);
+    deep kalınlık, out yüzeyden uzaklık."""
+    line = np.asarray(line, float)
+    middle = line.mean(0)
+    count = len(line)
+    rings = [(1.0, 0.0), (1.0, 0.75 * deep), (0.965, deep)] + [(k, deep) for k in np.linspace(0.78, 0.30, rows - 1)]
+    points = []
+    for share, lift in rings:
+        spot = middle + (line - middle) * share
+        points.append(np.stack([spot[:, 0], face(spot[:, 0], spot[:, 1]) + out + lift, spot[:, 1]], -1))
+    points = np.vstack(points + [[(middle[0], float(face(middle[0], middle[1])) + out + deep, middle[1])]])
+    faces = weave(len(rings), count, closed=True)
+    cap(faces, len(rings) - 1, count, len(points) - 1)
+    made = Part(points, faces, paint, color).facing(points.mean(0) - (0, 0.05, 0))
+    made.uv = np.array([(points[i, 0], points[i, 2] - 0.90) for f in made.faces for i in f])
+    return made
+
+
+def berry(place, size=1.0, seeds=6, paint="nine_kumas"):
+    """Yapraklı çilek; place süsün (sağ, yukarı, dışa) noktalarını yerine taşır."""
+    def spot(local):
+        return place(np.asarray(local) * size)
+    angle = 2 * np.pi * np.arange(22) / 22
+    line = np.stack([0.0125 * np.cos(angle) * (1 + 0.16 * np.sin(angle)), 0.0145 * np.sin(angle) - 0.0010 * np.cos(2 * angle)], -1)
+    parts = [puffy(line, 0.0078, spot, BERRY, paint=paint)]
+    for x, y in ((-0.0052, 0.0050), (0.0052, 0.0050), (0.0, 0.0010), (-0.0050, -0.0036), (0.0050, -0.0036), (0.0, -0.0082))[:seeds]:
+        high = 0.0078 * math.sqrt(max(0.0, 1 - (x / 0.0135) ** 2 - (y / 0.0155) ** 2)) + 0.0004
+        parts.append(dot(spot, (x, y, high), (0.0007, 0.0012, 0.0006), (1.0, 0.930, 0.660), segments=6, paint=paint))
+    leaf = np.array([(0.0, 0.0205), (-0.0035, 0.0165), (-0.0095, 0.0165), (-0.0070, 0.0118), (-0.0035, 0.0085), (0.0, 0.0102), (0.0035, 0.0085), (0.0070, 0.0118), (0.0095, 0.0165), (0.0035, 0.0165)]) - (0, 0.0135)
+    return parts + [puffy(leaf, 0.0030, lambda local: spot(np.asarray(local) + (0, 0.0135, 0.0040)), LEAF, rows=3, paint=paint)]
 
 
 # --- Yüz -----------------------------------------------------------------------------
@@ -710,7 +889,7 @@ def bun():
     parts = [knot.facing()]
     k = 2 * np.pi * np.arange(36) / 36
     ring = np.stack([0.0430 * np.cos(k), 0.0430 * np.sin(k), np.full(36, -0.0330)], -1)
-    parts.append(tube(ring @ tilt.T + HEAD + BUN, 0.0120 * (1 + 0.12 * np.sin(9 * k)), "nine_sal", sides=7, closed=True))
+    parts.append(tube(ring @ tilt.T + HEAD + BUN, 0.0120 * (1 + 0.12 * np.sin(9 * k)), "nine_sal", sides=7, closed=True).pot(3))
     for azimuth, height, lean in ((62, -0.004, 25), (-48, 0.012, -30), (158, 0.008, 15)):
         out = np.array([math.sin(math.radians(azimuth)), math.cos(math.radians(azimuth)), 0.35])
         root = out * 0.050 + (0, 0, height)
@@ -981,18 +1160,39 @@ def around_uv(part, chart):
     return np.array(made)
 
 
+PANEL_Z, PANEL_X = (0.780, 0.860, 0.930, 0.990), (0.044, 0.053, 0.052, 0.040)
+"""Elbisenin önünde, hırka açıkken görünen dilimin yarı eni (yüksekliğe göre)."""
+
+
+@lru_cache(None)
 def dress_top():
-    part = solid(top_field, (-0.42, -0.16, 0.66), (0.42, 0.18, 1.07), 0.0060, 5000, "nine_elbise")
+    """Elbisenin üstü iki kez ikiye ayrılır: hep görünen yer ile yalnızca şalsız takımlarda görünen yer; kollar ve sırt (hırka
+    olabilir) ile öndeki dilim (hep elbise). Sırası: açık yanlar, açık ön, örtülü yanlar, örtülü ön."""
+    part = solid(top_field, (-0.42, -0.16, 0.66), (0.42, 0.18, 1.07), 0.0060, 5000, "nine_ust")
     part = even(part, top_field, lambda p: 0.0195 - 0.0042 * smooth(-0.010, 0.020, trunk_field(p) - arm_field(p)))
-    away = part.points - CAPE
-    turn, lift = np.degrees(np.arctan2(np.abs(away[:, 0]), away[:, 1])), np.degrees(np.arctan2(away[:, 2], np.hypot(away[:, 0], away[:, 1])))
-    # Şalın altında hiç görünmeyen yerler atılır; kol kalkınca altı görünen göğüs yanı ve koltuk altı kalır.
-    outside = np.stack([np.abs(part.points[:, 0]), part.points[:, 1], part.points[:, 2]], -1) - SHOULDER
-    outside -= (outside @ ARM_DIR)[:, None] * ARM_DIR
-    margin = np.where((arm_field(part.points) < trunk_field(part.points)) & (outside @ (0.8, 0, 0.6) > 0.005), 18, 34)
-    under = (turn > shawl_opening(np.clip((70 - lift) / (70 - shawl_hem(turn)), 0, 1)) + 27 / np.cos(np.radians(np.clip(lift, 0, 68)))) & (lift > shawl_hem(turn) + margin) & (lift < 66)
-    under |= (part.points[:, 2] < WAIST - 0.050) & (trunk_field(part.points) < arm_field(part.points))
-    part.cut(under).trim()
+    # Dilimin kenarına yakın noktalar kenarın üstüne çekilir; sınır tırtıksız iner.
+    p = part.points
+    away = np.abs(p[:, 0]) - np.interp(p[:, 2], PANEL_Z, PANEL_X)
+    near = (np.abs(away) < 0.0085) & (p[:, 1] > 0.02) & (p[:, 2] > 0.76)
+    p[near, 0] -= np.sign(p[near, 0]) * away[near]
+    for _ in range(3):
+        slope = gradient(top_field, p[near])
+        slope[:, 0] = 0
+        p[near] -= unit(slope) * top_field(p[near])[:, None]
+
+    def low(p):
+        """Eteğin içinde kalan, hiç görünmeyen yer."""
+        return (p[:, 2] < WAIST - 0.050) & (trunk_field(p) < arm_field(p))
+
+    def under_shawl(p):
+        """Şalın altında kalan yer; kol kalkınca altı görünen göğüs yanı ve koltuk altı bunun dışındadır."""
+        away = p - CAPE
+        turn, lift = np.degrees(np.arctan2(np.abs(away[:, 0]), away[:, 1])), np.degrees(np.arctan2(away[:, 2], np.hypot(away[:, 0], away[:, 1])))
+        outside = np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], -1) - SHOULDER
+        outside -= (outside @ ARM_DIR)[:, None] * ARM_DIR
+        margin = np.where((arm_field(p) < trunk_field(p)) & (outside @ (0.8, 0, 0.6) > 0.005), 18, 34)
+        return (turn > shawl_opening(np.clip((70 - lift) / (70 - shawl_hem(turn)), 0, 1)) + 27 / np.cos(np.radians(np.clip(lift, 0, 68)))) & (lift > shawl_hem(turn) + margin) & (lift < 66)
+    part.cut(low(part.points)).trim()
     part.weigh(trunk_weights(part.points))
     arm = trunk_field(part.points) > arm_field(part.points)
 
@@ -1004,11 +1204,24 @@ def dress_top():
         along = q @ ARM_DIR
         out = q - along[:, None] * ARM_DIR
         lift = np.cross(ARM_DIR, (0, 1.0, 0))
-        return np.arctan2(out @ lift, out[:, 1]) + 9.0 * np.sign(p[:, 0]), np.full(len(p), 0.052), along
+        return np.arctan2(out @ lift, out[:, 1]) + 9.0 * np.sign(p[:, 0]), np.full(len(p), 0.052), -along
     trunk_uv, arm_uv = around_uv(part, trunk_chart), around_uv(part, arm_chart)
     pick = np.repeat([arm[list(face)].mean() > 0.5 for face in part.faces], [len(face) for face in part.faces])
     part.uv = np.where(pick[:, None], arm_uv, trunk_uv)
-    return part
+    hidden = under_shawl(part.points) | low(part.points)
+    ahead = (np.abs(part.points[:, 0]) < np.interp(part.points[:, 2], PANEL_Z, PANEL_X) + 0.0005) & (part.points[:, 1] > 0.02)
+    owner = [2 * int(hidden[list(face)].all()) + int(ahead[list(face)].all()) for face in part.faces]
+    made = split(part, owner, [(1, None)] * 4)
+    for piece in made[1::2]:
+        piece.paint = "nine_elbise"
+    return made
+
+
+def chest_front(x, z):
+    """Gövdenin önünün y'si; göğüslük, hırka kenarı ve göğüsteki süsler buna yaslanır."""
+    x, z = np.broadcast_arrays(np.asarray(x, float), np.asarray(z, float))
+    origin = np.stack([x.ravel(), np.zeros(x.size), z.ravel()], -1)
+    return march(lambda q: trunk_field(q + origin), np.broadcast_to([0, 1.0, 0], origin.shape), 0.0, 0.25).reshape(x.shape)
 
 
 def cuff():
@@ -1020,7 +1233,7 @@ def cuff():
     wave = 1 + np.outer(np.interp(along, [0.77, 0.90, 1.045], [0, 0, 0.060]), np.cos(8 * angle))
     ring = (np.cos(angle)[:, None] * HAND[1] + np.sin(angle)[:, None] * HAND[2])[None] * (size[:, None] * wave)[..., None]
     points = (ELBOW + (WRIST - ELBOW) * along[:, None])[:, None] + ring
-    part = Part(points.reshape(-1, 3), weave(len(along), sides, closed=True), "nine_onluk")
+    part = Part(points.reshape(-1, 3), weave(len(along), sides, closed=True), "nine_onluk").pot(3)
     return part.on("forearm_r").facing()
 
 
@@ -1225,27 +1438,27 @@ def draped(phi, v, out, faces, paint, uv=None, color=None):
 
 
 def cone_uv(phi, v):
-    """Eteğin açılımı; çiçekler belde de uçta da yuvarlak kalır."""
+    """Eteğin açılımı (yukarısı artı); motifler belde de uçta da yuvarlak ve dik kalır."""
     k = 0.17
     far = flow(v, STAND[:, 0], STAND[:, 1]) / k
-    return far * np.sin(k * phi), far * np.cos(k * phi)
+    return far * np.sin(k * phi), -far * np.cos(k * phi)
 
 
 def skirt():
     turn = pleat_columns(8)
     columns = len(turn) - 1
-    v = np.concatenate([np.linspace(0.0, 0.93, 16), [0.955, 0.955, 1.0]])
-    band = len(v) - 2  # koyu şeridin başladığı satır
-    phi, rows = np.meshgrid(turn[:-1], v)
-    u, w = cone_uv(*np.meshgrid(turn, v))
-    uv = np.concatenate([weave_uv(u[:band], w[:band, :-1], closed=True), np.full((8 * columns, 2), PLAIN)])
-    outer = draped(phi, rows, np.zeros_like(phi), weave(len(v), columns, closed=True), "nine_elbise", uv).facing((0, 0, 0.4))
-    # Vadiler hafif koyu: kıvrımlar uzaktan da seçilsin.
-    outer.tint((0.380, 0.360, 0.600), 0.30 * smooth(0.1, -1.0, folds(phi, rows).ravel()) * smooth(0.05, 0.5, rows.ravel()))
-    outer.color[columns * band:] = (0.430, 0.420, 0.670)
-    # Önlüğün altında kalan yüzler hiç görünmez; bırakılsa bacak bükülünce önlüğü delip çıkarlardı.
-    wide, end = apron_edge(rows.ravel(), np.abs(np.arctan2(np.sin(phi), np.cos(phi))).ravel())
-    outer.cut((wide > 0.034) & (rows.ravel() < end - 0.034 / SKIRT_LONG))
+
+    def sheet(rows, slot, plain):
+        """Eteğin satır satır bir bölümü; vadileri hafif koyudur ki kıvrımlar uzaktan da seçilsin."""
+        phi, v = np.meshgrid(turn[:-1], rows)
+        u, w = cone_uv(*np.meshgrid(turn, rows))
+        uv = None if plain else weave_uv(u, w[:, :-1], closed=True)
+        part = draped(phi, v, np.zeros_like(phi), weave(len(rows), columns, closed=True), "nine_elbise", uv).facing((0, 0, 0.4)).pot(slot)
+        part.tint(part.base * (0.70, 0.62, 0.76), 0.42 * smooth(0.1, -1.0, folds(phi, v).ravel()) * smooth(0.05, 0.5, v.ravel()))
+        # Önlüğün altında kalan yüzler hiç görünmez; bırakılsa bacak bükülünce önlüğü delip çıkarlardı.
+        wide, end = apron_edge(v.ravel(), np.abs(np.arctan2(np.sin(phi), np.cos(phi))).ravel())
+        return part.cut((wide > 0.034) & (v.ravel() < end - 0.034 / SKIRT_LONG))
+    outer = [sheet(np.append(np.linspace(0.0, 0.93, 16), 0.955), 1, False), sheet(np.array([0.955, 1.0]), 2, True)]
 
     # Koyu iç etek: dantelin arkasından başlar, dizlerin üstünde kapanır.
     inner_v = np.array([0.985, 0.90, 0.78, 0.66, 0.56])
@@ -1269,8 +1482,8 @@ def skirt():
     phi3, rows3 = np.meshgrid(np.linspace(-np.pi, np.pi, sides + 1)[:-1], [0.965, 0.999, 1.036])
     grow = np.array([0, 0.0, 1.0])[:, None]
     behind = np.array([-0.0060, -0.0012, 0.0010])[:, None]
-    lace = draped(phi3, rows3 + 0.007 * np.abs(np.cos(waves / 2 * phi3)) * grow, behind + 0.0040 * np.cos(waves * phi3) * grow, weave(3, sides, closed=True), "nine_onluk")
-    return [outer, lining, lace.facing((0, 0, 0.1))]
+    lace = draped(phi3, rows3 + 0.007 * np.abs(np.cos(waves / 2 * phi3)) * grow, behind + 0.0040 * np.cos(waves * phi3) * grow, weave(3, sides, closed=True), "nine_onluk").pot(3)
+    return outer + [lining, lace.facing((0, 0, 0.1))]
 
 
 # --- Önlük, kuşak, cep ----------------------------------------------------------------
@@ -1305,7 +1518,8 @@ def apron():
     v = 0.030 + (apron_end(c) - 0.030) * t
     phi = c * apron_width(v)
     out = 0.0080 + 0.0028 * np.cos(c * 34) * np.exp(-t / 0.22)
-    cloth = draped(phi, v, out, weave(rows, columns), "nine_onluk")
+    u, w = cone_uv(phi, v)
+    cloth = draped(phi, v, out, weave(rows, columns), "nine_onluk", weave_uv(u, w)).pot(1)
     parts.append(cloth)
 
     # Kenar fırfırı: iki yandan iner, altı dolaşır.
@@ -1322,25 +1536,14 @@ def apron():
     rv = spot[..., 1] / SKIRT_LONG
     rphi = spot[..., 0] / flow(rv, STAND[:, 0], STAND[:, 1])
     frill = np.array([0.0095, 0.0105, 0.0090])[:, None] + np.array([0.0, 0.0026, 0.0060])[:, None] * wave
-    ruffle = draped(rphi, rv, frill, weave(3, 133), "nine_onluk", color=(0.985, 0.945, 0.870))
+    ruffle = draped(rphi, rv, frill, weave(3, 133), "nine_onluk").pot(2)
     parts.append(ruffle)
 
-    # Göğüslük, gövdenin önüne yaslanır; üst kenarı şalın altında kalır.
-    x, z = np.meshgrid(np.linspace(-1, 1, 11), np.linspace(0.790, 0.935, 7))
-    x = x * np.interp(z, [0.790, 0.935], [0.098, 0.070])
-    origin = np.stack([x.ravel(), np.zeros(x.size), z.ravel()], -1)
-    ahead = np.broadcast_to([0, 1.0, 0], origin.shape)
-    depth = march(lambda q: trunk_field(q + origin), ahead, 0.0, 0.25)
-    bib = Part(origin + ahead * (depth + 0.0050)[:, None], weave(7, 11, flip=True), "nine_onluk")
-    parts.append(bib.weigh(trunk_weights(bib.points)))
-    edges = [tube(bib.points[np.arange(6) * 11 + i] + (0, 0.001, 0), 0.0034, "nine_onluk", sides=5, color=(0.985, 0.945, 0.870)) for i in (0, 10)]
-    parts += [edge.weigh(trunk_weights(edge.points)) for edge in edges]
-
     # Kuşak ve arkada fiyonk.
-    ribbon = (0.975, 0.925, 0.830)
+    ribbon = dye("nine_onluk", 4)
     phi, v = np.meshgrid(np.linspace(-np.pi, np.pi, 53)[:-1], [-0.022, -0.016, 0.022, 0.050, 0.056])
     out = np.array([0.004, 0.011, 0.012, 0.011, 0.004])[:, None]
-    parts.append(draped(phi, v, np.broadcast_to(out, phi.shape), weave(5, 52, closed=True), "nine_onluk", color=ribbon).facing((0, 0, 0.8)))
+    parts.append(draped(phi, v, np.broadcast_to(out, phi.shape), weave(5, 52, closed=True), "nine_onluk").pot(4).facing((0, 0, 0.8)))
     knot = np.array([0, -0.134, 0.784])
     for side in (-1, 1):
         petal = blob((0, 0, 0), (1, 1, 1), "nine_onluk", 14, ribbon, rotation((0, 1, 0), 90))
@@ -1350,13 +1553,13 @@ def apron():
         crease = np.exp(-(petal.points[:, 2] / 0.45) ** 2) * smooth(0.0, 0.3, k) * smooth(1.0, 0.6, k)
         x, y, z = k * 0.094, petal.points[:, 1] * 0.017 * (1 - 0.55 * crease), petal.points[:, 2] * tall
         petal.points = np.stack([side * x, y - 0.010 * np.sin(np.pi * k), z + 0.012 * k ** 2], -1) + knot
-        petal.tint((0.760, 0.680, 0.560), 0.55 * smooth(0.30, 0.05, k) + 0.25 * crease)
-        parts.append(petal.facing().on("hips"))
+        petal.tint(ribbon * 0.70, 0.55 * smooth(0.30, 0.05, k) + 0.25 * crease)
+        parts.append(petal.facing().on("hips").dyed(4, ribbon))
         t = np.linspace(0, 1, 8)[:, None]
         wide = np.array([-1.0, 0, 1.0]) * (0.010 + 0.014 * t)
         tail_phi, tail_v = beside(np.pi - side * (0.03 + 0.22 * t), 0.02 + 0.34 * t, wide, 0.012 * np.array([1.0, 0, 1.0]) * t ** 4)
-        parts.append(draped(tail_phi, tail_v, 0.010 + 0.005 * np.sin(5 * t + side), weave(8, 3), "nine_onluk", color=ribbon))
-    parts.append(blob(knot + (0, -0.010, 0), (0.016, 0.014, 0.018), "nine_onluk", 12, ribbon).on("hips"))
+        parts.append(draped(tail_phi, tail_v, 0.010 + 0.005 * np.sin(5 * t + side), weave(8, 3), "nine_onluk").pot(4))
+    parts.append(blob(knot + (0, -0.010, 0), (0.016, 0.014, 0.018), "nine_onluk", 12).pot(4).on("hips"))
     return parts + pocket()
 
 
@@ -1374,13 +1577,13 @@ def pocket():
     phi, v = beside(middle[0], middle[1], x * 0.060 * narrow, y * 0.054)
     out = 0.0090 + 0.0110 * dome * (1 + 0.5 * smooth(-0.2, -1.0, y))
     out = np.where((np.abs(x) > 0.99) | (y > 0.99), 0.0070, out)
-    cloth = draped(phi, v, out, weave(9, 11), "nine_onluk", color=(0.975, 0.930, 0.840))
+    cloth = draped(phi, v, out, weave(9, 11), "nine_onluk").pot(3)
     trim = np.stack([phi[0], v[0]], -1)
-    edge = [draped(trim[:, 0][None] * np.ones((3, 1)), trim[:, 1][None] + np.array([-0.012, -0.004, 0.016])[:, None], np.stack([out[0] + 0.001, out[0] + 0.0045, out[0] + 0.002]), weave(3, 11), "nine_sal", color=(0.860, 0.450, 0.510))]
+    edge = [draped(trim[:, 0][None] * np.ones((3, 1)), trim[:, 1][None] + np.array([-0.012, -0.004, 0.016])[:, None], np.stack([out[0] + 0.001, out[0] + 0.0045, out[0] + 0.002]), weave(3, 11), "nine_onluk").pot(4)]
     ball_phi, ball_v = beside(middle[0], middle[1], -0.010, -0.058)
     yarn = blob((0, 0, 0), (0.0270, 0.0270, 0.0270), "nine_kumas", 16, YARN, rotation((1, 0.3, 0.2), 50))
     turn = np.arctan2(yarn.points[:, 0], yarn.points[:, 2])
-    yarn.tint((0.700, 0.470, 0.160), 0.8 * np.abs(np.sin(turn * 4.5)) ** 6)
+    yarn.tint(YARN * 0.72, 0.8 * np.abs(np.sin(turn * 4.5)) ** 6)
     spots = {pose: drape(ball_phi, ball_v, pose, 0.012) for pose in ("stand", "sit", "lift", "lie")}
     rest = yarn.points
     yarn.points = rest + spots["stand"]
@@ -1437,15 +1640,15 @@ def shawl():
     out = 0.0060 + 0.0045 * wave * smooth(0.25, 1.0, t) + (0.0050 + 0.0030 * np.exp(-((fold - 90) / 38) ** 2)) * smooth(0.6, 1.0, t)
     points = on_cape(turn, lift, out)
     down = np.concatenate([np.zeros((1, columns)), np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=2), 0)])
-    cloth = Part(points.reshape(-1, 3), weave(rows, columns), "nine_sal", uv=weave_uv(np.radians(turn) * 0.170, down))
-    cloth.tint((0.600, 0.250, 0.330), 0.35 * (smooth(0.2, -1.0, wave) * smooth(0.25, 1.0, t)).ravel())
+    cloth = Part(points.reshape(-1, 3), weave(rows, columns), "nine_sal", uv=weave_uv(np.radians(turn) * 0.170, -down)).pot(1)
+    cloth.tint(cloth.base * (0.72, 0.60, 0.70), 0.35 * (smooth(0.2, -1.0, wave) * smooth(0.25, 1.0, t)).ravel())
     cloth.weigh(over_dress(cloth.points, (rows, columns)))
     # Tığ işi açık renk kenar; kumaşın kenar noktalarıyla aynı ağırlığı taşır.
     order = np.arange(rows * columns).reshape(rows, columns)
     order = np.concatenate([order[:, 0], order[-1, 1:-1], order[::-1, -1]])
     order = order[np.concatenate([[True], np.linalg.norm(np.diff(cloth.points[order], axis=0), axis=1) > 0.002])]
     sides = 5
-    border = tube(cloth.points[order], 0.0045, "nine_sal", sides=sides, color=(0.965, 0.800, 0.790))
+    border = tube(cloth.points[order], 0.0045, "nine_sal", sides=sides).pot(2)
     order = np.concatenate([np.repeat(order, sides), order[[0, -1]]])
     border.weigh({bone: weight[order] for bone, weight in cloth.weights.items()})
     return [cloth, border]
@@ -1460,9 +1663,9 @@ def collar():
     lift = 78 + (low - 78) * t - 1.8 * np.abs(np.sin(c * np.pi * 7)) * smooth(0.7, 1.0, t)
     out = np.interp(t, [0, 0.2, 0.7, 1.0], [0.010, 0.0150, 0.0165, 0.0130])
     points = on_cape(turn, lift, out)
-    cloth = Part(points.reshape(-1, 3), weave(rows, columns), "nine_onluk", color=(0.985, 0.945, 0.870))
+    cloth = Part(points.reshape(-1, 3), weave(rows, columns), "nine_onluk").pot(3)
     path = np.concatenate([points[:, 0], points[-1, 1:]])
-    edge = tube(path, 0.0030, "nine_onluk", sides=5, color=(0.985, 0.945, 0.870))
+    edge = tube(path, 0.0030, "nine_onluk", sides=5).pot(3)
     return [part.weigh(over_dress(part.points)) for part in (cloth, edge)]
 
 
@@ -1500,25 +1703,25 @@ def leg():
     size = np.array([0.0340, 0.0360, 0.0420, 0.0365, 0.0425, 0.0370, 0.0385, 0.0440, 0.0490, 0.0480, 0.0480, 0.0500, 0.0480])
     share = (z - ankle[2]) / (knee[2] - ankle[2])
     path = np.stack([ankle[0] + (knee[0] - ankle[0]) * share, ankle[1] + (knee[1] - ankle[1]) * share, z], -1)
-    sock = tube(path, size, "nine_kumas", sides=14, color=(0.950, 0.890, 0.800))
-    sock.tint((0.800, 0.700, 0.600), 0.5 * smooth(0.040, 0.036, np.append(np.repeat(size, 14), [0.04, 0.04])) * smooth(0.16, 0.13, sock.points[:, 2]))
+    sock = tube(path, size, "nine_kumas", sides=14).pot(1)
+    sock.tint(sock.base * (0.82, 0.76, 0.78), 0.5 * smooth(0.040, 0.036, np.append(np.repeat(size, 14), [0.04, 0.04])) * smooth(0.16, 0.13, sock.points[:, 2]))
     height = sock.points[:, 2]
     foot, thigh = smooth(0.112, 0.070, height), smooth(0.360, 0.424, height)
     sock.weigh({"foot_r": foot, "shin_r": 1 - foot - thigh, "thigh_r": thigh})
     place = np.array([0.0835, 0.0320, 0.0])
-    toes = blob(place + (0, -0.020, 0.040), (0.0340, 0.0800, 0.0300), "nine_kumas", 14, (0.950, 0.890, 0.800))
+    toes = blob(place + (0, -0.020, 0.040), (0.0340, 0.0800, 0.0300), "nine_kumas", 14).pot(1)
     sole = loft([(0.0380, 0.110, 0.0, 0), (0.0440, 0.119, 0.004, 0), (0.0450, 0.120, 0.013, 0), (0.0400, 0.113, 0.0190, 0)], 2.2, "nine_kumas", 26, (0.930, 0.850, 0.720))
     # Terliğin yüzü: önü yuvarlak, sırtı yumuşak bir kubbe.
     rings = []
     for k in np.linspace(0, 0.97, 9):
         size = (1 - k ** 2.5) ** (1 / 2.5)
         rings.append((0.0485 * size, 0.0700 * size, 0.0100 + 0.0620 * k, 0.0510 - 0.0100 * k))
-    upper = loft(rings, 2.1, "nine_kumas", 26, (0.800, 0.360, 0.420))
+    upper = loft(rings, 2.1, "nine_kumas", 26).pot(2)
     # Ağzındaki yumuşak tüylü kenar.
     a = np.linspace(-np.pi * 0.97, -np.pi * 0.03, 13)
     rim = np.stack([0.0410 * np.cos(a), 0.0130 + 0.0150 * np.sin(a), 0.0620 - 0.0400 * np.abs(np.cos(a)) ** 2.5], -1)
-    fluff = tube(rim, 0.0075 * (1 + 0.10 * np.cos(np.arange(13) * np.pi)), "nine_kumas", sides=6, color=(0.985, 0.950, 0.880))
-    pom = blob(place + (0, 0.0800, 0.0690), (0.0205, 0.0205, 0.0190), "nine_kumas", 14, (0.985, 0.950, 0.880))
+    fluff = tube(rim, 0.0075 * (1 + 0.10 * np.cos(np.arange(13) * np.pi)), "nine_kumas", sides=6).pot(3)
+    pom = blob(place + (0, 0.0800, 0.0690), (0.0205, 0.0205, 0.0190), "nine_kumas", 14).pot(3)
     lump = pom.points - (place + (0, 0.0800, 0.0690))
     pom.points += lump * (0.13 * np.sin(lump[:, :1] * 620) * np.sin(lump[:, 1:2] * 620 + 1) * np.sin(lump[:, 2:] * 620 + 2))
     return [sock] + [part.on("foot_r") for part in [toes, pom] + [made.moved(lambda p: p + place) for made in (sole, upper, fluff)]]
@@ -1526,7 +1729,7 @@ def leg():
 
 # --- Örgü -------------------------------------------------------------------------------
 
-YARN = (0.900, 0.690, 0.300)
+YARN = tone("nine_orgu")
 
 
 def needle():
@@ -1548,20 +1751,236 @@ def knitting():
     roll = smooth(0.72, 1.0, t)
     points = np.stack([x + 0.010 * (0.5 - c) * t + 0.004 * np.sin(5 * t + 1), 0.030 * c + 0.010 * np.sin(2.2 * t) + 0.020 * roll + 0.004 * np.cos(9 * c) * t, slope * (start + c * wide) * (1 - 0.35 * t) - sag - long * t + 0.006 * roll], -1)
     uv = weave_uv(c * wide, t * long)
-    cloth = Part(points.reshape(-1, 3), weave(rows, columns), "nine_sal", YARN, uv)
-    cloth.tint((0.660, 0.440, 0.160), 0.35 * (smooth(0.5, 1.0, np.abs(np.cos(9 * c))) * t).ravel())
+    cloth = Part(points.reshape(-1, 3), weave(rows, columns), "nine_orgu", uv=uv)
+    cloth.tint(YARN * 0.70, 0.35 * (smooth(0.5, 1.0, np.abs(np.cos(9 * c))) * t).ravel())
     # Şişin üstündeki ilmekler.
     loops = np.linspace(0, 1, 40)
     spiral = np.stack([start + loops * wide, 0.030 * loops + 0.0055 * np.cos(2 * np.pi * 9.5 * loops), slope * (start + loops * wide) + 0.0055 * np.sin(2 * np.pi * 9.5 * loops)], -1)
-    stitches = tube(spiral, 0.0022, "nine_sal", sides=5, color=YARN)
+    stitches = tube(spiral, 0.0022, "nine_orgu", sides=5)
     phi, v = beside(*POCKET, -0.010, -0.058)
     goal = drape(phi, v, "sit", 0.012) - np.array([-0.070, 0.262, 0.695])
     first = points[0, -1]
     yarn = spline([first, first + (0.030, 0.020, -0.030), mix(first, goal, 0.55) + (0.012, 0.030, -0.035), goal + (0, 0, 0.020), goal], 5)
-    return [cloth, stitches, tube(yarn, 0.0018, "nine_sal", sides=5, color=YARN)]
+    return [cloth, stitches, tube(yarn, 0.0018, "nine_orgu", sides=5)]
+
+
+# --- Takımların ek parçaları (game/nine/nine_look.gd açıp kapar) ---------------------------
+
+def bib():
+    """Önlüğün gövdenin önüne yaslanan göğüslüğü; şallı takımda üst kenarı şalın altında kalır."""
+    x, z = np.meshgrid(np.linspace(-1, 1, 11), np.linspace(0.790, 0.952, 7))
+    x = x * np.interp(z, [0.790, 0.935, 0.952], [0.098, 0.072, 0.068])
+    cloth = Part(np.stack([x, chest_front(x, z) + 0.0050, z], -1).reshape(-1, 3), weave(7, 11, flip=True), "nine_onluk", uv=weave_uv(x, z - 0.80, flip=True)).pot(1)
+    rim = np.concatenate([np.arange(7) * 11, 66 + np.arange(1, 11), (np.arange(6) * 11 + 10)[::-1]])
+    edge = tube(cloth.points[rim] + (0, 0.0010, 0), 0.0036, "nine_onluk", sides=6).pot(2)
+    return [part.weigh(trunk_weights(part.points)) for part in (cloth, edge)]
+
+
+def straps():
+    """Göğüslükten omuzları aşıp sırtta kuşağa inen askılar; dış kenarları omuzda fırfırlıdır."""
+    path = spline([(36, 22), (44, 34), (62, 47), (88, 53), (114, 48), (138, 30), (152, 6), (161, -18), (167, -42)], 5)
+    aim = ray(np.radians(path[:, 0]), np.radians(path[:, 1]))
+    line = aim * march(lambda q: top_field(q + CAPE), aim)[:, None] + CAPE
+    far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
+    count = 45
+    line = np.stack([np.interp(np.linspace(0, far[-1], count), far, line[:, i]) for i in range(3)], -1)
+    along = unit(np.gradient(line, axis=0))
+    away = unit(np.cross(gradient(top_field, line), along))
+    away *= np.sign(away[count // 2, 0])  # boyundan dışarı
+    k = np.linspace(0, 1, count)
+    full = smooth(0.02, 0.22, k) * smooth(0.86, 0.60, k)
+    wave = np.cos(np.arange(count) * 2 * np.pi / 4)
+    rows = []
+    for beside, lift in ((-0.0125, 0.0045), (-0.0100, 0.0085), (0.0100, 0.0085), (0.0125, 0.0055)):
+        rows.append(line + away * beside + gradient(top_field, line) * lift)
+    band = Part(np.stack(rows, 1).reshape(-1, 3), weave(count, 4), "nine_onluk").pot(4)
+    frill = []
+    for share, lift, wavy in ((0.0, 0.0062, 0.0), (0.5, 0.0105, 0.0022), (1.0, 0.0125, 0.0058)):
+        spot = line + away * (0.0110 + 0.0260 * share * full)[:, None]
+        for _ in range(3):
+            spot = spot - gradient(top_field, spot) * top_field(spot)[:, None]
+        frill.append(spot + gradient(top_field, line) * (0.0050 + (lift - 0.0050 + wavy * wave) * full)[:, None])
+    ruffle = Part(np.stack(frill, 1).reshape(-1, 3), weave(count, 3), "nine_onluk").pot(3)
+    seat = over_dress(line)
+    for part, columns in ((band, 4), (ruffle, 3)):
+        part.weigh({bone: np.repeat(weight, columns) for bone, weight in seat.items()})
+    return [band, ruffle]
+
+
+def cat_bib():
+    """Göğüslüğün üstüne dikili pofuduk kedi başı: renkli kenarı, kulakları, gözleri, burnu, bıyıkları, yanakları vardır."""
+    middle, wide, tall = 0.8780, 0.172, 0.146
+
+    def place(local):
+        """(bakanın sağı, yukarı, dışa)"""
+        local = np.asarray(local, float).reshape(-1, 3)
+        x, z = -local[:, 0], local[:, 1] + middle
+        return np.stack([x, chest_front(x, z) + 0.0118 + local[:, 2], z], -1)
+    a, b = wide / 2, tall / 2
+    # Alnı geniş ve yuvarlak, kulakları kenarda ve dik: kulaklar ortaya yaklaşınca yüz kaşlarını çatmış gibi duruyordu.
+    turn = 2 * np.pi * np.arange(40) / 40
+    skull = np.stack([a * np.sign(np.cos(turn)) * np.abs(np.cos(turn)) ** 0.84, b * (0.80 * np.sign(np.sin(turn)) * np.abs(np.sin(turn)) ** 0.84 - 0.20)], -1)
+    ears = [kawaii.yuvarla([(s * a * 0.965, b * 0.10), (s * a * 0.865, b * 1.00), (s * a * 0.440, b * 0.46)][::s], 0.18, 3) for s in (-1, 1)]
+    line = np.array(kawaii.birlesik_cizgi([[tuple(q) for q in skull]] + ears, 56))
+    head = quilt(line + (0, middle), chest_front, 0.0065, 0.0052, dye("nine_onluk", 3), "nine_onluk", rows=3).pot(3)
+    head.uv = None
+    rim = tube(place(np.column_stack([line, np.full(len(line), -0.0036)])), 0.0030, "nine_onluk", sides=5, closed=True).pot(2)
+    dark, pink = (0.330, 0.200, 0.190), (1.000, 0.600, 0.670)
+    parts = [head, rim]
+    for side in (-1, 1):
+        ear = [(side * a * 0.880, b * 0.44), (side * a * 0.835, b * 0.84), (side * a * 0.690, b * 0.52)]
+        core = np.append(np.mean(ear, 0), 0.0)
+        parts.append(puffy(np.array(kawaii.yuvarla(ear[::side], 0.25, 2)) - core[:2], 0.0018, lambda q, core=core: place(np.asarray(q, float).reshape(-1, 3) + core), pink, rows=2, shrink=0.15))
+        parts.append(dot(place, (side * 0.0330, -0.0040, 0), (0.0088, 0.0112, 0.0034), dark, segments=14))
+        parts.append(dot(place, (side * 0.0330 + 0.0028, 0.0000, 0.0028), (0.0032, 0.0034, 0.0012), (1.0, 1.0, 1.0), segments=8))
+        parts.append(dot(place, (side * 0.0520, -0.0230, 0), (0.0115, 0.0072, 0.0018), (1.000, 0.700, 0.740), segments=12))
+        arc = np.linspace(0.1, np.pi - 0.1, 7)
+        parts.append(tube(place(np.column_stack([side * 0.0072 + 0.0072 * np.cos(arc), -0.0240 - 0.0070 * np.sin(arc), np.full(7, 0.0008)])), 0.0015, "nine_kumas", sides=5, color=dark))
+        for lift, lean in ((-0.0110, 0.0030), (-0.0200, -0.0010)):
+            parts.append(tube(place(np.array([(side * 0.0655, lift, 0.0006), (side * 0.0800, lift + lean, 0.0010)])), 0.0012, "nine_kumas", sides=4, color=dark))
+    parts.append(dot(place, (0, -0.0190, 0), (0.0066, 0.0048, 0.0034), pink, segments=12))
+    return [part.weigh(trunk_weights(part.points)) for part in parts]
+
+
+def cardigan():
+    """Önü açık hırkanın iki yandan inen örgü kenarı ve çiçek düğmeleri."""
+    parts = []
+    for side in (1, -1):
+        z = np.linspace(0.998, 0.786, 14)
+        x = side * np.interp(z, PANEL_Z, PANEL_X)
+        spot = np.stack([x, chest_front(x, z), z], -1)
+        out = gradient(trunk_field, spot)
+        parts.append(tube(spot + out * 0.0030, 0.0125, "nine_ust", sides=8, flat=0.42, up=out).pot(2))
+        if side > 0:
+            for k in (3, 7, 11):
+                place = seated_on(spot[k] + out[k] * 0.0076, out[k])
+                parts.append(puffy(kawaii.cicek_cizgisi(0.0185, 5, 25), 0.0030, place, (1.0, 0.985, 0.970), rows=2))
+                parts.append(dot(place, (0, 0, 0.0026), (0.0032, 0.0032, 0.0018), DAISY[1], segments=8))
+    return [part.weigh(trunk_weights(part.points)) for part in parts]
+
+
+DAISY = ((1.000, 0.990, 0.975), (1.000, 0.810, 0.360))
+"""Papatyanın yaprağı ve göbeği."""
+
+
+def daisy(place, size, petals=DAISY[0], middle=DAISY[1], count=8):
+    line = kawaii.cicek_cizgisi(size, count, count * 4)
+    return [puffy(line, size * 0.13, place, petals, rows=3, shrink=0.55), dot(place, (0, 0, size * 0.11), (size * 0.17, size * 0.17, size * 0.09), middle, segments=10)]
+
+
+def at_collar(lift=54.0, out=0.0165):
+    """Yakanın önündeki süsün yeri ve ağırlıkları."""
+    spot = on_cape(np.array([0.0]), np.array([lift]), out)[0]
+    return seated_on(spot, (0, 1.0, 0.45)), {bone: weight[0] for bone, weight in over_dress(spot[None]).items()}
+
+
+def worn(parts, seat):
+    """Süsün bütün noktaları aynı ağırlığı taşır; eğilip bükülmez."""
+    return [part.weigh({bone: np.full(len(part.points), weight) for bone, weight in seat.items()}) for part in parts]
+
+
+def neck_bow():
+    """Yakadaki fiyonk; rengi terlikteki gibi takımdan gelir."""
+    place, seat = at_collar()
+    return worn([part.pot(4) for part in bow(place, 0.084, dye("nine_kumas", 4))], seat)
+
+
+@lru_cache(None)
+def _hair_tree():
+    parts = hair()
+    faces, at = [], 0
+    for part in parts:
+        faces += [tuple(i + at for i in face) for face in part.faces]
+        at += len(part.points)
+    return BVHTree.FromPolygons(np.vstack([part.points for part in parts]).tolist(), faces)
+
+
+def on_hair(aim):
+    """Başın ortasından aim yönünde, saçın en dış noktası."""
+    aim = unit(aim)
+    return np.array(_hair_tree().ray_cast((HEAD + aim * 0.5).tolist(), (-aim).tolist())[0])
+
+
+def hair_arc(rise, angles, lift):
+    """Kulaktan kulağa saçın üstünden geçen yay: noktalar ve dışarı yönler. rise yayın önden yüksekliği, angles yaydaki yerler (derece)."""
+    up = np.array([0, math.cos(math.radians(rise)), math.sin(math.radians(rise))])
+    fine_turn = np.arange(0, 181, 2.0)
+    aims = np.outer(np.cos(np.radians(fine_turn)), (1.0, 0, 0)) + np.outer(np.sin(np.radians(fine_turn)), up)
+    far = np.array([np.linalg.norm(on_hair(aim) - HEAD) for aim in aims])
+    # Tutamların arasına çökmesin: önce çevredeki en yüksek yer, sonra ortalaması.
+    high = np.array([far[max(0, i - 2):i + 3].max() for i in range(len(far))])
+    high = np.array([high[max(0, i - 3):i + 4].mean() for i in range(len(high))])
+    high -= 0.030 * smooth(42, 8, np.minimum(fine_turn, 180 - fine_turn))
+    turn = np.asarray(angles, float)
+    aim = np.outer(np.cos(np.radians(turn)), (1.0, 0, 0)) + np.outer(np.sin(np.radians(turn)), up)
+    return HEAD + aim * (np.interp(turn, fine_turn, high) + lift)[:, None], aim
+
+
+def berries():
+    """Yakadaki fiyonğun ortasında bir, topuzun dibinde iki çilek."""
+    place, seat = at_collar()
+    parts = worn(berry(lambda local: place(np.asarray(local) + (0, -0.0010, 0.0100)), 1.25), seat)
+    for azimuth, elevation, turn in ((-34, 64, 0.35), (-56, 56, -0.25)):
+        aim = ray(math.radians(azimuth), math.radians(elevation))
+        parts += [part.on("head") for part in berry(seated_on(on_hair(aim) - aim * 0.0010, unit(aim + (0, 0.45, 0)), (turn, 0, 1.0)), 1.55)]
+    return parts
+
+
+def big_bow():
+    """Topuzun önünde kocaman fiyonk; arkası da dolgundur."""
+    middle = HEAD + BUN + (0, 0.0540, -0.0230)
+    place = seated_on(middle, (0, 0.92, 0.40))
+    parts = [part.pot(4) for part in bow(place, 0.190, dye("nine_kumas", 4))]
+    back = [part.pot(4) for part in bow(lambda local: place(np.asarray(local, float) * (1, 1, -0.55)), 0.190, dye("nine_kumas", 4), tails=False)[:2]]
+    # İlmeklerin ortasındaki kırışık.
+    for part in parts[:1] + parts[2:3] + back:
+        away = np.linalg.norm(part.points - middle, axis=1)
+        part.tint(part.base * 0.72, 0.65 * smooth(0.045, 0.012, away))
+    return [part.on("head") for part in parts + back]
+
+
+def flower_crown():
+    """Papatyalardan taç ve yakada bir papatya."""
+    vine, _ = hair_arc(66, np.linspace(14, 166, 27), 0.0010)
+    parts = [tube(vine, 0.0042, "nine_kumas", sides=5, color=(0.560, 0.780, 0.520))]
+    angles = np.linspace(24, 156, 11)
+    spots, aims = hair_arc(66, angles, 0.0040)
+    for i, (spot, aim) in enumerate(zip(spots, aims)):
+        place = seated_on(spot, unit(aim + (0, 0.55, 0)), (0.2 * (-1) ** i, 0, 1.0))
+        if i % 2 == 1:
+            parts += daisy(place, 0.0290, (1.000, 0.690, 0.760), (1.000, 0.930, 0.700), 5)
+        else:
+            parts += daisy(place, 0.0440 - 0.0025 * abs(i - 5) / 2.5)
+        if i < len(angles) - 1:
+            here, way = hair_arc(66, [angles[i] + 6.6], 0.0035)
+            leaf = np.array([(0, 0.0130), (-0.0050, 0.0040), (-0.0040, -0.0060), (0, -0.0110), (0.0040, -0.0060), (0.0050, 0.0040)])
+            for lean in (0.9, -0.9):
+                parts.append(puffy(leaf, 0.0022, seated_on(here[0] + (0, 0, 0.0080 * lean), unit(way[0] + (0, 0.3, 0)), (lean * 0.8, 0, lean)), LEAF, rows=2))
+    parts = [part.on("head") for part in parts]
+    place, seat = at_collar()
+    return parts + worn(daisy(place, 0.0420), seat)
+
+
+def cat_ears():
+    """Kedi kulaklı saç bandı."""
+    path, aim = hair_arc(70, np.linspace(6, 174, 29), 0.0020)
+    parts = [tube(path, 0.0085, "nine_kumas", sides=7, flat=0.50, up=aim).pot(4)]
+    spots, aims = hair_arc(70, [57, 123], -0.0040)
+    for spot, way in zip(spots, aims):
+        parts += [part for part in ear_shell(seated_on(spot, (way[0] * 0.25, 1.0, 0.05), unit(way + (0, 0, 0.55))), 0.0760, 0.0800, dye("nine_kumas", 4), dye("nine_kumas", 3), "nine_kumas", (4, 3))]
+    return [part.on("head") for part in parts]
 
 
 # --- Dışa yazma ------------------------------------------------------------------------
+
+SHADES = False
+"""Dışa yazarken doğru olur: boyanan parçaların köşelerine renk yerine yalnızca gölge yazılır, rengi oyun verir."""
+
+
+def linear(srgb):
+    srgb = np.clip(srgb, 0, 1)
+    return np.where(srgb > 0.04045, ((srgb + 0.055) / 1.055) ** 2.4, srgb / 12.92)
+
 
 def make_object(name, parts):
     """Parçaları tek nesnede toplar: malzeme, renk, UV, ağırlık ve biçimleriyle."""
@@ -1582,10 +2001,23 @@ def make_object(name, parts):
     mesh.polygons.foreach_set("material_index", slots)
     mesh.polygons.foreach_set("use_smooth", [True] * len(faces))
     mesh.uv_layers.new(name="UVMap").data.foreach_set("uv", np.vstack(uvs).astype(np.float32).ravel())
+    if any(part.slot for part in parts):
+        # İkinci UV'nin x'i boya kabının numarasıdır.
+        pots = np.concatenate([np.full(sum(len(face) for face in part.faces), float(part.slot)) for part in parts])
+        mesh.uv_layers.new(name="Boya").data.foreach_set("uv", np.stack([pots, np.zeros(len(pots))], -1).astype(np.float32).ravel())
     colors = mesh.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
-    srgb = np.clip(np.vstack([part.color for part in parts]), 0, 1)
-    linear = np.where(srgb > 0.04045, ((srgb + 0.055) / 1.055) ** 2.4, srgb / 12.92)
-    colors.data.foreach_set("color", np.hstack([linear, np.ones((len(linear), 1))]).astype(np.float32).ravel())
+    light = np.vstack([np.clip(linear(part.color) / linear(part.base), 0, 1) if SHADES and part.slot else linear(part.color) for part in parts])
+    colors.data.foreach_set("color", np.hstack([light, np.ones((len(light), 1))]).astype(np.float32).ravel())
+    if any(part.normals is not None for part in parts):
+        made = np.empty(3 * len(mesh.vertices))
+        mesh.vertices.foreach_get("normal", made)
+        made, at = made.reshape(-1, 3), 0
+        for part in parts:
+            here = slice(at, at + len(part.points))
+            if part.normals is not None:
+                made[here] = unit(mix(part.normals, made[here], part.shaded[:, None]))
+            at += len(part.points)
+        mesh.normals_split_custom_set_from_vertices(made.tolist())
     made = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(made)
 
@@ -1632,8 +2064,21 @@ def build(only=None):
         "yuz": lambda: [face.skin(), face.nape()] + face.mouth() + [neck()] + both(eyes()) + both([brow()]) + both(ear()),
         "sac": hair,
         "gozluk": glasses,
-        "govde": lambda: [dress_top()] + both([cuff(), hand()] + collar() + leg()) + shawl() + brooch(),
+        "govde": lambda: dress_top()[:2] + both([cuff(), hand()] + collar() + leg()),
         "etek": lambda: skirt() + apron(),
+        # Kıyafetle açılıp kapananlar (game/nine/nine_look.gd).
+        "ust": lambda: dress_top()[2:],
+        "sal": lambda: shawl() + brooch(),
+        "hirka": cardigan,
+        "gogusluk": bib,
+        "askilar": lambda: both(straps()),
+        "kedi": cat_bib,
+        "boyun": neck_bow,
+        "cilekler": berries,
+        "fiyonk": big_bow,
+        "tac": flower_crown,
+        "kulaklar": cat_ears,
+        # Elde tutulanlar.
         "sis": needle,
         "orgu": knitting,
     }
@@ -1711,9 +2156,11 @@ def write_seated_normals(path, name="etek"):
 
 
 def main():
+    global SHADES
     folder = Path(sys.argv[sys.argv.index("--") + 1])
     folder.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    SHADES = True
     objects = build()
     rig = skeleton()
     for thing in objects:

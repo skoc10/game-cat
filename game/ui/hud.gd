@@ -25,6 +25,9 @@ var _notice := Label.new()
 ## Baktığı şeyle ne yapabileceği ("Dolabını aç: pati at"). notice() varken görünmez.
 var _prompt := ""
 var _noticing := false
+## Mini oyunların iri yazısı: "3, 2, 1, Başla!".
+var _shout := Label.new()
+var _shouting: Tween
 
 @onready var _reticle: Reticle = %Reticle
 @onready var _list: VBoxContainer = %Hints
@@ -34,22 +37,41 @@ func _ready() -> void:
 	for hint in HINTS:
 		var label := Label.new()
 		label.label_settings = preload("res://game/ui/hint_style.tres")
+		label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		label.add_theme_stylebox_override("normal", UiStyle.pill_box(12.0, 3.0))
 		_list.add_child(label)
 		_labels[hint] = label
 	_write()
 	_show_first()
 	for part: Control in [_card, tasks, talk]:
 		add_child(part)
-	_notice.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_notice.anchor_top = 0.62
-	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var low := CenterContainer.new()
+	low.set_anchors_preset(Control.PRESET_FULL_RECT)
+	low.anchor_top = 0.75
+	low.anchor_bottom = 0.75
+	low.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(low)
 	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_notice.add_theme_font_size_override("font_size", 30)
-	_notice.add_theme_color_override("font_color", Color(1.0, 0.95, 0.86))
-	_notice.add_theme_color_override("font_outline_color", Color(0.20, 0.11, 0.08, 0.9))
-	_notice.add_theme_constant_override("outline_size", 9)
+	_notice.add_theme_font_size_override("font_size", 25)
+	_notice.add_theme_color_override("font_color", Ui.INK)
+	_notice.add_theme_stylebox_override("normal", UiStyle.pill_box(22.0, 6.0))
 	_notice.hide()
-	add_child(_notice)
+	low.add_child(_notice)
+	_shout.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shout.anchor_bottom = 0.72
+	_shout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_shout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_shout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shout.add_theme_font_override("font", Ui.TITLE_FONT)
+	_shout.add_theme_font_size_override("font_size", 92)
+	_shout.add_theme_color_override("font_outline_color", Color(1.0, 1.0, 1.0, 0.96))
+	_shout.add_theme_constant_override("outline_size", 26)
+	_shout.add_theme_color_override("font_shadow_color", Color(Ui.PLUM, 0.35))
+	_shout.add_theme_constant_override("shadow_offset_x", 0)
+	_shout.add_theme_constant_override("shadow_offset_y", 6)
+	_shout.add_theme_constant_override("shadow_outline_size", 30)
+	_shout.hide()
+	add_child(_shout)
 
 
 ## Ekranın ortasının altında, iş bitene kadar duran yazı ("Pati at, kapağı aç!").
@@ -70,6 +92,26 @@ func hide_notice() -> void:
 	_notice.visible = _prompt != ""
 
 
+## Ekranın ortasında zıplayarak beliren, kısa süre kalan iri yazı.
+func shout(text: String, color := Ui.ROSE, seconds := 0.75) -> void:
+	if _shouting:
+		_shouting.kill()
+	_shout.text = text
+	_shout.add_theme_color_override("font_color", color)
+	_shout.pivot_offset = Vector2(_shout.size.x * 0.5, _shout.size.y * 0.5)
+	_shout.scale = Vector2.ONE * 0.4
+	_shout.modulate.a = 1.0
+	_shout.show()
+	_shouting = _shout.create_tween()
+	_shouting.tween_property(_shout, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_shouting.tween_property(_shout, "modulate:a", 0.0, 0.25).set_delay(maxf(0.05, seconds - 0.45))
+	_shouting.tween_callback(_shout.hide)
+
+
+func shout_text() -> String:
+	return _shout.text if _shout.visible else ""
+
+
 ## Baktığı şeyin kısa ipucu; boş metin kaldırır.
 func prompt(text: String) -> void:
 	if text == _prompt:
@@ -82,7 +124,7 @@ func prompt(text: String) -> void:
 ## Sahne oynanırken yalnızca konuşmalar görünür; ipuçları, görev kutusu ve orta nokta saklanır.
 func cinema(on: bool) -> void:
 	show()
-	for part: Control in [_reticle, _list, tasks, _notice]:
+	for part: Control in [_reticle, _list, tasks, _notice, _shout]:
 		part.modulate.a = 0.0 if on else 1.0
 
 

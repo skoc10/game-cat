@@ -6,6 +6,7 @@ render_mode cull_back;
 //   CUSTOM0  dinlenme konumu, en yakın kenara uzaklık (metre)
 //   CUSTOM1  parçanın çevresindeki yön (iki sayı), boyunca yeri (metre), çevrenin yarıçapı (metre)
 //   CUSTOM2  girintilerin gölgesi (kumaşın iç yüzünde 2), astar
+//   UV       serpilmiş kalbin, yıldızın, çekirdeğin üstündeki yer (cat_wear.py, sprinkle)
 
 #include "res://game/world/room_light.gdshaderinc"
 
@@ -17,7 +18,8 @@ uniform float knit : hint_range(0, 1) = 0.0;
 uniform float stitch = 0.0062;
 /** İlmek sıraları çevre boyunca dizilir (hasır) */
 uniform bool braided = false;
-/** 0 düz, 1 enine çizgi, 2 kenarları izleyen nakışlı bant, 3 ekose, 4 puan */
+/** 0 düz, 1 enine çizgi, 2 kenarları izleyen nakışlı bant, 3 ekose, 4 puan, 5 kalp, 6 yıldız, 7 çilek çekirdeği,
+	8 gökkuşağı çizgileri, 9 pötikare, 10 dantel gözleri, 11 kenarı izleyen iki çizgi, 12 kapitone (dikiş ikinci renk) */
 uniform int pattern = 0;
 /** Desenin bir tekrarı (metre) */
 uniform float period = 0.022;
@@ -69,6 +71,47 @@ float rib_height(vec2 at) {
 
 float height(vec2 at, float ribs) {
 	return mix(stitch_height(at), rib_height(at), ribs);
+}
+
+/** Kalbin dış hattına uzaklık; kutunun yarı eni 1, yukarısı +y. */
+float heart_far(vec2 p) {
+	p = vec2(abs(p.x), p.y * 0.95 + 0.62) / 1.18;
+	if (p.y + p.x > 1.0) {
+		return (length(p - vec2(0.25, 0.75)) - 0.35355) * 1.18;
+	}
+	float a = dot(p - vec2(0.0, 1.0), p - vec2(0.0, 1.0));
+	vec2 q = p - 0.5 * max(p.x + p.y, 0.0);
+	return sqrt(min(a, dot(q, q))) * sign(p.x - p.y) * 1.18;
+}
+
+/** Tombul beş köşeli yıldız. */
+float star_far(vec2 p) {
+	float turn = atan(p.x, p.y);
+	float point = 0.5 + 0.5 * cos(turn * 5.0);
+	return length(p) - mix(0.50, 0.98, pow(point, 1.35));
+}
+
+/** Damla: ucu yukarıda. */
+float seed_far(vec2 p) {
+	return length(vec2(p.x * (1.9 + 0.9 * p.y), p.y)) - 0.80;
+}
+
+/** Şeker gökkuşağı: altı renk, sırayla döner. */
+vec3 rainbow(float at) {
+	int i = int(mod(floor(at), 6.0));
+	return i == 0 ? vec3(1.00, 0.60, 0.68) : i == 1 ? vec3(1.00, 0.77, 0.56) : i == 2 ? vec3(1.00, 0.91, 0.58)
+			: i == 3 ? vec3(0.68, 0.90, 0.72) : i == 4 ? vec3(0.62, 0.82, 0.98) : vec3(0.78, 0.68, 0.96);
+}
+
+/** Ekran renginden ışığa; to_light bunu yalnızca tarayıcıda yapar. */
+vec3 dyed(vec3 paint) {
+	return pow((paint + 0.055) / 1.055, vec3(2.4));
+}
+
+/** Kapitone: baklavanın ortası kabarık, dikişi çökük. Dönen: dikişe uzaklık (0-1). */
+float quilt_height(vec2 at) {
+	vec2 slant = abs(fract(vec2(at.x + at.y, at.x - at.y)) - 0.5) * 2.0;
+	return sqrt(1.0 - max(slant.x, slant.y));
 }
 
 /** 0-1 arası testere dişinin payından küçük olduğu yer; uzakta titremesin diye yumuşak. */
@@ -123,13 +166,37 @@ void fragment() {
 		second = 0.5 * stripe((along - start) / period, share, soft) + 0.5 * stripe(wide, share, soft);
 		second = max(second, 0.8 * max(stripe((along - start) / period + 0.5, 0.06, soft), stripe(wide + 0.5, 0.06, soft)));
 	} else if (pattern == 4) {
-		float turns = round(TAU * chart.w / period);
-		vec2 dot_at = vec2(around / TAU * turns, (along - start) / period * 1.15);
+		vec2 dot_at = vec2(around / TAU * round(TAU * chart.w / period), (along - start) / period * 1.15);
 		dot_at.x += 0.5 * step(0.5, fract(dot_at.y * 0.5));
 		second = smoothstep(share * 0.5 + soft, share * 0.5 - soft, length((fract(dot_at) - 0.5) * vec2(1.0, 0.87)));
+	} else if (pattern >= 5 && pattern <= 7) {
+		// Desenin yarıçapı 1, yukarısı +y; UV'ye 18 kat küçültülüp ortalanarak yazılmıştır.
+		vec2 spot = (UV - 0.5) * 18.0;
+		float far = pattern == 5 ? heart_far(spot) : pattern == 6 ? star_far(spot) : seed_far(spot);
+		float thin = max(max(length(dFdx(spot)), length(dFdy(spot))), 0.02);
+		second = smoothstep(thin, -thin, far);
+	} else if (pattern == 10) {
+		// Kenarı izleyen iki sıra göz: önce minik delikler, içeride beş yapraklı çiçekler.
+		float turns = round(TAU * chart.w / period);
+		float at_edge = around / TAU * turns;
+		vec2 eye = vec2((fract(at_edge) - 0.5) * period, edge - 0.0040);
+		vec2 bloom = vec2((fract(at_edge * 0.5 + 0.25) - 0.5) * period * 2.0, edge - 0.0100);
+		float petal = 0.0016 + 0.0009 * abs(cos(atan(bloom.x, bloom.y) * 2.5));
+		float far = min(length(eye) - 0.0010, max(length(bloom) - petal, 0.0006 - length(bloom)));
+		second = smoothstep(soft * period, -soft * period, far);
+	} else if (pattern == 11) {
+		float far = (edge - start) / period;
+		float thin = soft * 0.5 + 0.02;
+		second = smoothstep(share * 0.5 + thin, share * 0.5 - thin, abs(far)) + smoothstep(share * 0.5 + thin, share * 0.5 - thin, abs(far - 1.0));
+	} else if (pattern == 12) {
+		second = smoothstep(0.30, 0.12, quilt_height(vec2(around / TAU * round(TAU * chart.w / period), chart.z / period))) * 0.7;
+	} else if (pattern == 9) {
+		float turns = round(TAU * chart.w / period);
+		second = 0.5 * stripe((along - start) / period, share, soft) + 0.5 * stripe(around / TAU * turns, share, soft);
 	}
 	second = mix(second, 1.0, smoothstep(trim + 0.0002, trim - 0.0002, edge) * step(0.0001, trim));
-	vec3 color = mix(to_light(main_color), to_light(second_color), second);
+	vec3 ground = pattern == 8 ? dyed(rainbow((along - start) / period)) : to_light(main_color);
+	vec3 color = mix(ground, to_light(second_color), second);
 	color = mix(color, to_light(second_color), step(0.5, more.y));
 
 	// İlmeklerin kabarıklığı: yükseklik, ekrandaki değişiminden yüzey normaline çevrilir.
@@ -145,11 +212,23 @@ void fragment() {
 	float area = dot(px, r1);
 	vec3 push = sign(area) * (dot(slope, dx) * r1 + dot(slope, dy) * r2);
 	NORMAL = normalize(abs(area) * NORMAL - push * stitch * 0.20 * loops);
+	if (pattern == 12) {
+		vec2 grid = vec2(round(TAU * chart.w / period) / TAU, 1.0 / period);
+		vec2 pad = vec2(around, chart.z) * grid;
+		vec2 pad_dx = vec2(dot(spin, dFdx(chart.xy)), dFdx(chart.z)) * grid;
+		vec2 pad_dy = vec2(dot(spin, dFdy(chart.xy)), dFdy(chart.z)) * grid;
+		float mound = quilt_height(pad);
+		vec2 lean = vec2(quilt_height(pad + vec2(0.03, 0.0)) - mound, quilt_height(pad + vec2(0.0, 0.03)) - mound) / 0.03;
+		lean = clamp(lean, -2.6, 2.6);
+		vec3 swell = sign(area) * (dot(lean, pad_dx) * r1 + dot(lean, pad_dy) * r2);
+		NORMAL = normalize(abs(area) * NORMAL - swell * period * 0.16);
+		color *= 0.86 + 0.16 * mound;
+	}
 
 	color *= mix(1.0, 0.62 + 0.42 * here, loops);
 	color *= 1.0 + weave * 0.22;
 	color *= 0.94 + 0.12 * noise(rest * 60.0);
-	color *= 1.0 - 0.45 * smoothstep(0.10, 0.95, more.x) - 0.35 * smoothstep(1.1, 1.9, more.x);
+	color *= 1.0 - 0.45 * smoothstep(0.10, 0.95, more.x) - 0.10 * smoothstep(1.1, 1.9, more.x);
 	float grazing = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	ALBEDO = to_paint(color * (1.0 + fuzz * grazing));
 	// Aşağı bakan kumaş kürk gibi (coat.gdshader) yerden yansıyan ışığı biraz alır.

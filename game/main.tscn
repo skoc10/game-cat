@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://game/ui/title_menu.gd" id="title"]
 [ext_resource type="Script" path="res://game/ui/closet_menu.gd" id="closet"]
 [ext_resource type="Script" path="res://game/ui/credits.gd" id="credits"]
+[ext_resource type="Script" path="res://game/ui/who_menu.gd" id="who"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("main_script")
@@ -55,6 +56,9 @@ script = ExtResource("ending")
 
 [node name="TitleMenu" type="CanvasLayer" parent="."]
 script = ExtResource("title")
+
+[node name="WhoMenu" type="CanvasLayer" parent="."]
+script = ExtResource("who")
 
 [node name="Credits" type="CanvasLayer" parent="."]
 script = ExtResource("credits")

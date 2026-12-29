@@ -8,8 +8,10 @@ import { extname, join } from "node:path"
 import { gzipSync } from "node:zlib"
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-const PARTS = 4
-const LIMIT = 150000
+const PARTS = 7
+/** Aynı anda açık duran Chrome sayısı; fazlası ekran kartını boğar, hepsi yavaşlar. */
+const TOGETHER = 4
+const LIMIT = 240000
 const KINDS = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm" }
 const [folder, out, stamp] = process.argv.slice(2)
 const wait = (ms) => new Promise((done) => setTimeout(done, ms))
@@ -25,7 +27,7 @@ await new Promise((done) => server.on("listening", done))
 async function play(part) {
 	const profile = mkdtempSync(join(tmpdir(), "web-golge-"))
 	const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--mute-audio", "--disable-sync",
-		"--disable-background-networking", "--disable-component-update", "--autoplay-policy=no-user-gesture-required", "--window-size=1280,720", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] })
+		"--disable-background-networking", "--disable-component-update", "--autoplay-policy=no-user-gesture-required", "--window-size=640,360", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] })
 	const gone = new Promise((done) => chrome.on("exit", done))
 	try {
 		const port = await new Promise((done, fail) => {
@@ -63,8 +65,20 @@ async function play(part) {
 	}
 }
 
-const all = await Promise.all(Array.from({ length: PARTS }, (_, part) => play(part)))
+// Bir bölüm yarıda kalsa da ötekilerin bitmesi beklenir; yoksa Chrome'ları arkada açık kalır.
+const all = [], failed = []
+const queue = [...Array(PARTS).keys()]
+await Promise.all(Array.from({ length: TOGETHER }, async () => {
+	while (queue.length) {
+		const part = queue.shift()
+		await play(part).then((got) => { all[part] = got }, (error) => failed.push(error.message))
+	}
+}))
 server.close()
+if (failed.length) {
+	console.error(failed.join("\n"))
+	process.exit(1)
+}
 
 /** Değeri listeye bir kez koyar, sırasını verir. */
 const shelf = () => { const seen = new Map(); return { put: (one, key = JSON.stringify(one)) => { if (!seen.has(key)) seen.set(key, [seen.size, one]); return seen.get(key)[0] }, list: () => [...seen.values()].map(([, one]) => one) } }

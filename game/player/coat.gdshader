@@ -17,6 +17,7 @@ render_mode cull_back, specular_disabled, diffuse_lambert_wrap;
 
 #include "res://game/world/room_light.gdshaderinc"
 #include "res://game/player/lay.gdshaderinc"
+#include "res://game/player/coat_dye.gdshaderinc"
 
 /** 0 deri, 1 kılların ucu */
 uniform float shell = 0.0;
@@ -38,6 +39,12 @@ uniform float flour : hint_range(0, 1) = 0.0;
 group_uniforms Desen;
 /** Tekir çizgilerinin koyuluğu */
 uniform float tabby : hint_range(0, 1) = 0.0;
+/** Tekir çizgilerini kalınlaştırır */
+uniform float tabby_wide : hint_range(0, 1) = 0.0;
+/** Çizgiler beyaz çoraba bu kadar kala biter (metre); 0 ise çorabın kılları arasına karışır */
+uniform float tabby_rest = 0.0;
+/** Yanaklardaki pembelik */
+uniform float blush : hint_range(0, 1) = 0.0;
 /** Beyaz ya da açık renk karın, göğüs ve ağız çevresi */
 uniform float white : hint_range(0, 1) = 0.0;
 /** Beyaz bölgeyi genişletir (metre) */
@@ -65,6 +72,10 @@ uniform vec3 hat_at = vec3(0.0);
 uniform vec3 hat_way = vec3(0.0, 1.0, 0.0);
 /** 0 şapkasız */
 uniform float hat_radius = 0.0;
+/** 1 kulak şapkanın dışında, 0 içinde kalır */
+uniform float hat_ears = 1.0;
+/** Ensede biten başlığın alt düzlemi: yukarı bakan yön, uzaklık */
+uniform vec4 hat_floor = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec3 neck_at = vec3(0.0);
 uniform vec3 neck_way = vec3(0.0, 1.0, 0.0);
 /** Boyunluğun yarı eni; 0 boyunluksuz */
@@ -82,6 +93,13 @@ uniform float cloth_hole = 0.0;
 uniform float cloth_vee = 0.0;
 /** Kıyafetin altında kalan tüyün boyu; 0 ise altı hiç çizilmez */
 uniform float cloth_fur = 0.0;
+/** Tam tulumda kuyruk da örtülü mü? */
+uniform bool cloth_tail = false;
+/** Bant, askı, çorap ve kuyruk halkasının altındaki dilimler: (orta, yarı en), (yön, yarıçap), kalan kıl boyu */
+uniform int press_count = 0;
+uniform vec4 press_at[8];
+uniform vec4 press_way[8];
+uniform float press_fur[8];
 
 varying vec3 rest;
 varying float covered;
@@ -89,23 +107,6 @@ varying vec4 marks;
 varying vec4 region;
 varying float grown;
 varying float ear;
-
-vec3 hash3(vec3 p) {
-	p = fract(p * vec3(0.1031, 0.1030, 0.0973));
-	p += dot(p, p.yxz + 33.33);
-	return fract((p.xxy + p.yxx) * p.zyx);
-}
-
-float value_noise(vec3 p) {
-	vec3 cell = floor(p);
-	vec3 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	float low = mix(mix(hash3(cell).x, hash3(cell + vec3(1, 0, 0)).x, f.x),
-			mix(hash3(cell + vec3(0, 1, 0)).x, hash3(cell + vec3(1, 1, 0)).x, f.x), f.y);
-	float high = mix(mix(hash3(cell + vec3(0, 0, 1)).x, hash3(cell + vec3(1, 0, 1)).x, f.x),
-			mix(hash3(cell + vec3(0, 1, 1)).x, hash3(cell + vec3(1, 1, 1)).x, f.x), f.y);
-	return mix(low, high, f.z);
-}
 
 // Başın ortasından ölçülen konum: x yana, y yukarı, z geriye. make_cat_body.py içindeki HEAD ile aynı.
 const vec3 HEAD = vec3(0.0, 0.256, -0.190);
@@ -163,17 +164,22 @@ vec2 leopard(vec3 p) {
 	return spotted(at + 30.0, max(leg, head));
 }
 
-vec3 coat(float ragged) {
+/** Tüyün rengi (rgb) ve kendi ışığı (a). */
+vec4 coat(float ragged) {
 	vec3 h = rest - HEAD;
 	float head = region.z;
 	float drift = value_noise(rest * 24.0 + 80.0) - 0.5;
-	vec3 color = to_light(base_color);
+	vec4 paint = dyed_coat(to_light(base_color), rest, head, clamp(ear, 0.0, 1.0), region.w, ragged);
+	vec3 color = paint.rgb;
 	if (tabby > 0.0) {
 		// Boyun çizgileri çeneye taşmaz; başın kendi çizgileri vardır.
 		float bands = sin((marks.x + drift * 0.55) * TAU) - smoothstep(0.03, 0.40, head) * 2.0;
-		float stripe = smoothstep(0.24, 0.60, bands + ragged * 0.5);
+		float stripe = smoothstep(0.24, 0.60, bands + ragged * 0.5 + tabby_wide * 0.55);
 		stripe = max(stripe, smoothstep(-0.0010, 0.0010, marks.z + ragged * 0.004));
 		stripe = max(stripe, smoothstep(-0.0006, 0.0008, face_lines(h) + ragged * 0.003) * head);
+		if (tabby_rest > 0.0) {
+			stripe *= max(head, smoothstep(0.004, 0.004 + tabby_rest, rest.y - sock_height));
+		}
 		// Kuyruğun ucu koyudur.
 		stripe = max(stripe, region.w * smoothstep(0.395, 0.415, rest.z + ragged * 0.01));
 		color = mix(color, to_light(stripe_color), stripe * tabby);
@@ -196,16 +202,21 @@ vec3 coat(float ragged) {
 	light = max(light, smoothstep(0.003, -0.003, rest.y - sock_height + ragged * 0.014) * (1.0 - head));
 	light = max(light, smoothstep(-0.0008, 0.0008, blaze(h) + ragged * 0.004) * head);
 	color = mix(color, to_light(white_color), light * white);
+	paint.a *= 1.0 - light * white;
+	if (blush > 0.0) {
+		vec2 cheek = vec2(abs(h.x) - 0.0445, h.y + 0.0300) / vec2(0.0150, 0.0105);
+		color = mix(color, to_light(vec3(1.0, 0.42, 0.50)), smoothstep(1.15, 0.25, length(cheek)) * step(h.z, 0.0) * head * blush);
+	}
 	if (patches > 0.0) {
 		float wide = (value_noise(rest * 60.0 + 20.0) - 0.5) * 0.016 + ragged * 0.006;
 		color = mix(color, to_light(patch_color), smoothstep(-0.0010, 0.0010, region.x + wide) * patches);
 		color = mix(color, to_light(patch_dark_color), smoothstep(-0.0010, 0.0010, region.y + wide) * patches);
 	}
-	return color;
+	return vec4(color, paint.a);
 }
 
-/** Kıyafetin kenarına uzaklık; altında kalan yerde artı. */
-float cloth_cover(vec3 p) {
+/** Kıyafetin kenarına uzaklık; altında kalan yerde artı. tail kuyruğun payı: kuyruk tulumdan dışarı çıkar. */
+float cloth_cover(vec3 p, float tail) {
 	float inside = min(min(dot(cloth_a.xyz, p) + cloth_a.w, dot(cloth_b.xyz, p) + cloth_b.w), dot(cloth_c.xyz, p) + cloth_c.w);
 	if (cloth_hole > 0.0) {
 		inside = min(inside, length(vec3(abs(p.x) - 0.056, p.z + 0.086, max(p.y - 0.108, 0.0))) - cloth_hole);
@@ -214,7 +225,7 @@ float cloth_cover(vec3 p) {
 	if (cloth_vee > 0.0 && dot(p - vec3(0.0, 0.196, -0.127), vec3(0.0, -0.7625, -0.647)) > 0.0) {
 		inside = min(inside, abs(p.x) * 0.86 - min(p.y - cloth_vee, 0.045) * 0.51);
 	}
-	return inside;
+	return cloth_tail ? inside : min(inside, (0.5 - tail) * 0.05);
 }
 
 /** Kostümlerin altındaki kılın boyuna oranı. bib göğse inen parçanın, cover kıyafetin kenarına uzaklık. */
@@ -223,7 +234,8 @@ float pressed(float bib, float cover) {
 	if (hat_radius > 0.0) {
 		vec3 away = rest - hat_at;
 		float tall = dot(away, hat_way);
-		float inside = min(hat_radius - length(away - hat_way * tall), tall) - ear * 0.3;
+		float inside = min(hat_radius - length(away - hat_way * tall), tall) - ear * hat_ears * 0.3;
+		inside = min(inside, dot(hat_floor.xyz, rest) + hat_floor.w);
 		left *= smoothstep(0.0015, -0.0110, inside);
 	}
 	if (neck_half > 0.0) {
@@ -234,6 +246,11 @@ float pressed(float bib, float cover) {
 			left *= 1.0 - 0.92 * smoothstep(-0.0060, 0.0, bib);
 		}
 	}
+	for (int i = 0; i < press_count; i++) {
+		vec3 away = rest - press_at[i].xyz;
+		float beside = abs(dot(away, press_way[i].xyz)) - press_at[i].w;
+		left *= mix(1.0, press_fur[i], smoothstep(0.0050, 0.0, beside) * step(length(away), press_way[i].w));
+	}
 	if (clothed) {
 		left *= mix(1.0, cloth_fur, smoothstep(-0.0010, 0.0030, cover)) * (1.0 - 0.5 * smoothstep(-0.0150, -0.0010, cover));
 	}
@@ -243,8 +260,10 @@ float pressed(float bib, float cover) {
 void vertex() {
 	rest = CUSTOM0.xyz;
 	ear = UV.y;
-	covered = clothed ? cloth_cover(rest) : -1.0;
-	grown = CUSTOM0.w * fur_scale * pressed(dot(UV2, neck_bib), covered);
+	covered = clothed ? cloth_cover(rest, CUSTOM2.w) : -1.0;
+	// Uzun ya da kabarmış tüy, kostümün bastırdığı yerde uzamaz; yoksa tasmanın ve kayışın üstüne taşardı.
+	float free = pressed(dot(UV2, neck_bib), covered);
+	grown = CUSTOM0.w * free * min(fur_scale, mix(1.0, fur_scale, free));
 	marks = CUSTOM1;
 	region = CUSTOM2;
 	vec3 lean = normalize(NORMAL + LAY * (0.35 + 1.1 * shell));
@@ -269,7 +288,8 @@ void fragment() {
 		}
 	}
 
-	vec3 color = coat(ragged);
+	vec4 paint = coat(ragged);
+	vec3 color = paint.rgb;
 	color = mix(color, to_light(skin_color), COLOR.r);
 	color *= mix(0.90 + 0.20 * random.y, 0.96 + 0.08 * random.y, fine);
 	if (flour > 0.0) {
@@ -291,4 +311,5 @@ void fragment() {
 	// Işığı arkadan alan tüylerin kenarı parlar.
 	BACKLIGHT = through;
 	TAKE_ROOM_LIGHT_IN_FUR(VERTEX, NORMAL, color, through)
+	EMISSION += to_paint(vec3(1.0, 0.92, 0.80) * paint.a * (1.0 - flour) * (1.0 - COLOR.r) * (1.0 - COLOR.g));
 }

@@ -1,7 +1,7 @@
 extends Mission
 ## Sabun Pisti (mini oyun): sabunlu zeminde hiçbir tuşa basmadan kay.
 
-const AREA := Rect2(5.40, -3.08, 3.25, 1.20)
+const AREA := Rect2(6.15, -4.02, 4.45, 1.35)
 const FOOTING := 0.035
 
 var _wet: MeshInstance3D

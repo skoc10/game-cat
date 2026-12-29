@@ -6,7 +6,8 @@ signal finished
 
 ## Kedi odaya girmezse sürpriz yine de bu kadar sonra başlar (saniye).
 const PATIENCE := 14.0
-const CONFETTI: Array[Vector3] = [Vector3(6.6, 1.3, -5.7), Vector3(7.5, 1.6, -5.6), Vector3(7.0, 1.7, -4.9), Vector3(6.5, 1.4, -4.6), Vector3(7.7, 1.5, -4.7)]
+## Konfetilerin patladığı yerler, pasta masasına göre.
+const CONFETTI: Array[Vector3] = [Vector3(-0.4, 1.3, -0.15), Vector3(0.5, 1.6, -0.05), Vector3(0.0, 1.7, 0.65), Vector3(-0.5, 1.4, 0.95), Vector3(0.7, 1.5, 0.85)]
 
 var house: House
 var cat: Cat
@@ -26,7 +27,8 @@ func furnish() -> void:
 		wall = PhotoWall.new()
 		wall.name = "PhotoWall"
 		# Güney duvarı; fotoğraflar odanın içine (kuzeye) bakar.
-		wall.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(7.02, 0.0, -4.082))
+		var area: Rect2 = Plan.AREAS[&"gizli"]
+		wall.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(area.get_center().x, 0.0, area.end.y - 0.082))
 		room.add_child(wall)
 	var photos: Array[StringName] = Save.done.filter(func(id: StringName) -> bool: return id != &"final")
 	wall.fill(photos)
@@ -80,7 +82,7 @@ func _party() -> void:
 	_partying = true
 	hud.cinema(true)
 	for i in CONFETTI.size():
-		_later(0.12 * i, func() -> void: Effects.confetti(house, CONFETTI[i], 110))
+		_later(0.12 * i, func() -> void: Effects.confetti(house, house.fixture(&"gizli", "PastaMasasi").global_position + CONFETTI[i], 110))
 	Sfx.play(&"alkis", nine.global_position + Vector3.UP, 0.0)
 	nine.body.mood = &"happy"
 	nine.body.once(&"clap")

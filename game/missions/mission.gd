@@ -10,6 +10,7 @@ signal completed(mission: Mission)
 
 ## Dosyanın adı: sangir, kadife...
 var id: StringName
+## İşin geçtiği oda; boş bırakılırsa bölümün odasıdır.
 var room: StringName
 ## Kaç kere yapılacak?
 var goal := 1
@@ -17,6 +18,8 @@ var count := 0
 ## Her adımda ses çıkar mı? Saniye sayan görevlerde çıkmaz.
 var ticks := true
 var is_done := false
+## Görev kendi müziğini çalıyor; evin müziği susar.
+var own_music := false
 
 var _paths: Array[String] = []
 
@@ -87,6 +90,18 @@ func record_text() -> String:
 	return Story.record_text(id, record())
 
 
+## Ekranın ortasında bir an beliren iri yazı: "3", "Süper!".
+func shout(text: String, color := Color(1.0, 0.76, 0.36)) -> void:
+	story.shouted.emit(tr(text), color)
+
+
+## Ekranın altında duran kısa açıklama; boş metin kaldırır. Görev kapanınca kendiliğinden kalkar.
+func note(text := "") -> void:
+	if text and not tree_exiting.is_connected(note):
+		tree_exiting.connect(note)
+	story.noted.emit(tr(text) if text else "")
+
+
 func finish() -> void:
 	if is_done:
 		return
@@ -116,6 +131,25 @@ func prepare(paths: Array) -> void:
 ## Yere düşmüş mü? Evin zemini 0 yüksekliğindedir.
 static func is_low(item: Item, height := 0.18) -> bool:
 	return item.world_box().position.y < height and not item.held
+
+
+## Patinin yetiştiği parçalar, bakılan yöne en yakın olan başta. Uçan küçük şeylerde vuruş geniş sayılır:
+## angle, bakılan yönden ne kadar uzağının da tutulmuş sayılacağıdır (derece).
+func under_paw(things: Array, reach := 0.72, angle := 19.0) -> Array:
+	var from := cat.eye_position()
+	var look := cat.look_direction()
+	var found: Array[Array] = []
+	for thing: Variant in things:
+		if not is_instance_valid(thing):
+			continue
+		var way: Vector3 = (thing.center() if thing is Item else thing.global_position) - from
+		var far := maxf(way.length(), 0.01)
+		# Burnunun dibindeki şey yandan da vurulur.
+		var off := look.angle_to(way) - asin(minf(1.0, 0.07 / far))
+		if far < reach and off < deg_to_rad(angle):
+			found.append([off, thing])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	return found.map(func(one: Array) -> Variant: return one[1])
 
 
 ## Nine'yi görevin durağına çağırır; görev bitince kendi işine döner.

@@ -14,14 +14,14 @@ config/name="Kediyi İçeri Almayın"
 config/name_localized={
 "en": "Don't Let the Cat In"
 }
-config/version="0.9.0"
+config/version="1.0.0"
 run/main_scene="res://game/main.tscn"
 run/main_scene.tur="res://tools/web_golge/tur.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="KediyiIceriAlmayin"
 config/features=PackedStringArray("4.7", "Forward Plus")
 run/flush_stdout_on_print=true
-boot_splash/bg_color=Color(0.18, 0.12, 0.1, 1)
+boot_splash/bg_color=Color(1, 0.89, 0.925, 1)
 boot_splash/show_image=false
 config/icon="res://assets/ui/icon.svg"
 
@@ -186,7 +186,7 @@ reset_room={
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://game/ui/ceviri.tr.translation", "res://game/ui/ceviri.en.translation", "res://game/missions/gorevler.tr.translation", "res://game/missions/gorevler.en.translation")
+locale/translations=PackedStringArray("res://game/ui/ceviri.tr.translation", "res://game/ui/ceviri.en.translation", "res://game/ui/dolap.tr.translation", "res://game/ui/dolap.en.translation", "res://game/missions/gorevler.tr.translation", "res://game/missions/gorevler.en.translation")
 
 [layer_names]
 
@@ -232,18 +232,6 @@ room_light_next={
 room_light_turn={
 "type": "float",
 "value": 0.0
-}
-garden_light_up={
-"type": "vec3",
-"value": Vector3(0, 0, 0)
-}
-garden_light_side={
-"type": "vec3",
-"value": Vector3(0, 0, 0)
-}
-garden_light_down={
-"type": "vec3",
-"value": Vector3(0, 0, 0)
 }
 sun_map={
 "type": "sampler2D",

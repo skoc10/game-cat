@@ -4,14 +4,25 @@ extends Node
 signal buttons_changed
 
 const VERSION := 1
+## Dolaptaki takım yerlerinin sayısı.
+const OUTFITS := 3
 
 var path := "user://kayit.json"
 ## Görev fotoğraflarının klasörü.
 var photo_folder := "user://foto"
+## Kedinin yaptığı tablo (Painting).
+var painting := "user://tablo.png"
 
 var cat_name := ""
 ## Giyilenler (CatLook.to_dict).
 var look := {}
+## Dolapta saklanan takımlar (CatLook.to_dict); boş yer boş sözlüktür.
+var outfits: Array[Dictionary] = [{}, {}, {}]
+## Evde kiminle yaşandığı (NineLook.WHO) ve kıyafetinin sırası.
+var who := &"nine"
+var outfit := 0
+## Seçim yapıldı mı? İlk sürümün kaydında böyle bir seçim yoktur; oyuncu devam etmeden önce sorulur.
+var mate_chosen := false
 var chapter := 0
 ## Biten görevlerin adları, bitiş sırasıyla.
 var done: Array[StringName] = []
@@ -36,6 +47,10 @@ func has_game() -> bool:
 func wipe() -> void:
 	cat_name = ""
 	look = {}
+	outfits = _outfits([])
+	who = &"nine"
+	outfit = 0
+	mate_chosen = false
 	chapter = 0
 	done.clear()
 	buttons.clear()
@@ -45,6 +60,8 @@ func wipe() -> void:
 	finished = false
 	for file in DirAccess.get_files_at(photo_folder) if DirAccess.dir_exists_absolute(photo_folder) else PackedStringArray():
 		DirAccess.remove_absolute(photo_folder.path_join(file))
+	if FileAccess.file_exists(painting):
+		DirAccess.remove_absolute(painting)
 	store()
 
 
@@ -90,9 +107,12 @@ func stat(what: StringName) -> float:
 
 func store() -> void:
 	var data := {
-		version = VERSION, cat_name = cat_name, look = look, chapter = chapter, done = done.map(func(id: StringName) -> String: return String(id)),
+		version = VERSION, cat_name = cat_name, look = look, outfits = outfits, chapter = chapter, done = done.map(func(id: StringName) -> String: return String(id)),
 		buttons = buttons, records = records, stats = stats, opening_seen = opening_seen, finished = finished,
 	}
+	if mate_chosen:
+		data.who = String(who)
+		data.outfit = outfit
 	# Önce yan dosyaya yazılır; tam o sırada elektrik giderse eski kayıt sağlam kalır.
 	var file := FileAccess.open(path + ".yeni", FileAccess.WRITE)
 	if file == null:
@@ -116,6 +136,10 @@ func load_game() -> void:
 		return
 	cat_name = str(data.get("cat_name", ""))
 	look = data.get("look", {}) if data.get("look") is Dictionary else {}
+	outfits = _outfits(_list(data, "outfits"))
+	mate_chosen = data.has("who")
+	who = NineLook.known(data.get("who"))
+	outfit = clampi(int(_number(data, "outfit")), 0, NineLook.OUTFITS[who].size() - 1)
 	chapter = clampi(int(_number(data, "chapter")), 0, 4)
 	done.clear()
 	for id in _list(data, "done"):
@@ -127,6 +151,14 @@ func load_game() -> void:
 	stats = _numbers(data, "stats")
 	opening_seen = data.get("opening_seen") is bool and data.opening_seen
 	finished = data.get("finished") is bool and data.finished
+
+
+## Takım yerleri her zaman üç tanedir; eski kayıtta yoklarsa ya da bozuklarsa boş gelirler.
+func _outfits(saved: Array) -> Array[Dictionary]:
+	var places: Array[Dictionary] = []
+	for i in OUTFITS:
+		places.append(saved[i] if i < saved.size() and saved[i] is Dictionary else {})
+	return places
 
 
 func _list(data: Dictionary, key: String) -> Array:
@@ -152,3 +184,4 @@ func use(folder: String) -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	path = folder.path_join("kayit.json")
 	photo_folder = folder.path_join("foto")
+	painting = folder.path_join("tablo.png")

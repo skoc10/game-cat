@@ -60,7 +60,8 @@ func _customize_scene(scene: Node, path: String) -> Node:
 			var part: MeshInstance3D = scene.find_child(part_name, true, false)
 			part.mesh = _with_lay(part.mesh)
 		return scene
-	if not (path.begins_with("res://assets/props/") or path.begins_with("res://assets/house/")) or not path.ends_with(".glb"):
+	# Mina'nın düşürdüğü toka, bedenlerin yanında dursa da bir eşyadır.
+	if not (path.begins_with("res://assets/props/") or path.begins_with("res://assets/house/") or path == "res://assets/nine/toka.glb") or not path.ends_with(".glb"):
 		return null
 	var changed := false
 	var parts := scene.find_children("*", "MeshInstance3D", true, false)

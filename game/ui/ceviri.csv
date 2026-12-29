@@ -1,6 +1,6 @@
 keys,tr,en
 GAME_TITLE,Kediyi İçeri Almayın,Don't Let the Cat In
-HUD_VERSION,Deneme sürümü {version},Test build {version}
+HUD_VERSION,Sürüm {version},Version {version}
 HINT_MOVE,Yürü: W A S D,Walk: W A S D
 HINT_JUMP,"Zıpla: Boşluk  (basılı tut: masaya)","Jump: Space  (hold: onto tables)"
 HINT_SWAT,Pati at: sol tık,Swat: left click
@@ -178,3 +178,88 @@ KOSTUM_PELERIN,Kırmızı pelerin,Red cape
 KOSTUM_YUVARLAK_GOZLUK,Yuvarlak gözlük,Round glasses
 KOSTUM_GUNES_GOZLUGU,Güneş gözlüğü,Sunglasses
 KOSTUM_KALPLI_GOZLUK,Kalpli gözlük,Heart glasses
+PERCENT,%{n},{n}%
+METERS,{n} metre!,{n} metres!
+GAME_GO,Başla!,Go!
+GAME_NICE,Harika!,Great!
+GAME_OVER,Oyun bitti!,Game over!
+GAME_STREAK,{n} seri!,{n} in a row!
+GAME_SCORE,{n} puan   {left} sn,{n} pts   {left} s
+RECORD_POINTS,{n} puan,{n} points
+RECORD_PRIZES,{n} oyuncak,{n} toys
+HAVUZ_LOW,Daha yüksekten!,From higher up!
+PIYANO_LISTEN,Dinle...,Listen...
+PIYANO_YOU,Sıra sende!,Your turn!
+PIYANO_REPEAT,Aynı tuşlara pati at,Swat the same keys
+PIYANO_AGAIN,Bir daha!,Once more!
+DOMINO_AWAY,"Taşlar dizilecek, biraz çekil","Step aside, the stones are lining up"
+TEKER_KEYS,Koş ve salatalıkların üstünden zıpla!,Run and jump over the cucumbers!
+TEKER_ENOUGH,100 metre! Durma!,100 metres! Keep going!
+MIYAVOKE_KEYS,Kalp: miyavla    Pati: pati at,Heart: meow    Paw: swat
+GAME_LIVES,{n} can,{n} lives
+GAME_LIFE,Bir can daha!,Extra life!
+GAME_TIME,+{n} saniye,+{n} seconds
+GAME_NEEDED,En az {n} puan lazım!,You need at least {n} points!
+NINJA_KEYS,"Meyveye pati at, bibere atma!","Swat the fruit, not the pepper!"
+NINJA_COMBO,{n} birden!,{n} at once!
+NINJA_HOT,Acı! Acı!,Hot! Hot!
+PARKUR_KEYS,Pembe bayraklara sırayla koş!,Run to the pink flags in order!
+PARKUR_SCORE,{n}/{of}   {time} sn,{n}/{of}   {time} s
+SMOOTHIE_MORE,Önce üç meyve!,Three fruits first!
+DRYER_PUFF,PUF!,POOF!
+SCALE_CAT,MİYAV,MEOW
+OJE_ENOUGH,Bu renk tamam!,This colour is done!
+BALONPATLAT_KEYS,Küçük balon çok puan!,Small bubbles score more!
+LAPTOP_IDLE,"Börek tarifi
+1. Unu ele
+2. Peyniri ez
+3. Kediyi tezgâhtan indir","Cheese pie recipe
+1. Sift the flour
+2. Crumble the cheese
+3. Take the cat off
+   the counter"
+LAPTOP_ORDER,"SİPARİŞ VERİLDİ!
+200 kutu
+balık kraker","ORDER PLACED!
+200 boxes of
+fish crackers"
+ART_COLORS,Üç rengi de kullan!,Use all three colours!
+PENCE_KEYS,Yürüme tuşları: kıskaç    Pati: indir    Zıpla: in,Walking keys: claw    Paw: drop    Jump: get off
+PENCE_SCORE,{n} oyuncak   {left} hak,{n} toys   {left} tries
+PENCE_MISS,Boş geldi!,Empty!
+PENCE_SLIP,Kaydı!,It slipped!
+PENCE_NEEDED,En az {n} oyuncak lazım!,You need at least {n} toys!
+TRAMBOLIN_KEYS,Tam değdiğin anda zıpla!,Press jump right as you land!
+MENU_MATE,Ev arkadaşı,Housemate
+WHO_TITLE,Evde kiminle yaşayacaksın?,Who will you live with?
+WHO_WEAR,Ne giysin?,What should she wear?
+WHO_TURN,Çevirmek için sürükle,Drag to turn her around
+WHO_TURN_PAD,Çevirmek için sağ çubuk,Turn her with the right stick
+WHO_ON,Devam,Continue
+WHO_NINE,Pamuk Nine,Nana Cotton
+WHO_MINA,Mina,Mina
+WHO_NINE_ABOUT,"Tatlı, dalgın, süpürgesi hızlı.","Sweet, dreamy, quick with a broom."
+WHO_MINA_ABOUT,"Neşeli, dağınık, her şeye bayılır.","Cheerful, messy, loves everything."
+WHO_NINE_HI1,"Gel pamuğum, sütün ılık!","Come, sweetie, your milk is warm!"
+WHO_NINE_HI2,"Dizim sıcacık, seni bekliyor.",My lap is warm and waiting.
+WHO_NINE_HI3,"Yalnız vazolara dikkat, olur mu?","Just mind the vases, will you?"
+WHO_MINA_HI1,Selam kanka! Takılalım mı?,Hi buddy! Wanna hang out?
+WHO_MINA_HI2,Aaa! Şu patilere bak!,Aww! Look at those paws!
+WHO_MINA_HI3,"Odam biraz dağınık, alışırsın.",My room's a bit messy. You'll get used to it.
+WHO_NINE_WHAT,Bugün ne giysem acaba?,"Now, what shall I wear today?"
+WHO_MINA_WHAT,Hangisi? Hepsini seviyorum!,Which one? I love them all!
+WHO_NINE_CILEK,Reçel gibi oldum vallahi!,Sweet as strawberry jam!
+WHO_NINE_LAVANTA,Mis gibi lavanta kokuyor!,"Mmm, it smells of lavender!"
+WHO_NINE_PAPATYA,"Seviyor, sevmiyor... Seviyor!","Loves me, loves me not... Loves me!"
+WHO_NINE_KEDI_NINE,"Miyav! Nasıl, benzedim mi?",Meow! Do I look like you?
+WHO_MINA_KEDI,Miyav! Artık ikiziz!,Meow! Now we're twins!
+WHO_MINA_UYKUCU,Bugün pijama günü ilan edildi!,I hereby declare pyjama day!
+WHO_MINA_CILEK,Çilek mevsimi başlasın!,Let strawberry season begin!
+WHO_MINA_AYICIK,Kış uykusuna hazırım!,Ready to hibernate!
+KIYAFET_CILEK,Çilek,Strawberry
+KIYAFET_LAVANTA,Lavanta,Lavender
+KIYAFET_PAPATYA,Papatya,Daisy
+KIYAFET_KEDI_NINE,Kedi Nine,Cat Nana
+KIYAFET_KEDI,Kedi,Kitty
+KIYAFET_UYKUCU,Uykucu,Sleepyhead
+KIYAFET_AYICIK,Ayıcık,Teddy

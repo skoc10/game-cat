@@ -8,7 +8,7 @@ saatler=("$@")
 godot --headless --path . --import > /dev/null 2>&1
 isler=()
 for ((i = 1; i <= $#saatler; i += 2)); do
-	perl -e 'alarm 150; exec @ARGV' godot --path . --script res://tools/web_isik.gd -- ${saatler[@]:$((i - 1)):2} 2>&1 \
+	perl -e 'alarm 200; exec @ARGV' godot --path . --script res://tools/web_isik.gd -- ${saatler[@]:$((i - 1)):2} 2>&1 \
 		| grep -E "web ışığı|ERROR|SCRIPT" | grep -vE "resources still|did not unpair" &
 	isler+=($!)
 done

@@ -1,10 +1,11 @@
 class_name Nine
 extends CharacterBody3D
-## Pamuk Nine: tatlı, dalgın, unutkan.
+## Evdeki insan: Pamuk Nine (tatlı, dalgın, unutkan) ya da oyuncu onu seçtiyse Mina (neşeli, dağınık).
 ##
 ## Sakinken evin duraklarını (Spot) dolaşır. Ses duyarsa biraz geç fark edip bakmaya gelir. Kediyi üst üste iş
 ## üstünde görürse süpürgeyi kapar ve kovalar; gözden kaybederse ne yaptığını unutur. Yakalarsa taşıma kutusuna koyar.
-## Görünüşü ve hareketleri NineBody'dedir, burada yalnızca ne yapacağına karar verilir.
+## Görünüşü ve hareketleri NineBody'dedir, burada yalnızca ne yapacağına karar verilir. İki kişi de aynı davranır;
+## bedeni, sesi (NineLook.voice) ve sözleri (NineLook.speak_as) ayrıdır.
 
 signal state_changed(state: StringName)
 ## Bir durağa vardı ve oradaki işe başladı.
@@ -119,9 +120,12 @@ var _pusher_rest := 0
 
 func _ready() -> void:
 	body = (load("res://game/nine/nine_body.tscn") as PackedScene).instantiate()
+	# Kimin yaşadığı baştan verilir; öbürünün modeli boşuna yüklenmesin.
+	body.who = Save.who
+	body.outfit = Save.outfit
 	add_child(body)
 	body.finished.connect(func(_action: StringName) -> void: _busy_until = 0.0)
-	body.stepped.connect(func() -> void: Sfx.play(&"nine_adim", global_position, -14.0 if _speed < CHASE else -6.0))
+	body.stepped.connect(func() -> void: Sfx.play(voice(&"nine_adim"), global_position, -14.0 if _speed < CHASE else -6.0))
 	Mischief.happened.connect(_on_mischief)
 	_lap.process_mode = Node.PROCESS_MODE_DISABLED
 	_set_lap(false)
@@ -130,6 +134,18 @@ func _ready() -> void:
 	_spoon.hide()
 	_handset.hide()
 	_facing = -global_basis.z
+
+
+## Evde kimin yaşadığı ve ne giydiği; oyun sürerken de değişebilir.
+func become(person: StringName, outfit: int) -> void:
+	body.who = person
+	body.outfit = outfit
+	NineLook.speak_as(person)
+
+
+## Nine'nin sesinin (nine_gul) evdeki kişiye göre karşılığı.
+func voice(sound: StringName) -> StringName:
+	return NineLook.voice(body.who, sound)
 
 
 # --- Görevlerin ve evin istekleri ---
@@ -233,7 +249,7 @@ func please(words := "N_SOFT1") -> void:
 		_calm_down()
 	body.mood = &"happy"
 	Effects.hearts(get_parent(), _head() + Vector3.UP * 0.18)
-	Sfx.play(&"nine_gul", _head(), -3.0)
+	Sfx.play(voice(&"nine_gul"), _head(), -3.0)
 	say(words)
 
 
@@ -253,11 +269,21 @@ func startle(words := "N_BOO2") -> void:
 	_notice = -1.0
 	body.mood = &"surprised"
 	_once(&"startled")
-	Sfx.play(&"nine_sasir", _head(), 0.0)
+	Sfx.play(voice(&"nine_sasir"), _head(), 0.0)
 	say(words)
 	_pause = 2.2
 	startled.emit()
 	Mischief.report(&"startled", self, _head(), 0.0, true)
+
+
+## Burnuna biber kaçtı: kocaman hapşırır. Kedinin yaptığını anlamaz.
+func sneeze(words := "N_ACHOO1") -> void:
+	_notice = -1.0
+	_pause = 2.6
+	body.mood = &"surprised"
+	_once(&"startled")
+	Sfx.play(voice(&"nine_hapsu"), _head(), 2.0, NineLook.pitch(body.who, &"nine_hapsu"))
+	say(words)
 
 
 func say(words: String) -> void:
@@ -366,14 +392,14 @@ func _blame(amount: float) -> void:
 		_warned = true
 		_show_sign(&"unlem", 2.0)
 		body.mood = &"angry"
-		Sfx.play(&"nine_kizgin", _head(), -5.0)
+		Sfx.play(voice(&"nine_kizgin"), _head(), -5.0)
 		say(["N_WARN1", "N_WARN2"].pick_random())
 		if not _seated:
 			_pause = 1.6
 			_once(&"poke")
 	elif _can_mutter():
 		_show_sign(&"soru", 1.4)
-		Sfx.play(&"nine_hmm", _head(), -6.0)
+		Sfx.play(voice(&"nine_hmm"), _head(), -6.0)
 
 
 func _can_mutter() -> bool:
@@ -467,7 +493,7 @@ func _go_look() -> void:
 	_speed = WALK * 1.15
 	if _can_mutter():
 		say(["N_CURIOUS1", "N_CURIOUS2", "N_CURIOUS3"].pick_random())
-	Sfx.play(&"nine_hmm", _head(), -5.0)
+	Sfx.play(voice(&"nine_hmm"), _head(), -5.0)
 	_walk_to(_noise_at if _is_open(house.room_at(_noise_at)) else global_position)
 
 
@@ -580,7 +606,7 @@ func _start_chase() -> void:
 	body.mood = &"angry"
 	var mistaken := randf() < spoon_chance
 	_hold_broom(true, mistaken)
-	Sfx.play(&"nine_kizgin", _head())
+	Sfx.play(voice(&"nine_kizgin"), _head())
 	say("N_SPOON_CHASE" if mistaken else ["N_ANGRY1", "N_ANGRY2", "N_ANGRY3"].pick_random())
 	_once(&"stomp")
 
@@ -642,7 +668,7 @@ func _grab() -> void:
 	_held_share = 0.0
 	body.reach_height = clampf(cat.global_position.y, 0.0, 0.95)
 	_once(&"grab")
-	Sfx.play(&"nine_gul", _head(), -4.0)
+	Sfx.play(voice(&"nine_gul"), _head(), -4.0)
 	_jail = house.hamper if house.is_open(&"banyo") and randf() < hamper_chance else house.carrier
 	say(["N_CAUGHT1", "N_CAUGHT3" if _jail == house.hamper else "N_CAUGHT2"].pick_random())
 	cat.be_held(self)
@@ -683,7 +709,7 @@ func _forget() -> void:
 	body.mood = &"confused"
 	body.play(&"idle")
 	_once(&"scratch_head")
-	Sfx.play(&"nine_hmm", _head(), -2.0)
+	Sfx.play(voice(&"nine_hmm"), _head(), -2.0)
 	say(["N_FORGOT1", "N_FORGOT2", "N_FORGOT3"].pick_random())
 
 
@@ -807,7 +833,7 @@ func _murmur_along() -> void:
 	_murmuring = sound
 	_murmur.stop()
 	if sound:
-		_murmur.stream = Sfx.looped(sound)
+		_murmur.stream = Sfx.looped(voice(sound))
 		_murmur.play()
 
 

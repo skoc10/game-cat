@@ -3,7 +3,7 @@ extends TestCase
 
 const BODY := "res://game/player/cat_body.tscn"
 const SLEEVE := "res://assets/cat/kostum_kol.glb"
-const COSTUME_SLOTS: Array[StringName] = [&"hat", &"neck", &"clothes", &"glasses"]
+const COSTUME_SLOTS: Array[StringName] = [&"hat", &"neck", &"clothes", &"glasses", &"back", &"tail", &"paws"]
 const HOUSE_BUTTONS := 40
 const DEAREST := 36
 
@@ -71,7 +71,7 @@ func test_broken_save_falls_back_to_defaults() -> void:
 
 
 func test_there_is_enough_to_choose_from() -> void:
-	var least := {&"coat": 10, &"eyes": 7, &"hat": 9, &"neck": 7, &"clothes": 7, &"glasses": 4}
+	var least := {&"coat": 24, &"eyes": 12, &"hat": 22, &"neck": 14, &"clothes": 19, &"glasses": 9, &"back": 7, &"tail": 5, &"paws": 6}
 	for slot in CatLook.SLOTS:
 		var ids := CatLook.options(slot)
 		check(ids.size() >= least[slot], "%s için yalnızca %d seçenek var" % [slot, ids.size()])
@@ -80,7 +80,7 @@ func test_there_is_enough_to_choose_from() -> void:
 		for id in ids:
 			var cost := CatLook.price(slot, id)
 			check(cost >= 0 and cost <= DEAREST and cost < HOUSE_BUTTONS, "%s / %s çok pahalı: %d" % [slot, id, cost])
-			free += int(cost == 0 and id != CatLook.NONE)
+			free += int(CatLook.is_open(slot, id, Vector2i.ZERO) and id != CatLook.NONE)
 		check(free >= 2, "%s için baştan açık yalnızca %d seçenek var" % [slot, free])
 	for i in 6:
 		equal(CatLook.price(&"coat", CatLook.options(&"coat")[i]), 0, "ilk altı tüy bedava")
@@ -88,9 +88,10 @@ func test_there_is_enough_to_choose_from() -> void:
 
 func test_every_option_has_a_title() -> void:
 	var known := {}
-	var file := FileAccess.open("res://game/ui/ceviri.csv", FileAccess.READ)
-	while not file.eof_reached():
-		known[file.get_csv_line()[0]] = true
+	for path: String in ["res://game/ui/ceviri.csv", "res://game/ui/dolap.csv"]:
+		var file := FileAccess.open(path, FileAccess.READ)
+		while not file.eof_reached():
+			known[file.get_csv_line()[0]] = true
 	for slot in CatLook.SLOTS:
 		for id in CatLook.options(slot):
 			var key := CatLook.title_key(slot, id)

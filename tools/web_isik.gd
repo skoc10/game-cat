@@ -3,34 +3,27 @@ extends SceneTree
 ## Oda düzeni, lambalar ya da pencereler değişince yeniden çalıştırılır: tools/web_isik.sh
 ##
 ## Seken ışık kameranın çevresinde hesaplanır; bu yüzden kamera her odanın ortasında durur ve o yerin noktaları okunur.
+## Bahçe de camdan bakan kedinin yerinden ölçülür: her noktasını kendine en yakın duruş okur.
 
 const SCREEN := Vector2i(1920, 1080)
-const SIDE := 4
+const SIDE := 3
 const LAYER := 1 << 19
-## Kameranın durduğu yer ve orada okunan alan (x, z).
-const STATIONS := [
-	[Vector2(-1.5, 0.0), Rect2(-3.0, -2.5, 3.0, 5.0)], [Vector2(1.5, 0.0), Rect2(0.0, -2.5, 3.0, 5.0)],
-	[Vector2(-1.5, -4.5), Rect2(-3.0, -6.5, 3.0, 4.0)], [Vector2(1.5, -4.5), Rect2(0.0, -6.5, 3.0, 4.0)],
-	[Vector2(4.0, -5.0), Rect2(3.0, -6.5, 2.0, 3.0)], [Vector2(4.0, -2.0), Rect2(3.0, -3.5, 2.0, 3.0)], [Vector2(4.0, 1.0), Rect2(3.0, -0.5, 2.0, 3.0)],
-	[Vector2(7.0, -2.75), Rect2(5.0, -4.0, 4.0, 2.5)], [Vector2(7.0, 0.5), Rect2(5.0, -1.5, 4.0, 4.0)], [Vector2(7.0, -5.25), Rect2(5.0, -6.5, 4.0, 2.5)],
-]
-## Ölçülen ışığın Mac sürümünün kendi resmine oranı: oda, yön (RoomLight.WAYS sırasıyla) ve renk başına. 36 noktadan iki
-## ayrı saatte çekilen resimler karşılaştırılarak bulundu; motor seken ışığı kaba gözlerle hesapladığı için bire bir değildir.
-const SHARES := {
-	&"banyo": [Vector3(0.91, 0.90, 0.92), Vector3(1.02, 1.00, 0.99), Vector3(0.96, 0.95, 0.95), Vector3(1.05, 1.01, 1.07), Vector3(0.97, 0.95, 0.97), Vector3(1.02, 0.99, 0.98)],
-	&"hol": [Vector3(1.05, 1.09, 1.12), Vector3(1.04, 1.06, 1.12), Vector3(1.03, 1.03, 1.05), Vector3(0.89, 0.88, 1.04), Vector3(1.08, 1.05, 1.07), Vector3(0.96, 0.96, 1.00)],
-	&"mutfak": [Vector3(0.87, 0.92, 0.96), Vector3(0.93, 0.95, 0.96), Vector3(1.05, 1.05, 1.05), Vector3(0.86, 0.88, 0.91), Vector3(1.09, 1.08, 1.12), Vector3(0.89, 0.91, 0.92)],
-	&"salon": [Vector3(1.13, 1.14, 1.13), Vector3(1.06, 1.05, 1.06), Vector3(1.01, 1.02, 1.05), Vector3(0.92, 0.98, 1.07), Vector3(1.06, 1.07, 1.10), Vector3(1.11, 1.14, 1.18)],
-	&"yatak": [Vector3(1.07, 1.10, 1.15), Vector3(1.05, 1.06, 1.05), Vector3(0.97, 0.98, 0.99), Vector3(0.98, 0.96, 0.94), Vector3(1.04, 1.01, 1.01), Vector3(1.02, 1.01, 1.00)],
-}
-## Mutfağın yerine (en alttaki iki göz) yukarıdan gelen ışığın payı.
-const KITCHEN_FLOOR := Vector3(0.83, 0.83, 0.82)
-## Işık değişince hesabın oturması için beklenen kare.
-const SETTLE := 60
+## Bir duruştan okunan alanın en büyük kenarı (metre).
+const REACH := 3.8
+## Kameranın yüksekliği: kedinin gözü. Motor seken ışığı kameranın yerine göre biraz farklı hesaplar; bu yükseklikte
+## kayıt, yürüyen kedinin gördüğü ışıkla %5 içinde aynıdır. İnsan boyundan alınırsa odalar soğuk ve fazla parlak çıkar.
+const EYE := 0.5
+## Seken ışığın oturması için beklenen kare: saat ya da odanın lambaları değişince ve aynı odada ilerleyince. Kalan sapma %0,5'ten azdır.
+const SETTLE := 130
+const SETTLE_NEAR := 80
 
 var main: Node
+## Dolabın ya da kanepenin içinde kalan noktalar.
 var _solid := {}
+## Bahçe ızgarasının evin, ağaçların ve çalıların içinde kalan noktaları.
+var _buried := {}
 var _paint := ShaderMaterial.new()
+var _probes := MultiMeshInstance3D.new()
 
 
 func _initialize() -> void:
@@ -64,7 +57,10 @@ func _run() -> void:
 	current_scene = main
 	await _go(30)
 	main.wake_up()
-	main.hud.hide()
+	# Ölçüm ekrandan okunur; üstüne yazı, kutucuk ya da kalp binmesin.
+	for layer: CanvasLayer in root.find_children("*", "CanvasLayer", true, false):
+		layer.process_mode = Node.PROCESS_MODE_DISABLED
+		layer.hide()
 	Engine.max_fps = 0
 	for room: StringName in [&"mutfak", &"banyo", &"yatak", &"gizli"]:
 		main.house.open_room(room, true)
@@ -72,6 +68,8 @@ func _run() -> void:
 	main.nine.visible = false
 	for part: VisualInstance3D in main.cat.find_children("*", "VisualInstance3D", true, false):
 		part.layers = 0
+	# Yoğun makinede oyun çözünürlüğü kendiliğinden düşürür; kareler birbirine karışır.
+	main.sharpness.set_process(false)
 	root.use_hdr_2d = true
 	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	root.scaling_3d_scale = 1.0
@@ -79,11 +77,14 @@ func _run() -> void:
 	var day: Node = main.house.daylight
 	var air: Environment = day.get_node("WorldEnvironment").environment
 	air.ssao_enabled = false
-	var probes := _make_probes()
-	main.add_child(probes)
+	air.adjustment_enabled = false
+	_make_probes()
+	main.add_child(_probes)
 	var eye_camera := Camera3D.new()
 	eye_camera.cull_mask = main.cat.camera.cull_mask | LAYER
 	eye_camera.near = 0.02
+	# Seken ışık kameranın çevresinde hesaplanır ama evin kendisinin çizilmesi gerekmez.
+	eye_camera.far = 0.06
 	main.add_child(eye_camera)
 	eye_camera.make_current()
 	(day.get_node("Sun") as Light3D).light_cull_mask &= ~LAYER
@@ -93,6 +94,7 @@ func _run() -> void:
 	main.set_physics_process(false)
 	main.cat.process_mode = Node.PROCESS_MODE_DISABLED
 	_find_solids()
+	_find_buried()
 
 	var times: Array = day.TIMES.keys()
 	var wanted := OS.get_cmdline_user_args()
@@ -105,54 +107,88 @@ func _run() -> void:
 		quit(1)
 		return
 	var fields := {}
+	var yards := {}
 	for name: StringName in times:
-		var field: PackedVector3Array = []
-		field.resize(RoomLight.GRID.x * RoomLight.GRID.y * RoomLight.GRID.z * 6)
-		fields[name] = field
-	for station: Array in STATIONS:
-		var eye := Vector3(station[0].x, 1.2, station[0].y)
-		eye_camera.global_position = eye
-		eye_camera.reset_physics_interpolation()
-		main.house.light_for(eye)
-		await _go(20)
-		for name: StringName in times:
-			day.set_time(name)
-			day._apply(100.0)
-			await _go(SETTLE)
-			air.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-			air.tonemap_exposure = 1.0
+		fields[name] = _empty(RoomLight.GRID)
+		yards[name] = _empty(RoomLight.YARD_GRID)
+	var stations := _stations()
+	for name: StringName in times:
+		day.set_time(name)
+		day._apply(100.0)
+		air.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		air.tonemap_exposure = 1.0
+		var room: StringName = &""
+		for station: Array in stations:
+			var eye := Vector3(station[0].x, EYE, station[0].y)
+			eye_camera.global_position = eye
+			eye_camera.reset_physics_interpolation()
+			main.house.light_for(eye)
+			_probes.hide()
+			await _go(SETTLE if station[2] != room else SETTLE_NEAR)
+			room = station[2]
+			_probes.show()
 			await _go(2)
 			_read(root.get_texture().get_image(), station[1], fields[name], air.sdfgi_energy)
+			_lay(RoomLight.YARD_FROM, RoomLight.YARD_CELL, RoomLight.YARD_GRID)
+			await _go(2)
+			_read_yard(root.get_texture().get_image(), station, stations, yards[name], air.sdfgi_energy)
+			_lay(RoomLight.FROM, RoomLight.CELL, RoomLight.GRID)
 	for name: StringName in times:
-		_fill_solids(fields[name])
-		_write(name, fields[name])
+		_fill(fields[name], RoomLight.GRID, _solid, func(a: Vector3i, b: Vector3i) -> bool: return _room(a) == _room(b))
+		_fill(yards[name], RoomLight.YARD_GRID, _buried, func(_a: Vector3i, _b: Vector3i) -> bool: return true)
+		_write(name, fields[name], yards[name])
 	save.wipe()
 	OS.move_to_trash(ProjectSettings.globalize_path(place))
-	print("web ışığı: %d saat, %d nokta, %d nokta eşyanın içinde, %.0f sn" % [times.size(), RoomLight.GRID.x * RoomLight.GRID.y * RoomLight.GRID.z, _solid.size(), Time.get_ticks_msec() / 1000.0])
+	print("web ışığı: %d saat, evde %d nokta (%d tanesi eşyanın içinde), bahçede %d nokta (%d tanesi evin ya da ağacın içinde), %.0f sn" % [times.size(),
+			_empty(RoomLight.GRID).size() / 6, _solid.size(), _empty(RoomLight.YARD_GRID).size() / 6, _buried.size(), Time.get_ticks_msec() / 1000.0])
 	quit()
 
 
-func _make_probes() -> MultiMeshInstance3D:
+## Kameranın durduğu yerler, her birinde okunan alan (x, z) ve odası: büyük odalar parçalara bölünür.
+static func _stations() -> Array:
+	var made := []
+	for room: StringName in Plan.AREAS:
+		var area: Rect2 = Plan.AREAS[room]
+		var count := Vector2i((area.size / REACH).ceil())
+		var part := area.size / Vector2(count)
+		for i in count.x:
+			for j in count.y:
+				var corner := area.position + Vector2(i, j) * part
+				made.append([corner + part * 0.5, Rect2(corner, part), room])
+	return made
+
+
+static func _empty(grid: Vector3i) -> PackedVector3Array:
+	var field: PackedVector3Array = []
+	field.resize(grid.x * grid.y * grid.z * 6)
+	return field
+
+
+## Kareleri evin ya da bahçenin ızgarasına dizer.
+func _lay(from: Vector3, cell: Vector3, grid: Vector3i) -> void:
+	_paint.set_shader_parameter("from", from)
+	_paint.set_shader_parameter("cell", cell)
+	_paint.set_shader_parameter("grid", grid)
+	_probes.multimesh.visible_instance_count = grid.x * grid.y * grid.z * 6
+
+
+func _make_probes() -> void:
 	_paint.shader = load("res://tools/web_isik.gdshader")
-	_paint.set_shader_parameter("from", RoomLight.FROM)
-	_paint.set_shader_parameter("cell", RoomLight.CELL)
-	_paint.set_shader_parameter("grid", RoomLight.GRID)
 	_paint.set_shader_parameter("screen", Vector2(SCREEN))
 	_paint.set_shader_parameter("side", float(SIDE))
 	_paint.render_priority = 100
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.mesh = QuadMesh.new()
-	many.instance_count = RoomLight.GRID.x * RoomLight.GRID.y * RoomLight.GRID.z * 6
+	many.instance_count = _empty(RoomLight.GRID).size()
 	many.custom_aabb = AABB(Vector3(-50, -50, -50), Vector3(100, 100, 100))
-	var made := MultiMeshInstance3D.new()
-	made.multimesh = many
-	made.material_override = _paint
-	made.layers = LAYER
-	made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	made.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
-	made.ignore_occlusion_culling = true
-	return made
+	_probes.multimesh = many
+	_probes.material_override = _paint
+	_probes.layers = LAYER
+	_probes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_probes.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+	_probes.ignore_occlusion_culling = true
+	_lay(RoomLight.FROM, RoomLight.CELL, RoomLight.GRID)
 
 
 ## Ekrandan okunan karenin gerçekten istenen nokta ve yön olduğunu sınar: her kare kendi yerini yazar.
@@ -167,9 +203,9 @@ func _aim_is_right() -> bool:
 		for i in 400 if right else 0:
 			var cell := Vector3i(randi() % RoomLight.GRID.x, randi() % RoomLight.GRID.y, randi() % RoomLight.GRID.z)
 			var way := randi() % 6
-			var seen := _pixel(image, _index(cell) + way)
-			var away := (Vector3(seen.r, seen.g, seen.b) - Vector3(cell) / 64.0 - Vector3.ONE * way / 512.0).length()
-			if away > 0.0015:
+			var seen := _pixel(image, _index(cell, RoomLight.GRID) + way)
+			var away := (Vector3(seen.r, seen.g, seen.b) - Vector3(cell) / 128.0 - Vector3.ONE * way / 1024.0).length()
+			if away > 0.0008:
 				right = false
 				if attempt == 39:
 					print("web ışığı: %s noktası, %d yönü yerine %s okundu, ekran %s" % [cell, way, seen, image.get_size()])
@@ -193,10 +229,48 @@ func _read(image: Image, area: Rect2, field: PackedVector3Array, power: float) -
 			if not area.has_point(Vector2(at.x, at.z)):
 				continue
 			for y in RoomLight.GRID.y:
-				var spot := _index(Vector3i(x, y, z))
+				var spot := _index(Vector3i(x, y, z), RoomLight.GRID)
 				for way in 6:
 					var color := _pixel(image, spot + way)
 					field[spot + way] = Vector3(color.r, color.g, color.b) * power
+
+
+## Bahçenin, en yakın duruşu station olan noktaları.
+func _read_yard(image: Image, station: Array, stations: Array, field: PackedVector3Array, power: float) -> void:
+	for z in RoomLight.YARD_GRID.z:
+		for x in RoomLight.YARD_GRID.x:
+			var at := _in_yard(Vector3i(x, 0, z))
+			var here := Vector2(at.x, at.z)
+			if stations.any(func(other: Array) -> bool: return here.distance_squared_to(other[0]) < here.distance_squared_to(station[0])):
+				continue
+			for y in RoomLight.YARD_GRID.y:
+				var spot := _index(Vector3i(x, y, z), RoomLight.YARD_GRID)
+				for way in 6:
+					var color := _pixel(image, spot + way)
+					field[spot + way] = Vector3(color.r, color.g, color.b) * power
+
+
+static func _in_yard(cell: Vector3i) -> Vector3:
+	return RoomLight.YARD_FROM + (Vector3(cell) + Vector3.ONE * 0.5) * RoomLight.YARD_CELL
+
+
+## Bir nokta ağacın içindeyse yukarı giden ışın önce bir yüzeyin iç yanına çarpar.
+func _find_buried() -> void:
+	var yard: MeshInstance3D = main.house.find_child("bahce", true, false)
+	var faces := yard.mesh.get_faces()
+	var shape := yard.mesh.generate_triangle_mesh()
+	for z in RoomLight.YARD_GRID.z:
+		for x in RoomLight.YARD_GRID.x:
+			for y in RoomLight.YARD_GRID.y:
+				var at := _in_yard(Vector3i(x, y, z))
+				var hidden := Plan.is_inside(Vector3(at.x, 0.0, at.z), 0.12)
+				if not hidden:
+					var hit := shape.intersect_ray(yard.global_transform.affine_inverse() * at, Vector3.UP)
+					if not hit.is_empty():
+						var k: int = hit.face_index * 3
+						hidden = (faces[k] - faces[k + 2]).cross(faces[k] - faces[k + 1]).y > 0.0
+				if hidden:
+					_buried[Vector3i(x, y, z)] = true
 
 
 ## Dolabın ya da kanepenin içinde kalan noktalar karanlıktır; onların yerine çevrelerindeki ışık yazılır.
@@ -215,25 +289,25 @@ func _find_solids() -> void:
 					_solid[Vector3i(x, y, z)] = true
 
 
-func _fill_solids(field: PackedVector3Array) -> void:
-	var left := _solid.duplicate()
+## blind içindeki noktalar karanlıktır; onların yerine çevrelerindeki ışık yazılır. near(a, b): b'nin ışığı a'ya geçer mi?
+func _fill(field: PackedVector3Array, grid: Vector3i, blind: Dictionary, near: Callable) -> void:
+	var left := blind.duplicate()
 	while not left.is_empty():
 		var done := {}
 		for cell: Vector3i in left:
-			var room: StringName = _room(cell)
 			var sum: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
 			var count := 0
 			for step: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(0, -1, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
 				var next := cell + step
-				if left.has(next) or next.y < 0 or next.y >= RoomLight.GRID.y or _room(next) != room:
+				if left.has(next) or next != next.clamp(Vector3i.ZERO, grid - Vector3i.ONE) or not near.call(cell, next):
 					continue
 				count += 1
 				for way in 6:
-					sum[way] += field[_index(next) + way]
+					sum[way] += field[_index(next, grid) + way]
 			if count > 0:
 				done[cell] = true
 				for way in 6:
-					field[_index(cell) + way] = sum[way] / count
+					field[_index(cell, grid) + way] = sum[way] / count
 		if done.is_empty():
 			break
 		for cell: Vector3i in done:
@@ -244,21 +318,23 @@ func _room(cell: Vector3i) -> StringName:
 	return main.house.room_at(RoomLight.place(cell))
 
 
-static func _index(cell: Vector3i) -> int:
-	return (cell.x + RoomLight.GRID.x * (cell.y + RoomLight.GRID.y * cell.z)) * 6
+static func _index(cell: Vector3i, grid: Vector3i) -> int:
+	return (cell.x + grid.x * (cell.y + grid.y * cell.z)) * 6
 
 
-func _write(name: StringName, field: PackedVector3Array) -> void:
+func _write(name: StringName, field: PackedVector3Array, yard: PackedVector3Array) -> void:
 	var made := RoomLight.new()
 	for z in RoomLight.GRID.z:
-		var slice := Image.create(RoomLight.GRID.x, RoomLight.GRID.y * 6, false, RoomLight.FORMAT)
-		for y in RoomLight.GRID.y:
-			for x in RoomLight.GRID.x:
-				var room := _room(Vector3i(x, y, z))
-				for way in 6:
-					var light := field[_index(Vector3i(x, y, z)) + way]
-					if SHARES.has(room):
-						light *= KITCHEN_FLOOR if room == &"mutfak" and way == 2 and y < 2 else SHARES[room][way]
-					slice.set_pixel(x, y + way * RoomLight.GRID.y, Color(light.x, light.y, light.z))
+		var slice := Image.create(RoomLight.GRID.x, RoomLight.ROWS, false, RoomLight.FORMAT)
+		_draw(slice, z, field, RoomLight.GRID, 0)
+		_draw(slice, z, yard, RoomLight.YARD_GRID, RoomLight.GRID.y * 6)
 		made.data.append_array(slice.get_data())
 	ResourceSaver.save(made, "res://assets/web/isik_%s.res" % name, ResourceSaver.FLAG_COMPRESS)
+
+
+static func _draw(slice: Image, z: int, field: PackedVector3Array, grid: Vector3i, row: int) -> void:
+	for y in grid.y:
+		for x in grid.x:
+			for way in 6:
+				var light := field[_index(Vector3i(x, y, z), grid) + way]
+				slice.set_pixel(x, row + y + way * grid.y, Color(light.x, light.y, light.z))

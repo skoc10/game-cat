@@ -1,11 +1,12 @@
 extends Mission
 ## Işık Avı (mini oyun): duvarda, yerde ve yatakta gezen ışık lekesine pati at.
 
-## Lekeyi yansıtan nokta (tavandaki lambanın altı).
-const LAMP := Vector3(6.75, 1.72, 0.35)
+## Lekeyi yansıtan nokta, tavandaki lambadan bu kadar aşağıdadır.
+const BELOW := 0.95
 const NEAR := 0.24
 
 var _light: Decal
+var _lamp: Vector3
 var _way := Vector3.DOWN
 var _to := Vector3.DOWN
 var _rest := 1.0
@@ -15,6 +16,7 @@ var _time := 0.0
 
 func begin() -> void:
 	goal = 8
+	_lamp = house.rooms[&"yatak"].get_node("Decor/Lamp").global_position + Vector3.DOWN * BELOW
 	_light = Decal.new()
 	_light.size = Vector3(0.36, 0.20, 0.36)
 	# Kenarı turuncu bir halka: açık renk kilimde de, koyu ahşapta da seçilir.
@@ -70,7 +72,7 @@ func _pick(far_from: Vector3) -> Vector3:
 
 func _hit(way: Vector3) -> Dictionary:
 	return cat.get_world_3d().direct_space_state.intersect_ray(
-			PhysicsRayQueryParameters3D.create(LAMP, LAMP + way * 6.0, Layers.HOUSE | Layers.FURNITURE | Layers.ITEM))
+			PhysicsRayQueryParameters3D.create(_lamp, _lamp + way * 6.0, Layers.HOUSE | Layers.FURNITURE | Layers.ITEM))
 
 
 func _physics_process(delta: float) -> void:

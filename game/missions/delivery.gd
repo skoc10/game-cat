@@ -11,9 +11,9 @@ var _next_words := 0.0
 
 
 ## Aranan eşyayı yerine koyar; words Nine'nin ararken söylediği sözdür.
-func hide_item(model: String, at: Transform3D, words: String, tint := Color(0.98, 0.78, 0.30)) -> void:
+func hide_item(model: String, at: Transform3D, words: String, tint := Color(0.98, 0.78, 0.30), folder := "props") -> void:
 	_home = at
-	lost = house.spawn(model, at, tint)
+	lost = house.spawn(model, at, tint, folder)
 	every(0.1, func() -> void:
 		_look_for_it(words))
 
@@ -21,7 +21,7 @@ func hide_item(model: String, at: Transform3D, words: String, tint := Color(0.98
 func _look_for_it(words: String) -> void:
 	if not is_instance_valid(lost):
 		return
-	if not lost.held and not House.BOUNDS.has_point(lost.global_position):
+	if not lost.held and not Plan.is_inside(lost.global_position):
 		lost.global_transform = _home
 		lost.linear_velocity = Vector3.ZERO
 	_next_words -= 0.1

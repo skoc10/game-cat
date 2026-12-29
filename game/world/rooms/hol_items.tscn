@@ -1,10 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/props/telefon.glb" id="telefon"]
-[ext_resource type="PackedScene" path="res://assets/props/sise_gemi.glb" id="sise_gemi"]
-[ext_resource type="PackedScene" path="res://assets/props/vazo_uzun.glb" id="vazo_uzun"]
-[ext_resource type="PackedScene" path="res://assets/props/mektup.glb" id="mektup"]
-[ext_resource type="PackedScene" path="res://assets/props/cerceve.glb" id="cerceve"]
 [ext_resource type="PackedScene" path="res://assets/props/ayakkabi.glb" id="ayakkabi"]
 [ext_resource type="PackedScene" path="res://assets/props/terlik.glb" id="terlik"]
 [ext_resource type="PackedScene" path="res://assets/props/sapka.glb" id="sapka"]
@@ -12,131 +7,225 @@
 [ext_resource type="PackedScene" path="res://assets/props/bot.glb" id="bot"]
 [ext_resource type="PackedScene" path="res://assets/props/semsiyelik.glb" id="semsiyelik"]
 [ext_resource type="PackedScene" path="res://assets/props/semsiye.glb" id="semsiye"]
+[ext_resource type="PackedScene" path="res://assets/props/okul_cantasi.glb" id="okul_cantasi"]
+[ext_resource type="PackedScene" path="res://assets/props/telefon.glb" id="telefon"]
+[ext_resource type="PackedScene" path="res://assets/props/sise_gemi.glb" id="sise_gemi"]
+[ext_resource type="PackedScene" path="res://assets/props/vazo_uzun.glb" id="vazo_uzun"]
+[ext_resource type="PackedScene" path="res://assets/props/mektup.glb" id="mektup"]
+[ext_resource type="PackedScene" path="res://assets/props/cerceve.glb" id="cerceve"]
+[ext_resource type="PackedScene" path="res://assets/props/kar_kuresi.glb" id="kar_kuresi"]
+[ext_resource type="PackedScene" path="res://assets/props/pelus_penguen.glb" id="pelus_penguen"]
+[ext_resource type="PackedScene" path="res://assets/props/kumbara.glb" id="kumbara"]
+[ext_resource type="PackedScene" path="res://assets/props/oyuncak_ayi.glb" id="oyuncak_ayi"]
+[ext_resource type="PackedScene" path="res://assets/props/sapka_kutusu.glb" id="sapka_kutusu"]
 [ext_resource type="PackedScene" path="res://assets/props/top.glb" id="top"]
+[ext_resource type="PackedScene" path="res://assets/props/yumak.glb" id="yumak"]
+[ext_resource type="PackedScene" path="res://assets/props/kitap.glb" id="kitap"]
+[ext_resource type="PackedScene" path="res://assets/props/kitap_kalin.glb" id="kitap_kalin"]
 [ext_resource type="PackedScene" path="res://assets/props/kutu.glb" id="kutu"]
 [ext_resource type="PackedScene" path="res://assets/props/saksi_buyuk.glb" id="saksi_buyuk"]
-[ext_resource type="PackedScene" path="res://assets/props/sepet.glb" id="sepet"]
-[ext_resource type="PackedScene" path="res://assets/props/sapka_kutusu.glb" id="sapka_kutusu"]
-[ext_resource type="PackedScene" path="res://assets/props/oyuncak_ayi.glb" id="oyuncak_ayi"]
+[ext_resource type="PackedScene" path="res://assets/props/semsiye_acik.glb" id="semsiye_acik"]
 [ext_resource type="PackedScene" path="res://assets/props/tablo_manzara.glb" id="tablo_manzara"]
 [ext_resource type="PackedScene" path="res://assets/props/tablo_cicek.glb" id="tablo_cicek"]
 [ext_resource type="PackedScene" path="res://assets/props/tablo_balik.glb" id="tablo_balik"]
 [ext_resource type="PackedScene" path="res://assets/props/kasnak.glb" id="kasnak"]
+[ext_resource type="PackedScene" path="res://assets/props/poster_uzay.glb" id="poster_uzay"]
 
 [node name="Items" type="Node3D"]
 
-[node name="Telefon" parent="." instance=ExtResource("telefon")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.31, 0.823, -2.6)
-tint = Color(0.8, 0.33, 0.27, 1)
-
-[node name="SiseGemi1" parent="." instance=ExtResource("sise_gemi")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.39, 0.823, -2.075)
-
-[node name="VazoUzun1" parent="." instance=ExtResource("vazo_uzun")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.31, 0.823, -1.73)
-tint = Color(0.25, 0.56, 0.58, 1)
-
-[node name="Mektup1" parent="." instance=ExtResource("mektup")]
-transform = Transform3D(-0.13917, 0, 0.99027, 0, 1, 0, -0.99027, 0, -0.13917, 3.43, 0.823, -2.37)
-
-[node name="Mektup2" parent="." instance=ExtResource("mektup")]
-transform = Transform3D(0.24192, 0, 0.9703, 0, 1, 0, -0.9703, 0, 0.24192, 3.23, 0.823, -2.35)
-
-[node name="Cerceve1" parent="." instance=ExtResource("cerceve")]
-transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 3.25, 0.823, -1.95)
-
 [node name="Ayakkabi1" parent="." instance=ExtResource("ayakkabi")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.265, 0.242, 1.66)
-tint = Color(0.42, 0.29, 0.21, 1)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.765, 0.242, 2.11)
+tint = Color(0.76, 0.57, 0.47, 1)
 
 [node name="Ayakkabi2" parent="." instance=ExtResource("ayakkabi")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.265, 0.242, 1.56)
-tint = Color(0.42, 0.29, 0.21, 1)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.765, 0.242, 2.01)
+tint = Color(0.76, 0.57, 0.47, 1)
 
 [node name="Ayakkabi3" parent="." instance=ExtResource("ayakkabi")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.265, 0.242, 1.32)
-tint = Color(0.8, 0.33, 0.27, 1)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.765, 0.242, 1.69)
+tint = Color(0.96, 0.5, 0.55, 1)
 
 [node name="Ayakkabi4" parent="." instance=ExtResource("ayakkabi")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.265, 0.242, 1.22)
-tint = Color(0.8, 0.33, 0.27, 1)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.765, 0.242, 1.59)
+tint = Color(0.96, 0.5, 0.55, 1)
 
 [node name="Terlik1" parent="." instance=ExtResource("terlik")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.265, 0.242, 0.98)
-tint = Color(0.47, 0.67, 0.76, 1)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.765, 0.242, 1.42)
+tint = Color(0.64, 0.83, 0.96, 1)
 
 [node name="Terlik2" parent="." instance=ExtResource("terlik")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.265, 0.242, 0.88)
-tint = Color(0.47, 0.67, 0.76, 1)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.765, 0.242, 1.32)
+tint = Color(0.64, 0.83, 0.96, 1)
 
 [node name="Sapka1" parent="." instance=ExtResource("sapka")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.245, 0.502, 1.52)
-tint = Color(0.33, 0.5, 0.36, 1)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.745, 0.502, 1.97)
+tint = Color(0.67, 0.84, 0.57, 1)
 
 [node name="Saksi1" parent="." instance=ExtResource("saksi")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.245, 0.502, 1)
-tint = Color(0.9, 0.58, 0.47, 1)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.745, 0.502, 1.45)
+tint = Color(1, 0.74, 0.62, 1)
 
 [node name="Bot1" parent="." instance=ExtResource("bot")]
-transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 3.3, 0.001, 1.98)
-tint = Color(0.33, 0.5, 0.36, 1)
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 3.8, 0.001, 2.4)
+tint = Color(0.99, 0.84, 0.5, 1)
 
 [node name="Bot2" parent="." instance=ExtResource("bot")]
-transform = Transform3D(-0.10453, 0, 0.99452, 0, 1, 0, -0.99452, 0, -0.10453, 3.3, 0.001, 2.13)
-tint = Color(0.33, 0.5, 0.36, 1)
+transform = Transform3D(-0.10453, 0, 0.99452, 0, 1, 0, -0.99452, 0, -0.10453, 3.8, 0.001, 2.57)
+tint = Color(0.99, 0.84, 0.5, 1)
 
 [node name="Semsiyelik1" parent="." instance=ExtResource("semsiyelik")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.72, 0.001, 2.18)
-tint = Color(0.2, 0.31, 0.5, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.48, 0.001, 2.7)
+tint = Color(0.56, 0.63, 0.9, 1)
 
 [node name="Semsiye1" parent="." instance=ExtResource("semsiye")]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 4.72, 0.391, 2.18)
-tint = Color(0.8, 0.33, 0.27, 1)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 5.48, 0.382, 2.7)
+tint = Color(0.96, 0.5, 0.55, 1)
 
-[node name="Top1" parent="." instance=ExtResource("top")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0.001, 0.3)
-tint = Color(0.88, 0.66, 0.27, 1)
+[node name="OkulCantasi1" parent="." instance=ExtResource("okul_cantasi")]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 3.77, 0.001, 0.98)
 
-[node name="Kutu1" parent="." instance=ExtResource("kutu")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.44, 0.001, -5.47)
+[node name="Telefon" parent="." instance=ExtResource("telefon")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.8, 0.823, -2.55)
+tint = Color(1, 0.7, 0.78, 1)
 
-[node name="SaksiBuyuk1" parent="." instance=ExtResource("saksi_buyuk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.42, 0.001, -6.02)
-tint = Color(0.9, 0.58, 0.47, 1)
+[node name="SiseGemi1" parent="." instance=ExtResource("sise_gemi")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.88, 0.823, -2.025)
 
-[node name="Sepet1" parent="." instance=ExtResource("sepet")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.36, 0.001, -6.14)
+[node name="VazoUzun1" parent="." instance=ExtResource("vazo_uzun")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.8, 0.823, -1.68)
+tint = Color(0.49, 0.82, 0.83, 1)
 
-[node name="SapkaKutusu1" parent="." instance=ExtResource("sapka_kutusu")]
-transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 4.69, 0.486, -0.95)
-tint = Color(0.66, 0.56, 0.78, 1)
+[node name="Mektup1" parent="." instance=ExtResource("mektup")]
+transform = Transform3D(-0.13917, 0, 0.99027, 0, 1, 0, -0.99027, 0, -0.13917, 3.92, 0.823, -2.32)
+
+[node name="Mektup2" parent="." instance=ExtResource("mektup")]
+transform = Transform3D(0.24192, 0, 0.9703, 0, 1, 0, -0.9703, 0, 0.24192, 3.72, 0.823, -2.3)
+
+[node name="Cerceve1" parent="." instance=ExtResource("cerceve")]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 3.74, 0.823, -1.9)
+
+[node name="KarKuresi1" parent="." instance=ExtResource("kar_kuresi")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.76, 0.742, -3.1)
+
+[node name="PelusPenguen1" parent="." instance=ExtResource("pelus_penguen")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.76, 0.742, -3.38)
+
+[node name="Kumbara1" parent="." instance=ExtResource("kumbara")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.76, 0.742, -3.66)
+tint = Color(0.64, 0.83, 0.96, 1)
 
 [node name="OyuncakAyi1" parent="." instance=ExtResource("oyuncak_ayi")]
-transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, 4.7, 0.486, -0.55)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.76, 0.402, -3.64)
+
+[node name="SapkaKutusu1" parent="." instance=ExtResource("sapka_kutusu")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.76, 0.062, -3.08)
+tint = Color(1, 0.7, 0.78, 1)
+
+[node name="Top1" parent="." instance=ExtResource("top")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.76, 0.062, -3.46)
+tint = Color(0.64, 0.83, 0.96, 1)
+
+[node name="Yumak1" parent="." instance=ExtResource("yumak")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.76, 0.062, -3.64)
+tint = Color(0.8, 0.71, 0.95, 1)
+
+[node name="Kitap1" parent="." instance=ExtResource("kitap")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.77271, 0.402, -2.9861)
+tint = Color(0.67, 0.84, 0.57, 1)
+
+[node name="Kitap2" parent="." instance=ExtResource("kitap")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.76463, 0.402, -3.0199)
+tint = Color(0.8, 0.71, 0.95, 1)
+
+[node name="Kitap3" parent="." instance=ExtResource("kitap")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.76933, 0.402, -3.0537)
+tint = Color(0.64, 0.83, 0.96, 1)
+
+[node name="KitapKalin1" parent="." instance=ExtResource("kitap_kalin")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.77361, 0.402, -3.09565)
+tint = Color(0.76, 0.57, 0.47, 1)
+
+[node name="KitapKalin2" parent="." instance=ExtResource("kitap_kalin")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.76985, 0.402, -3.14575)
+tint = Color(0.78, 0.85, 0.5, 1)
+
+[node name="KitapKalin3" parent="." instance=ExtResource("kitap_kalin")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.77283, 0.402, -3.19585)
+tint = Color(0.56, 0.63, 0.9, 1)
+
+[node name="Kitap4" parent="." instance=ExtResource("kitap")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.77347, 0.402, -3.2378)
+tint = Color(0.67, 0.84, 0.57, 1)
+
+[node name="KitapKalin4" parent="." instance=ExtResource("kitap_kalin")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.76426, 0.402, -3.27975)
+tint = Color(0.99, 0.84, 0.5, 1)
+
+[node name="Kitap5" parent="." instance=ExtResource("kitap")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.76908, 0.402, -3.3217)
+tint = Color(0.76, 0.57, 0.47, 1)
+
+[node name="KitapKalin5" parent="." instance=ExtResource("kitap_kalin")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.77299, 0.402, -3.36365)
+tint = Color(0.8, 0.71, 0.95, 1)
+
+[node name="Kitap6" parent="." instance=ExtResource("kitap")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.76523, 0.402, -3.4056)
+tint = Color(0.76, 0.58, 0.82, 1)
+
+[node name="Kitap7" parent="." instance=ExtResource("kitap")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.77313, 0.402, -3.4394)
+tint = Color(0.76, 0.57, 0.47, 1)
+
+[node name="Kutu1" parent="." instance=ExtResource("kutu")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.97, 0.001, -6.28)
+
+[node name="SapkaKutusu2" parent="." instance=ExtResource("sapka_kutusu")]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 5.445, 0.486, -1.4)
+tint = Color(0.8, 0.71, 0.95, 1)
+
+[node name="OyuncakAyi2" parent="." instance=ExtResource("oyuncak_ayi")]
+transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, 5.455, 0.486, -1)
+
+[node name="SaksiBuyuk1" parent="." instance=ExtResource("saksi_buyuk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.22, 0.001, -7.51)
+tint = Color(1, 0.74, 0.62, 1)
+
+[node name="Top2" parent="." instance=ExtResource("top")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 0.001, 0.3)
+tint = Color(0.99, 0.84, 0.5, 1)
+
+[node name="SemsiyeAcik" parent="." instance=ExtResource("semsiye_acik")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.14, 0.001, -0.3)
+tint = Color(1, 0.7, 0.78, 1)
 
 [node name="TabloManzara1" parent="." instance=ExtResource("tablo_manzara")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.085, 1.45, -2.6)
-tint = Color(0.88, 0.66, 0.27, 1)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.583, 1.45, -2.52)
+tint = Color(0.99, 0.84, 0.5, 1)
 grip = 1
 
 [node name="TabloCicek1" parent="." instance=ExtResource("tablo_cicek")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.085, 1.42, -1.72)
-tint = Color(0.9, 0.84, 0.71, 1)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.583, 1.42, -1.62)
+tint = Color(0.99, 0.94, 0.83, 1)
 grip = 1
 
 [node name="TabloBalik1" parent="." instance=ExtResource("tablo_balik")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.915, 1.35, -0.45)
-tint = Color(0.42, 0.29, 0.21, 1)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.667, 1.35, -0.92)
+tint = Color(0.76, 0.57, 0.47, 1)
 grip = 1
 
 [node name="Kasnak1" parent="." instance=ExtResource("kasnak")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.915, 1.62, -1.05)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.665, 1.62, -1.5)
+grip = 1
+
+[node name="PosterUzay1" parent="." instance=ExtResource("poster_uzay")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.678, 1.55, -5.05)
 grip = 1
 
 [node name="Saksi2" parent="." instance=ExtResource("saksi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0.951, -6.49)
-tint = Color(0.8, 0.33, 0.27, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.62, 0.951, -7.99)
+tint = Color(0.96, 0.5, 0.55, 1)
 
 [node name="Saksi3" parent="." instance=ExtResource("saksi")]
-transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 4.28, 0.951, -6.49)
-tint = Color(0.47, 0.67, 0.76, 1)
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 4.98, 0.951, -7.99)
+tint = Color(0.64, 0.83, 0.96, 1)

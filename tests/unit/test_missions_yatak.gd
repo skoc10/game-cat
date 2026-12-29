@@ -26,7 +26,7 @@ func test_sapka_tries_all_five_hats() -> void:
 	var mission := story.give(&"sapka")
 	var hats := house.paths_in("yatak/Sapkalar")
 	equal(hats.size(), 5, "şapka sayısı")
-	cat.place(Vector3(6.2, 0.02, 0.4), Vector3(0, 0, -1))
+	cat.place(Vector3(6.6, 0.02, 0.3), Vector3(0, 0, -1))
 	for i in hats.size():
 		var hat := house.item(hats[i])
 		check(hat.carriable, "%s ağza alınamıyor" % hats[i])
@@ -43,8 +43,8 @@ func test_sapka_tries_all_five_hats() -> void:
 func test_oteki_cat_in_the_mirror() -> void:
 	await open_house(ROOMS)
 	story.give(&"oteki")
-	var glass := Vector3(7.20, 1.02, -1.33)
-	await stand(Vector3(7.22, 0.73, -1.03), glass)
+	var glass := near(&"yatak", "MakyajMasasi", Vector3(0.04, 1.02, -0.14))
+	await stand(near(&"yatak", "MakyajMasasi", Vector3(0.06, 0.73, 0.16)), glass)
 	for i in 3:
 		await swat(glass)
 	check(ended(&"oteki"), "aynaya üç kez vuruldu ama görev bitmedi: bakılan %s, kedi %s" % [cat.reach.surface(), cat.global_position])
@@ -55,9 +55,9 @@ func test_alarm_rings_under_the_bed() -> void:
 	var mission := story.give(&"alarm")
 	await nine_settles()
 	equal(nine.activity(), &"sleep", "Nine'nin işi")
-	cat.place(Vector3(6.40, 0.01, 1.10), Vector3(1, 0, 0))
+	cat.place(near(&"yatak", "Yatak", Vector3(-1.05, 0.01, -0.30)), Vector3(1, 0, 0))
 	await take(house.item("yatak/CalarSaat"))
-	check(await walk_to(Vector3(6.95, 0, 1.10), 4.0, &"sneak"), "kedi saatle yatağın altına giremedi: %s" % cat.global_position)
+	check(await walk_to(near(&"yatak", "Yatak", Vector3(-0.50, 0, -0.30)), 4.0, &"sneak"), "kedi saatle yatağın altına giremedi: %s" % cat.global_position)
 	cat.mouth.drop()
 	await wait(3.0)
 	check(not mission.is_done, "saat çalmadan görev bitti")
@@ -70,9 +70,9 @@ func test_dolap_boxes_from_the_top() -> void:
 	await open_house(ROOMS)
 	story.give(&"dolap")
 	# Kapının yanındaki raftan dolabın tepesine zıplar.
-	cat.place(Vector3(5.19, 0.98, -0.40))
+	cat.place(near(&"yatak", "TirmanmaRafi", Vector3(0.0, 0.02, -0.04)))
 	for i in 4:
-		await _hop(Vector3(5.45, 1.97, -0.98))
+		await _hop(near(&"yatak", "Gardirop", Vector3(-0.27, 1.97, 0.135)))
 		if cat.global_position.y > 1.9:
 			break
 	between(cat.global_position.y, 1.94, 2.12, "dolabın tepesine zıplayınca yükseklik (yer %s)" % cat.global_position)
@@ -107,7 +107,7 @@ func _hop(to: Vector3) -> void:
 func test_bavul_ambush() -> void:
 	await open_house(ROOMS)
 	var mission := story.give(&"bavul")
-	cat.place(Vector3(8.44, 0.20, 0.30), Vector3(-1, 0, 0))
+	cat.place(near(&"yatak", "Bavul", Vector3(0.0, 0.20, 0.06)), Vector3(0, 0, 1))
 	await wait(0.4)
 	check(mission.is_in_case(), "kedi bavulun içinde sayılmadı: %s" % cat.global_position)
 	send("sneak", true)
@@ -127,10 +127,10 @@ func test_battaniye_covers_nine() -> void:
 	await open_house(ROOMS)
 	story.give(&"battaniye")
 	await nine_settles()
-	cat.place(Vector3(5.85, 0.01, 0.85), Vector3(1, 0, 0))
+	cat.place(near(&"yatak", "Yatak", Vector3(-1.60, 0.01, -0.55)), Vector3(1, 0, 0))
 	await take(house.item("yatak/Battaniye"))
 	check(cat.mouth.item != null, "battaniye ağza alınamadı")
-	await walk_to(Vector3(6.50, 0, 0.95), 3.0)
+	await walk_to(near(&"yatak", "Yatak", Vector3(-0.95, 0, -0.45)), 3.0)
 	await wait(0.4)
 	check(ended(&"battaniye"), "battaniye yatağın yanında ama görev bitmedi: %s" % [house.item("yatak/Battaniye")])
 	check(nine.is_soft(), "Nine'nin gönlü alınmadı")
@@ -141,7 +141,7 @@ func test_yastik_key_is_taken_quietly() -> void:
 	story.give(&"yastik")
 	await nine_settles()
 	send("sneak", true)
-	cat.place(Vector3(6.98, 0.62, 1.66))
+	cat.place(near(&"yatak", "Yatak", Vector3(-0.47, 0.62, 0.26)))
 	await wait(0.4)
 	var key: Item = story.active[0]._key.item
 	aim(key.center())
@@ -159,10 +159,10 @@ func test_yastik_running_wakes_nine() -> void:
 	await nine_settles()
 	var retried := [0]
 	story.mission_retried.connect(func(_mission: Mission) -> void: retried[0] += 1)
-	cat.place(Vector3(5.7, 0.01, 0.6))
+	cat.place(Vector3(6.9, 0.01, 0.6))
 	for lap in 4:
-		await walk_to(Vector3(6.35, 0, -0.55), 2.0, &"run")
-		await walk_to(Vector3(5.7, 0, 0.6), 2.0, &"run")
+		await walk_to(Vector3(7.5, 0, -0.55), 2.0, &"run")
+		await walk_to(Vector3(6.9, 0, 0.6), 2.0, &"run")
 	check(retried[0] >= 1, "koşan kedi Nine'yi uyandırmadı: %.2f" % nine.wakefulness())
 	check(not mission.is_done, "Nine uyanıkken görev bitti")
 
@@ -174,7 +174,7 @@ func test_isik_is_caught_eight_times() -> void:
 		if ended(&"isik"):
 			break
 		var at: Vector3 = mission.light_position()
-		var away := (Vector3(6.75, at.y, 0.35) - at).normalized() * 0.24
+		var away := (Vector3(mission._lamp.x, at.y, mission._lamp.z) - at).normalized() * 0.24
 		cat.place(Vector3(at.x + away.x, maxf(at.y - 0.02, 0.01), at.z + away.z))
 		aim(mission.light_position())
 		await wait(0.03)

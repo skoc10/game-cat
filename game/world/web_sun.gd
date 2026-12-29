@@ -8,7 +8,7 @@ extends SubViewport
 
 ## Evin güneşi: ev ve çevresindeki bahçe şeridi. Çatının ve ağaçların tepesi de gölge düşürsün diye güneşe doğru
 ## pay eklenir (metre).
-const HOUSE := AABB(Vector3(-4.6, -0.2, -8.1), Vector3(15.2, 3.4, 12.2))
+const HOUSE := AABB(Plan.EXTENT.position + Vector3(-1.6, -0.2, -1.6), Plan.EXTENT.size + Vector3(3.2, 0.6, 3.2))
 const ABOVE := 4.0
 const PIXELS: Array[Vector2i] = [Vector2i(1536, 768), Vector2i(2560, 1280), Vector2i(3072, 1536)]
 ## Derinliği renge yazan levhanın katmanı. Öteki kameralar ilk yirmi katmana bakar, bunu görmez.
@@ -20,7 +20,7 @@ const LIT_LAYER := 1 << 22
 const SPARE := 0.12
 const OUTSIDE := 0.35
 ## Açılışta kedinin oturduğu kapı önü.
-const DOORSTEP := AABB(Vector3(2.4, -0.4, 2.4), Vector3(3.4, 3.2, 3.0))
+const DOORSTEP := AABB(Plan.FRONT_DOOR + Vector3(-1.6, -0.4, -0.1), Vector3(3.4, 3.2, 3.0))
 
 var light: DirectionalLight3D
 ## Genel gölgelendirici değişkenlerinin ön adı: sun_map, sun_view…

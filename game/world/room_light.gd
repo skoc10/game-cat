@@ -1,14 +1,18 @@
 class_name RoomLight
 extends Resource
-## Evin içindeki seken ışığın kaydı: her noktada altı yönden gelen ışık.
+## Evdeki ve bahçedeki seken ışığın kaydı: her noktada altı yönden gelen ışık.
 ##
 ## Tarayıcıdaki çizim motoru duvarlardan seken ışığı hesaplayamaz. tools/web_isik.gd onu Mac sürümünde ölçer,
 ## tarayıcı sürümü bu kayıttan okur (room_light.gdshaderinc).
 
 ## Izgaranın köşesi, göz boyu ve göz sayısı. Göz ortaları duvarlardan yarım göz içeridedir.
-const FROM := Vector3(-3.0, 0.0, -6.5)
-const CELL := Vector3(0.25, 0.26, 0.25)
-const GRID := Vector3i(48, 10, 36)
+const FROM := Plan.LIGHT_FROM
+const CELL := Plan.LIGHT_CELL
+const GRID := Plan.LIGHT_GRID
+## Bahçenin seyrek ızgarası: aynı dokuda evinkinin altındaki satırlarda durur, sütunu ve dilimi evinkiler kadardır.
+const YARD_FROM := Plan.YARD_FROM
+const YARD_CELL := Plan.YARD_CELL
+const YARD_GRID := Plan.YARD_GRID
 ## Dokudaki sıra: +x, -x, +y, -y, +z, -z.
 const WAYS: Array[Vector3] = [Vector3.RIGHT, Vector3.LEFT, Vector3.UP, Vector3.DOWN, Vector3.BACK, Vector3.FORWARD]
 const FORMAT := Image.FORMAT_RGBE9995
@@ -22,7 +26,10 @@ const PUFF := preload("res://game/world/web_puff.gdshader")
 ## Evi çizen bütün kameralarda açık katman. Dolaptaki önizlemenin kameralarında kapalıdır; oraya odanın ışığı düşmez.
 const HOUSE_LAYER := 1 << 17
 
-## Dilimler z boyunca; her dilim 48 sütun, altı yön için alt alta 6 x 10 satır.
+## Bir dilimdeki satırlar.
+const ROWS := (GRID.y + YARD_GRID.y) * 6
+
+## Dilimler z boyunca; her dilim x kadar sütun, altı yön için alt alta 6 kat y kadar satır: önce ev, sonra bahçe.
 @export var data: PackedByteArray
 
 
@@ -96,7 +103,7 @@ static func cover(share: float) -> float:
 func texture() -> ImageTexture3D:
 	if _texture == null:
 		_texture = ImageTexture3D.new()
-		_texture.create(FORMAT, GRID.x, GRID.y * WAYS.size(), GRID.z, false, _images())
+		_texture.create(FORMAT, GRID.x, ROWS, GRID.z, false, _images())
 	return _texture
 
 
@@ -111,9 +118,9 @@ func around(at: Vector3) -> Color:
 
 func _images() -> Array[Image]:
 	if _slices.is_empty():
-		var size := GRID.x * GRID.y * WAYS.size() * 4
+		var size := GRID.x * ROWS * 4
 		for z in GRID.z:
-			_slices.append(Image.create_from_data(GRID.x, GRID.y * WAYS.size(), false, FORMAT, data.slice(z * size, (z + 1) * size)))
+			_slices.append(Image.create_from_data(GRID.x, ROWS, false, FORMAT, data.slice(z * size, (z + 1) * size)))
 	return _slices
 
 

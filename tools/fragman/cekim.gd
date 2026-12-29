@@ -189,6 +189,9 @@ func shove(path: String, push: Vector3) -> void:
 func yagmur() -> void:
 	await _start()
 	main.title.new_requested.emit()
+	# Ev arkadaşı seçiminin iki ekranı çekime girmez; ilk seçenek (Nine) olduğu gibi kabul edilir.
+	main.who_menu.go_on()
+	main.who_menu.go_on()
 	await go(6.4)
 	main.opening._skip.modulate.a = 0.0
 	main.opening._hint.modulate.a = 0.0

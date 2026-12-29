@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ct6bc3ha02hg2"
+
+[deps]
+
+files=["res://game/nine/mina.tr.translation", "res://game/nine/mina.en.translation"]
+
+source_file="res://game/nine/mina.csv"
+dest_files=["res://game/nine/mina.tr.translation", "res://game/nine/mina.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

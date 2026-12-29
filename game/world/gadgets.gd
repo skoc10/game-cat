@@ -54,6 +54,9 @@ func begin() -> void:
 
 ## Eşyanın özel işini yaptırır; sıradan eşyada hiçbir şey olmaz.
 func use(item: Item) -> void:
+	# Bir görev bu eşyayla oynuyor; kendi işini yapmaz.
+	if item.has_meta(&"busy"):
+		return
 	if item.kind in PLANTS:
 		_rustle(item.center())
 	elif item.kind == &"balonlar":

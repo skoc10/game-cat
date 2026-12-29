@@ -1,18 +1,20 @@
 # Kediyi İçeri Almayın
 
-![Önde umursamaz bir kedi, arkada süpürgesini kapmış Pamuk Nine](docs/tanitim/kapak-tr.png)
+![Önde pembe fiyonklu bir kedi, arkasında Mina ile kızgın Pamuk Nine](docs/tanitim/kapak-tr.png)
 
-Meraklı bir kedinin gözünden oynanan, tamamen ücretsiz bir yaramazlık oyunu. Pamuk Nine'nin evini odadan odaya birbirine katıyor, "KEDİ GİREMEZ" yazan kapının ardında ne olduğunu bulmaya çalışıyorsun.
+Meraklı bir kedinin gözünden oynanan, tamamen ücretsiz bir yaramazlık oyunu. Şeker renkli, kawaii bir evi odadan odaya birbirine katıyor, "KEDİ GİREMEZ" yazan kapının ardında ne olduğunu bulmaya çalışıyorsun.
 
-**[Tarayıcıda oyna](https://skoc10.github.io/game-cat/)** · Bilgisayar, klavye ve fare ister; ilk açılışta 70 MB indirir.
+**[Tarayıcıda oyna](https://skoc10.github.io/game-cat/)** · Bilgisayar, klavye ve fare ister; ilk açılışta 103 MB indirir.
 
-- Altı mekân, 33 oda görevi, dört mini oyun ve bir final
+- Yedi mekân, 61 oda görevi, 11 mini oyun ve bir final
+- Ev arkadaşını sen seçersin: dalgın Pamuk Nine ya da 15 yaşındaki neşeli Mina; ikisinin de dörder kawaii takımı var
+- Kediye özel bir oda: tırmalama direği, tırmanma rafları, asma köprü, top havuzu, koşu tekeri, trambolin, karaoke sahnesi
 - Görevler kol saatine gelir: titrer, "dıt" der, sonra ekranın üstünde belirir
-- 43 parçalık kıyafet dolabı: tüy, göz rengi, şapka, boyunluk, kıyafet, gözlük
+- 118 parçalık kıyafet dolabı: tüy, göz rengi, şapka, boyunluk, kıyafet, gözlük, sırt, kuyruk, pati
 - Türkçe ve İngilizce; klavye ve fare, dokunmatik yüzey ya da gamepad
 - Reklam yok, satın alma yok
 
-Bu bir deneme sürümü (0.9.0): oyun baştan sona oynanıyor, son düzeltmeler oynadıkça yapılacak. Ayrıntılar [oyun planında](docs/oyun-plani.md), tanıtım videosu ve itch.io metni [docs/tanitim](docs/tanitim/) klasöründe.
+Şimdiki sürüm 1.0.0. Evin ilk hâli `surum-0.9.0` dalında duruyor. Ayrıntılar [oyun planında](docs/oyun-plani.md), tanıtım videosu ve itch.io metni [docs/tanitim](docs/tanitim/) klasöründe.
 
 ## Çalıştırma
 
@@ -23,6 +25,7 @@ Oyun Mac'te ve tarayıcıda deneniyor. Önce [Godot 4.7.2](https://godotengine.o
 | Bütün kontroller; ilk indirmeden sonra bir kez çalıştır | `tools/kontrol.sh` |
 | Oyunu aç | `godot --path .` |
 | Yalnızca adı uyan testler | `tools/testler.sh test_nine` |
+| Testler Pamuk Nine yerine Mina ile | `EV_ARKADASI=mina tools/testler.sh` |
 | Oda görüntüleri değişmiş mi? (`yenile` eklersen yenilerini saklar) | `tools/goruntu_kontrol.sh` |
 | Mac sürümünü `build/mac/` altına çıkar | `tools/mac_surum.sh` |
 | Tarayıcı sürümünü `build/web/` altına çıkar | `tools/web_surum.sh` |
@@ -43,14 +46,18 @@ blender --background --factory-startup --python tools/blender/make_items.py -- a
 | Eşyalar | `make_items.py` | `assets/props` |
 | Duvarlar, kapılar, pencereler | `make_house.py` | `assets/house` |
 | Kedinin patileri | `make_cat.py` | `assets/cat` |
-| Kedinin gövdesi ve kostümler | `make_cat_body.py` | `assets/cat` |
+| Kedinin gövdesi ve ilk kostümler | `make_cat_body.py` | `assets/cat` |
+| Kawaii kıyafetler (tarifleri `cat_*.py`) | `make_cat_costumes.py` | `assets/cat` |
 | Pamuk Nine | `make_nine.py` | `assets/nine` |
+| Mina | `make_girl.py` | `assets/nine` |
 | Dokular | `make_textures.py` | `assets/textures` |
 | Pati izi, kalp, tüy gibi küçük resimler | `make_marks.py` | `assets/textures` |
-| Sesler | `make_sounds.py`, `make_more_sounds.py` | `assets/audio` |
-| Müzikler | `make_music.py` | `assets/music` |
+| Sesler | `make_sounds.py`, `make_more_sounds.py`, `make_toy_sounds.py` | `assets/audio` |
+| Müzikler | `make_music.py`, `make_karaoke.py` | `assets/music` |
 
-- Odalardaki eşyaların yeri `tools/odalar.py` dosyasında yazar. Değiştirince `python3 tools/oda_diz.py` sahneleri yeniden kurar.
+- Odalardaki eşyaların yeri `tools/odalar.py` dosyasında yazar. Değiştirince `python3 tools/oda_diz.py` sahneleri, `python3 tools/kat_plani.py` kat planını yeniden kurar.
+- Odaların ölçüleri `tools/blender/house_plan.py` dosyasında yazar. Değiştirince önce `make_house.py`, sonra `python3 tools/ev_sahne.py` çalıştırılır.
+- Kawaii stilin kuralları (renkler, biçimler, yüzler) [kawaii rehberinde](docs/kawaii-rehberi.md) yazar.
 - Tanıtım videosu iki adımda çıkar: `tools/fragman/cek.sh` çekimleri oyunun içinden kaydeder, `tools/fragman/kur.sh` Türkçe ve İngilizce videoyu kurar.
 
 ## Tarayıcı sürümü
@@ -59,7 +66,7 @@ Tarayıcıdaki çizim motoru daha basittir: seken ışığı ve yumuşak gölgey
 
 - **Işık:** Evin ışığı Mac sürümünde ölçülür ve kayıttan okunur (`assets/web`). Lamba, pencere, duvar ya da büyük mobilya değişirse `tools/web_isik.sh` ile yeniden ölçülür.
 - **Yüzeyler:** Modeller, tarayıcı sürümü çıkarılırken `addons/web_surumu` eklentisiyle uyarlanır. Mac sürümü bundan etkilenmez.
-- **İlk açılış:** Ekran kartı her malzemeyi ilk gördüğünde hazırlar ve oyun takılır. Sayfa bu işi oyun inerken yapar (`web/isit.js`). Malzemelerin listesi eskiyince `tools/web_surum.sh` onu yeniler; bunun için Chrome gerekir.
+- **İlk açılış:** Ekran kartı her malzemeyi ilk gördüğünde hazırlar ve oyun takılır. Sayfa bu işe oyuncu fareyi ilk kımıldattığında başlar, oyun inerken sürdürür (`web/isit.js`). Malzemelerin listesi eskiyince `tools/web_surum.sh` onu yeniler; bunun için Chrome gerekir.
 - **Sonraki açılışlar:** Sayfa indirdiklerini tarayıcıda saklar, yeni sürüm çıkana dek yeniden indirmez.
 
 ## Dosya eklemek

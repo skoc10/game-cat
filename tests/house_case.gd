@@ -1,12 +1,25 @@
 class_name HouseCase
 extends TestCase
 ## Bütün evle yapılan testlerin temeli: oyunu açar, kediyi istenen yere koyar, tuşlarla oynatır.
+## Evde Pamuk Nine yaşar; bütün testleri Mina ile koşmak için: EV_ARKADASI=mina tools/testler.sh
 
 var main: Node3D
 var house: House
 var cat: Cat
 var nine: Nine
 var story: Story
+## Evde kimin yaşadığı.
+var mate: StringName = NineLook.known(OS.get_environment("EV_ARKADASI"))
+
+
+## Bölümün anahtar görevi gelsin diye bitmiş sayılacak görevler.
+static func ready_for_key(chapter: int) -> Array[StringName]:
+	var done := Story.all_minis()
+	for i in chapter:
+		done.append_array(Story.CHAPTERS[i].missions)
+		done.append(Story.CHAPTERS[i].key)
+	done.append_array(Story.CHAPTERS[chapter].missions.slice(0, Story.KEY_AFTER))
+	return done
 
 
 ## Oyunu ana menüde açar; kayıt önceden hazırlanmış olmalıdır.
@@ -25,6 +38,7 @@ func open_menu() -> void:
 ## Oyunu açar. rooms: kapısı açık odalar.
 func open_house(rooms: Array[StringName] = [], done: Array[StringName] = []) -> void:
 	Save.wipe()
+	Save.who = mate
 	Save.done.assign(done)
 	open_menu()
 	# Ana menü geçilir; görevler kendiliğinden gelmez, test istediğini verir.
@@ -35,6 +49,11 @@ func open_house(rooms: Array[StringName] = [], done: Array[StringName] = []) -> 
 	nine.ask(self, &"salon", "Knit")
 	# Eşyalar yerine otururken çıkan sesler sayılmaz.
 	await wait(1.1)
+
+
+## Bir mobilyanın yanındaki nokta (metre, dünya eksenlerinde).
+func near(room: StringName, piece: String, away: Vector3) -> Vector3:
+	return house.fixture(room, piece).global_position + away
 
 
 ## Kediyi bir yere koyar ve verilen noktaya baktırır.

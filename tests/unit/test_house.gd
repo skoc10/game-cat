@@ -43,6 +43,47 @@ func test_reset_brings_everything_back() -> void:
 		check(house.is_home(path), "%s toplandıktan sonra yerinde değil" % path)
 
 
+## Ev arkadaşının tam durduğu yere eşya konursa ayağıyla döşemenin arasında sıkışır.
+func test_tidying_waits_until_the_housemate_steps_aside() -> void:
+	var house := _house()
+	house.housemate = Node3D.new()
+	world.add_child(house.housemate)
+	await wait(0.1)
+	var path := "yatak/Sapkalar/Sapka3"
+	var home := house.home_of(path).origin
+	house.housemate.global_position = Vector3(home.x + 0.1, 0.0, home.z)
+	house.item(path).shove(Vector3(-1.6, 1.2, 0.0), house.item(path).center())
+	await wait(0.8)
+	check(not house.is_home(path), "şapka yerinden oynamadı, test bir şey denemiyor")
+	house.reset()
+	house.rescue()
+	await wait(0.1)
+	check(not house.is_home(path), "şapka ev arkadaşının ayağının altına kondu")
+	house.housemate.global_position.x += 1.0
+	house.rescue()
+	await wait(0.1)
+	check(house.is_home(path), "ev arkadaşı çekildi ama şapka yerine dönmedi")
+
+
+## Durakların dibine eşya konmamış; ev arkadaşı her geldiğinde onu tekmelemesin.
+func test_nothing_lies_where_the_housemate_stands() -> void:
+	var house := _house()
+	await wait(0.1)
+	var feet := CylinderShape3D.new()
+	feet.radius = 0.19
+	feet.height = 0.30
+	for room: StringName in house.rooms:
+		for spot: Spot in house.rooms[room].get_node("Spots").get_children():
+			if spot.seat_height > 0.0:
+				continue
+			var ask := PhysicsShapeQueryParameters3D.new()
+			ask.shape = feet
+			ask.transform.origin = spot.global_position + Vector3.UP * 0.18
+			ask.collision_mask = Layers.ITEM
+			for hit in house.get_world_3d().direct_space_state.intersect_shape(ask, 4):
+				check(false, "%s odasında %s durağının dibinde %s var" % [room, spot.name, hit.collider.name])
+
+
 ## Kedi başka odadayken dağınık oda kendiliğinden toplanır.
 func test_unseen_mess_is_tidied() -> void:
 	var house := _house()
@@ -64,7 +105,7 @@ func test_unseen_mess_is_tidied() -> void:
 func test_nine_can_walk_to_every_spot() -> void:
 	var house := _house()
 	await wait(0.1)
-	var start := Vector3(4.0, 0.0, 1.5)
+	var start := Vector3(4.625, 0.0, 1.5)
 	var count := 0
 	for room: StringName in house.rooms:
 		for spot: Spot in house.rooms[room].get_node("Spots").get_children():
@@ -81,9 +122,8 @@ func test_every_room_has_what_the_story_needs() -> void:
 	var house := _house()
 	for one: Dictionary in Story.CHAPTERS:
 		check(house.rooms[one.room].has_node("Marks/Lokma"), "%s odasında fanusun yeri yok" % one.room)
-		for id: StringName in one.missions + [one.key, one.mini]:
-			if id != &"":
-				check(ResourceLoader.exists(Story.FOLDER % [one.room, id]), "%s görevinin betiği yok" % id)
+		for id: StringName in one.missions + one.minis + [one.key]:
+			check(ResourceLoader.exists(Story.FOLDER % [one.room, id]), "%s görevinin betiği yok" % id)
 	var buttons := 0
 	for room: StringName in house.rooms:
 		if house.rooms[room].has_node("Buttons"):
@@ -121,13 +161,30 @@ func test_cat_can_climb_the_furniture() -> void:
 	var cat: Cat = (load(CAT) as PackedScene).instantiate()
 	world.add_child(cat)
 	var hops := {
-		"yemek masası": [Vector3(-1.10, 0, 0.35), Vector3(-1.70, 0.75, -0.55), 0.5],
-		"konsol": [Vector3(-2.00, 0, 1.20), Vector3(-2.68, 0.82, 1.20), 0.5],
-		"kanepe": [Vector3(0.70, 0, 0.30), Vector3(0.30, 0.42, 0.70), 0.3],
-		"sehpa": [Vector3(0.95, 0, 0.10), Vector3(1.28, 0.42, 0.95), 0.2],
-		"mutfak masası": [Vector3(0.0, 0, -3.15), Vector3(0.0, 0.75, -4.3), 0.5],
-		"yatak": [Vector3(5.9, 0, 0.9), Vector3(6.75, 0.55, 0.9), 0.3],
+		"yemek masası": [Vector3(-0.90, 0, 0.05), Vector3(-1.50, 0.75, -0.85), 0.5],
+		"konsol": [Vector3(-3.02, 0, 2.02), Vector3(-3.70, 0.82, 2.02), 0.5],
+		"kanepe": [Vector3(1.05, 0, 0.85), Vector3(0.65, 0.42, 1.25), 0.3],
+		"sehpa": [Vector3(1.27, 0, 0.61), Vector3(1.60, 0.42, 1.46), 0.2],
+		"mutfak masası": [Vector3(0.0, 0, -4.30), Vector3(0.0, 0.75, -5.45), 0.5],
+		"yatak": [Vector3(7.12, 0, 1.15), Vector3(7.95, 0.55, 1.15), 0.3],
 	}
 	for name: String in hops:
 		var hop: Array = hops[name]
 		check(await _jump_between(house, cat, hop[0], hop[1], hop[2]), "kedi çıkamadı: %s (%s)" % [name, cat.global_position])
+
+
+## Holün karşısında, iki açık kapıdan görünen odanın ışığı da yanar.
+func test_a_room_seen_across_the_hall_is_lit() -> void:
+	var house := _house()
+	var salon := 1 << House.NAMES.find(&"salon")
+	var bedroom := 1 << House.NAMES.find(&"yatak")
+	var by_the_door := Vector3(6.5, 0.27, 1.3)
+	house.light_for(by_the_door)
+	check(not house.daylight._seen & salon, "kapı kapalıyken salonun ışığı yanıyor")
+	house.open_room(&"yatak", true)
+	house.light_for(by_the_door)
+	check(house.daylight._seen & salon, "yatak odasının kapısından bakınca salon karanlık")
+	house.light_for(Vector3(6.2, 0.27, -1.8))
+	check(not house.daylight._seen & salon, "salon görünmediği hâlde ışığı yanıyor")
+	house.light_for(Vector3(2.0, 0.27, -0.2))
+	check(house.daylight._seen & bedroom, "salondan bakınca yatak odası karanlık")

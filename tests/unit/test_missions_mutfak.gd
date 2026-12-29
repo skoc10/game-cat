@@ -47,7 +47,7 @@ func test_kapak_pans_are_within_reach() -> void:
 	for path in house.paths_in("mutfak/Askidakiler"):
 		var pan := house.item(path)
 		var x := pan.center().x
-		await stand(Vector3(x, 0.93, -6.02), pan.center())
+		await stand(Vector3(x, 0.93, near(&"mutfak", "TavaAskisi", Vector3(0, 0, 0.315)).z), pan.center())
 		await swat(pan.center())
 		await wait(0.3)
 		check(house.item(path) == null or not house.item(path).hung, "%s tezgâhtan devrilemedi (uzaklık %.2f)" % [path, pan.center().distance_to(cat.eye_position()) if is_instance_valid(pan) else 0.0])
@@ -57,7 +57,7 @@ func test_sut_is_poured_into_the_bowl() -> void:
 	await open_house([&"mutfak"])
 	story.give(&"sut")
 	var jug := house.item("mutfak/SutSurahisi")
-	await stand(Vector3(-0.76, 0.75, -4.02), jug.center())
+	await stand(near(&"mutfak", "Masa", Vector3(-0.21, 0.75, 0.18)), jug.center())
 	send("paw", true)
 	await wait(0.4)
 	for i in 240:
@@ -90,7 +90,7 @@ func test_un_ghost_scares_nine() -> void:
 	nine.ask(self, &"mutfak", "Look")
 	await nine_settles()
 	var sack := house.item("mutfak/UnCuvali")
-	cat.place(Vector3(1.55, 0.01, -5.25))
+	cat.place(Vector3(sack.global_position.x, 0.01, sack.global_position.z + 0.88))
 	sack.apply_central_impulse(Vector3(0, 0.4, 1.9) * sack.mass)
 	await wait(1.4)
 	check(cat.is_floury(), "un çuvalı düştü ama kedi beyazlamadı: çuval %s" % sack.center())
@@ -125,7 +125,7 @@ func test_kruvasan_goes_to_the_cushion() -> void:
 	await nine_settles()
 	# Nine bakarken ağzında kruvasanla önünde durursa geri alınır.
 	var bun := house.item("mutfak/Kruvasan1")
-	cat.place(Vector3(0.55, 0.01, -3.25))
+	cat.place(nine.global_position + Vector3(-0.80, 0.01, 0.40))
 	await take(bun)
 	var retried := [0]
 	story.mission_retried.connect(func(_mission: Mission) -> void: retried[0] += 1)
@@ -135,7 +135,7 @@ func test_kruvasan_goes_to_the_cushion() -> void:
 	nine.release(self)
 	for n in 3:
 		bun = house.item("mutfak/Kruvasan%d" % (n + 1))
-		cat.place(Vector3(-0.85 + 0.2 * n, 0.01, 1.62))
+		cat.place(house.home_of("salon/KediMinderi").origin + Vector3(-0.23 + 0.2 * n, 0.01, 0.32))
 		await take(bun)
 		cat.mouth.drop()
 		await wait(0.6)
@@ -156,8 +156,8 @@ func test_recel_leaves_thirty_prints() -> void:
 	cat.place(Vector3(at.x + 0.6, 0.01, at.z + 0.1))
 	for lap in 8:
 		await walk_to(at, 3.0)
-		await walk_to(Vector3(1.6, 0, -5.2), 4.0)
-		await walk_to(Vector3(1.6, 0, -4.6), 3.0)
+		await walk_to(Vector3(1.7, 0, -6.6), 4.0)
+		await walk_to(Vector3(1.7, 0, -6.0), 3.0)
 		if ended(&"recel"):
 			break
 	check(ended(&"recel"), "dolaştı ama otuz iz çıkmadı: %s" % (story.active[0].score() if story.active else ""))
@@ -174,18 +174,24 @@ func test_raf_key_falls_out_of_the_jar() -> void:
 	check(key != null, "kavanoz kırılmadı")
 	if key == null:
 		return
-	await stand(key.item.global_position + Vector3(0.0, 0.0, 0.32), key.item.center())
-	await tap("bite", 0.05)
-	await wait(0.2)
+	# Anahtarın önünde bir kırık durabilir; oyuncu gibi öbür yanlarından da denenir.
+	for k in 4:
+		await stand(key.item.global_position + Vector3(0.0, 0.0, 0.32).rotated(Vector3.UP, k * TAU / 4.0), key.item.center())
+		await tap("bite", 0.05)
+		await wait(0.2)
+		if ended(&"raf"):
+			break
+		if cat.mouth.item:
+			await tap("bite", 0.05)
 	check(ended(&"raf"), "anahtar alındı ama görev bitmedi")
 
 
 ## En üst rafa zıplayarak çıkılabiliyor mu?
 func test_raf_can_be_climbed() -> void:
 	await open_house([&"mutfak"])
-	cat.place(Vector3(1.55, 0.89, -6.0))
+	cat.place(near(&"mutfak", "EnUstRaf", Vector3(-0.43, -1.13, 0.40)))
 	for i in 4:
-		await _hop(Vector3(2.30, 2.02, -6.31), 0.5)
+		await _hop(near(&"mutfak", "EnUstRaf", Vector3(0.32, 0.0, 0.0)), 0.5)
 		if cat.global_position.y > 1.99:
 			break
 	between(cat.global_position.y, 1.99, 2.08, "en üst rafa çıkınca yükseklik (yer %s)" % cat.global_position)
@@ -215,7 +221,7 @@ func test_bowling_counts_thrown_apples_only() -> void:
 	var throws := 0
 	while not ended(&"bowling") and throws < 14:
 		var apple: Item = mission._apples[throws % 3]
-		cat.place(Vector3(4.0 + 0.05 * sin(throws * 2.0), 0.01, -2.2))
+		cat.place(mission.START + Vector3(0.05 * sin(throws * 2.0), 0.01, -0.25))
 		var standing: Array = mission._pins.filter(func(pin: Item) -> bool: return is_instance_valid(pin) and pin.global_basis.y.y > 0.75)
 		aim(Vector3(standing[0].global_position.x, 0.40, standing[0].global_position.z))
 		cat.mouth.grab(apple)

@@ -8,6 +8,9 @@ const SCREEN := Vector2i(300, 246)
 ## Ekranın saat üstündeki yeri ve ölçüsü (metre).
 const PLACE := Vector3(0.0, 0.0353, 0.045)
 const SIZE := Vector2(0.0358, 0.0294)
+## Ekranın zemini; görev gelince saat titrerken öteki renkle yanıp söner.
+const PAPER := Color(1.0, 0.90, 0.94)
+const FLASH := Color(1.0, 0.66, 0.78)
 
 var _view: SubViewport
 var _title: Label
@@ -35,7 +38,8 @@ func _ready() -> void:
 	var glass := StandardMaterial3D.new()
 	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glass.albedo_texture = _view.get_texture()
-	glass.albedo_color = Color(0.92, 0.92, 0.92)
+	# Pastel ekran odanın ışığında grileşmesin.
+	glass.albedo_color = Color(1.22, 1.18, 1.20)
 	glass.disable_fog = true
 	quad.material_override = glass
 	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -55,28 +59,25 @@ func _build_screen() -> void:
 	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(_view)
 	_back = ColorRect.new()
-	_back.color = Color(0.10, 0.17, 0.18)
+	_back.color = PAPER
 	_back.size = SCREEN
 	_view.add_child(_back)
-	_clock = _label(Vector2(14, 6), 26, Color(0.65, 0.80, 0.78), 160)
-	_pages = _label(Vector2(150, 6), 26, Color(0.65, 0.80, 0.78), 136)
+	_clock = _label(Vector2(14, 6), 26, Color(Ui.INK, 0.7), 160)
+	_pages = _label(Vector2(150, 6), 26, Color(Ui.INK, 0.7), 136)
 	_pages.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_title = _label(Vector2(12, 38), 27, Color(0.98, 0.80, 0.40), 276)
-	_task = _label(Vector2(12, 72), 31, Color(1.0, 0.98, 0.93), 276)
+	_title = _label(Vector2(12, 38), 27, Ui.ROSE.lerp(Ui.INK, 0.30), 276)
+	_task = _label(Vector2(12, 72), 31, Ui.INK, 276)
 	_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_task.size.y = 122
 	_task.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_task.add_theme_constant_override("line_spacing", -4)
-	_score = _label(Vector2(12, 196), 36, Color(1.0, 0.98, 0.93), 276)
+	_score = _label(Vector2(12, 196), 36, Ui.INK, 276)
 	_bar = ProgressBar.new()
 	_bar.show_percentage = false
 	_bar.position = Vector2(106, 212)
 	_bar.size = Vector2(178, 18)
-	for part: Array in [["background", Color(0.25, 0.36, 0.37)], ["fill", Color(0.98, 0.75, 0.32)]]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = part[1]
-		style.set_corner_radius_all(9)
-		_bar.add_theme_stylebox_override(part[0], style)
+	_bar.add_theme_stylebox_override("background", UiStyle.box(Ui.MILK, 9))
+	_bar.add_theme_stylebox_override("fill", UiStyle.box(Ui.ROSE, 9))
 	_view.add_child(_bar)
 
 
@@ -143,5 +144,5 @@ func _process(delta: float) -> void:
 	# Titreşim saatte görülür, elde hissedilir.
 	var shake := 0.0011 * _buzz
 	_model.position = Vector3(randf_range(-shake, shake), randf_range(0.0, shake), randf_range(-shake, shake))
-	_back.color = Color(0.10, 0.17, 0.18).lerp(Color(0.26, 0.52, 0.52), 0.5 + 0.5 * sin(_buzz * 40.0)) if _buzz > 0.0 else Color(0.10, 0.17, 0.18)
+	_back.color = PAPER.lerp(FLASH, 0.5 + 0.5 * sin(_buzz * 40.0)) if _buzz > 0.0 else PAPER
 	_redraw()

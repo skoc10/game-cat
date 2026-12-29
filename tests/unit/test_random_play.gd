@@ -6,9 +6,9 @@ extends HouseCase
 
 const HOLDABLE: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"sneak", &"jump", &"paw", &"bite"]
 ## Kedi pencere denizliğine de çıkabilir; cam, duvar çizgisinin 17 cm dışındadır.
-const INSIDE := AABB(Vector3(-3.17, -0.05, -6.67), Vector3(12.34, 2.8, 9.34))
+const SILL := 0.17
 ## Kedi bu kadar sonra başka bir odada belirir (saniye).
-const MOVE_EVERY := 12.0
+const MOVE_EVERY := 10.0
 
 
 func test_random_play_in_the_whole_house() -> void:
@@ -39,15 +39,16 @@ func _play(number: int) -> void:
 	var fastest_name := ""
 	var walked := 0.0
 	var last := cat.global_position
-	var count := {"touch": 0, "break": 0, "caught": 0}
+	var count := {"touch": 0, "break": 0, "angry": 0, "caught": 0}
 	var watched := {}
 	var goal: Variant = null
 	var tapped := &""
 	cat.paws.swatted.connect(func(_body: RigidBody3D) -> void: count.touch += 1)
 	cat.paws.pushed.connect(func() -> void: count.touch += 1)
 	cat.mouth.grabbed.connect(func(_item: Item) -> void: count.touch += 1)
+	nine.state_changed.connect(func(state: StringName) -> void: count.angry += int(state == Nine.ANGRY))
 	nine.caught.connect(func(_who: Cat) -> void: count.caught += 1)
-	var rooms: Array[StringName] = [&"salon", &"mutfak", &"hol", &"banyo", &"yatak"]
+	var rooms: Array[StringName] = [&"kedi", &"salon", &"mutfak", &"hol", &"banyo", &"yatak"]
 
 	for step in roundi(seconds * 10.0):
 		if step % roundi(MOVE_EVERY * 10.0) == 0 and cat.holder == null and not house.is_cat_locked_in():
@@ -87,21 +88,25 @@ func _play(number: int) -> void:
 		walked += minf(cat.global_position.distance_to(last), 1.0)
 		last = cat.global_position
 		highest = maxf(highest, cat.global_position.y)
-		if not INSIDE.has_point(cat.global_position) or not cat.global_position.is_finite():
+		if not _is_inside(cat.global_position, SILL) or not cat.global_position.is_finite():
 			check(false, "%.1f. saniyede kedi evden çıktı: %s" % [step / 10.0, cat.global_position])
 			return
 		for item in house.items():
 			if not watched.has(item):
 				watched[item] = true
 				item.broken.connect(func(_item: Item) -> void: count["break"] += 1)
-			if not INSIDE.grow(0.20).has_point(item.global_position):
+			if not _is_inside(item.global_position, SILL + 0.20):
 				check(false, "%.1f. saniyede %s evden çıktı: %s" % [step / 10.0, item.name, item.global_position])
 				return
 			if item.linear_velocity.length() > fastest:
 				fastest = item.linear_velocity.length()
 				fastest_name = "%s (%.1f. saniyede %s; kedi %s, Nine %s, %s)" % [item.name, step / 10.0, item.global_position, cat.global_position, nine.global_position, nine.state]
-	print("         rastgele oyun: %.0f sn, %.0f m yol, %d dokunuş, %d eşya kırıldı, %d kez yakalandı, en yüksek %.2f m, en hızlı eşya %s %.1f m/sn" % [
-			seconds, walked, count.touch, count["break"], count.caught, highest, fastest_name, fastest])
+	print("         rastgele oyun: %.0f sn, %.0f m yol, %d dokunuş, %d eşya kırıldı, %d kez kızdırdı, %d kez yakalandı, en yüksek %.2f m, en hızlı eşya %s %.1f m/sn" % [
+			seconds, walked, count.touch, count["break"], count.angry, count.caught, highest, fastest_name, fastest])
 	check(walked > seconds * 0.3, "kedi neredeyse hiç yürümedi: %.1f m" % walked)
 	check(count.touch > seconds * 0.1, "kedi eşyalara pek dokunamadı: %d kez" % count.touch)
 	check(fastest < 16.0, "bir eşya fırladı: %s %.1f m/sn" % [fastest_name, fastest])
+
+
+func _is_inside(at: Vector3, margin: float) -> bool:
+	return Plan.is_inside(at, margin) and at.y > -0.05 - margin * 0.5 and at.y < Plan.HEIGHT + 0.05

@@ -48,10 +48,22 @@ SOUNDS = {
     "mirilti": "Kedi mırlaması", "tisla": "Kedi tıslaması", "yala": "Kedi yalanması", "nine_konus": "Nine konuşma hecesi",
     "nine_hmm": "Nine düşünüyor", "nine_sasir": "Nine şaşırıyor", "nine_kizgin": "Nine söyleniyor", "nine_gul": "Nine kıkırdıyor",
     "nine_horla": "Nine horluyor", "nine_mirilda": "Nine ezgi mırıldanıyor", "nine_adim": "Nine terlik adımı",
-    "lokma_konus": "Lokma konuşma hecesi", "lokma_panik": "Lokma telaşlanıyor", "kabarcik": "Kabarcık",
+    "lokma_konus": "Lokma konuşma hecesi", "lokma_panik": "Lokma telaşlanıyor", "kabarcik": "Kabarcık", "nine_hapsu": "Nine hapşırıyor",
+    "mina_konus": "Mina konuşma hecesi", "mina_hmm": "Mina düşünüyor", "mina_sasir": "Mina şaşırıyor", "mina_kizgin": "Mina söyleniyor",
+    "mina_gul": "Mina kıkırdıyor", "mina_horla": "Mina horluyor", "mina_mirilda": "Mina ezgi mırıldanıyor", "mina_adim": "Mina terlik adımı",
+    "mina_hapsu": "Mina hapşırıyor",
+    "basla": "Oyun başladı akoru", "bitti": "Süre bitti çınlaması", "say": "Geri sayım", "dogru": "Doğru", "yanlis": "Yanlış", "yildiz": "Yıldız toplama",
+    "kombo": "Kombo çınlaması", "odul": "Ödül", "bildirim": "Dizüstü bildirimi", "bayrak": "Bayrak", "blender": "Blender", "boya": "Boyalı pati",
+    "buzdolabi_ac": "Buzdolabı açılıyor", "buzdolabi_kapan": "Buzdolabı kapanıyor", "camasir_don": "Çamaşır makinesi dönüyor", "can": "Altın çan",
+    "domino": "Domino taşı", "hamur": "Hamura basan pati", "kapak_pat": "Kapak fırlıyor", "kazima": "Kazı kazan tırnağı", "kilic": "Pati savuran kılıç",
+    "klavye": "Klavye tuşu", "kopuk_makinesi": "Köpük makinesi", "kurma": "Kurma kolu", "kurutma": "Saç kurutma makinesi", "kutu_otur": "Karton kutuya oturma",
+    "macun": "Diş macunu", "mektup": "Mektup", "meyve": "Dilimlenen meyve", "misir_makinesi": "Mısır makinesi", "misir_pat": "Patlayan mısır",
+    "miyav_nota": "Şarkı söyleyen kedi", "muzik_kutusu": "Müzik kutusu", "pence_kapan": "Pençe kapanıyor", "pence_motor": "Pençe motoru",
+    "piyano": "Oyuncak piyano", "robot": "Robot süpürgenin selamı", "robot_motor": "Robot süpürge motoru", "ruzgar": "Rüzgâr", "semsiye": "Açılan şemsiye",
+    "teker": "Koşu tekeri", "terazi": "Baskül", "top_havuzu": "Top havuzu", "toz_tavsani": "Toz tavşanı", "trambolin": "Trambolin",
 }
 
-MUSIC = {"ev": "Ev müziği", "kovalama": "Kovalama müziği", "gece": "Gece ninnisi", "menu": "Menü müziği", "final": "Kutlama müziği",
+MUSIC = {"karaoke": "Karaoke şarkısı", "ev": "Ev müziği", "kovalama": "Kovalama müziği", "gece": "Gece ninnisi", "menu": "Menü müziği", "final": "Kutlama müziği",
          "mini": "Mini oyun müziği", "opening": "Yağmurlu gece açılış müziği", "dongu": "Müziklerin döngü noktaları"}
 
 COSTUMES = {"asci": "aşçı şapkası", "atki": "örgü atkı", "bere": "ponponlu bere", "cicek": "çiçek tacı", "denizci": "denizci kepi",
@@ -59,6 +71,23 @@ COSTUMES = {"asci": "aşçı şapkası", "atki": "örgü atkı", "bere": "ponpon
             "kalp": "kalpli gözlük", "kazak": "kazak", "kol": "birinci şahıstaki pati için kol", "papyon": "papyon", "parti": "parti külahı",
             "pelerin": "pelerin", "tac": "altın taç", "tasma": "çıngıraklı tasma", "tisort": "çizgili tişört", "yagmurluk": "yağmurluk",
             "yelek": "yelek", "yuvarlak": "yuvarlak gözlük"}
+
+# make_cat_costumes.py'nin ürettikleri; sonunda _pati olanlar birinci şahıstaki patiye giyilen eşleridir
+KAWAII = {"tavsan_bere": "tavşan kulaklı bere", "ayicik_baslik": "ayıcık başlığı", "cilek_sapka": "çilek şapka", "kurbaga_sapka": "kurbağa şapka",
+          "mantar_sapka": "mantar şapka", "melek_halesi": "melek halesi", "tek_boynuz": "tek boynuz", "ari_anteni": "arı antenleri",
+          "cadi_sapkasi": "yıldızlı cadı şapkası", "kocaman_fiyonk": "kocaman fiyonk", "kedi_kulaklik": "kedi kulaklık", "civciv": "başta oturan civciv",
+          "mandalina": "mandalina", "uyku_basligi": "uyku başlığı", "deniz_taci": "deniz kabuğu tacı", "cingirakli_kurdele": "çıngıraklı kurdele",
+          "bulut_yaka": "bulut yaka", "dantel_yaka": "dantel yaka", "kalp_madalyon": "kalp madalyon", "cicek_kolye": "çiçek kolye",
+          "balik_kunye": "balık künyeli tasma", "ponpon_atki": "ponponlu atkı", "cilek_mendil": "çilekli mendil", "ari_kostumu": "arı kostümü",
+          "cilek_tulumu": "çilek tulumu", "tavsan_hoodie": "tavşan kapüşonlu", "dinozor": "dinozor tulumu", "yildizli_pijama": "yıldızlı pijama",
+          "denizci_ustlugu": "denizci üstlüğü", "kalpli_kazak": "kalpli kazak", "gokkusagi_kazak": "gökkuşağı kazak", "tutu": "fırfırlı tütü",
+          "panda_tulumu": "panda tulumu", "astronot": "astronot kıyafeti", "kelebek_yelek": "kelebekli yelek", "yagmur_bulutu": "yağmur bulutu",
+          "tombul_kalp_gozluk": "tombul kalp gözlük", "yildiz_gozluk": "yıldız gözlük", "cicek_gozluk": "çiçek gözlük",
+          "kedi_gozu_gozluk": "kedi gözü gözlük", "pembe_yuvarlak_gozluk": "pembe yuvarlak gözlük", "piksel_gozluk": "piksel gözlük",
+          "melek_kanadi": "melek kanadı", "peri_kanadi": "peri kanadı", "yarasa_kanadi": "yarasa kanadı", "sirt_cantasi": "kedili sırt çantası",
+          "cilek_canta": "çilek çanta", "roket": "roket", "kuyruk_fiyongu": "kuyruk fiyongu", "kuyruk_cingiragi": "kuyruk çıngırağı",
+          "kuyruk_cicegi": "kuyruk çiçeği", "yildiz_halka": "yıldızlı halka", "cizgili_corap": "çizgili çorap", "pembe_patik": "tavşanlı patik",
+          "ay_yildiz_corap": "ay yıldızlı çorap", "yagmur_botu": "ördekli yağmur botu", "eldiven": "örgü eldiven"}
 
 # Dosya adında Türkçe harfi eksik kalan sözcükler
 WORDS = dict(pair.split(":") for pair in """
@@ -72,6 +101,10 @@ ordek:ördek orgu:örgü parilti:parıltı parti:parti pati:pati piyon:piyon raf
 sandik:sandık sapka:şapka sarkac:sarkaç satranc:satranç sepeti:sepeti semsiye:şemsiye semsiyelik:şemsiyelik sise:şişe siva:sıva su:su sunger:sünger supurge:süpürge surahi:sürahi sut:süt
 tabagi:tabağı tahtasi:tahtası tasima:taşıma tezgah:tezgâh tirnak:tırnak&izi top:top tuy:tüy tuvalet:tuvalet unlem:ünlem un:un cim:çim cuvali:çuvalı yastik:yastık yildiz:yıldız
 yumurta:yumurta yuvarlak:yuvarlak izi:izi soru:soru&işareti kasalar:kapı&kasaları cephe:evin&dışı bahce:bahçe avize:tavan&lambası fanus:fanus lokma:Lokma
+aci:acı agaci:ağacı asili:asılı baskul:baskül cadir:çadır calisma:çalışma cani:çanı cantasi:çantası cark:çarkı cilek:çilek diregi:direği dizisi:dizisi egik:eğik
+fanusu:fanusu isik:ışık isikli:ışıklı jole:jöle kaktus:kaktüs kazi:kazı koltugu:koltuğu kopru:köprü kucuk:küçük kulaklik:kulaklık kurbaga:kurbağa misir:mısır
+muzik:müzik pelus:peluş pence:pençe pinari:pınarı salatalik:salatalık sato:şato tavsan:tavşan tavsani:tavşanı tirmalama:tırmalama tuneli:tüneli tusu:tuşu tuylu:tüylü
+yari:yarısı yuvasi:yuvası ufuk:uzaktaki&tepeler&ve&gök
 """.split())
 PLAIN = set("""
 abajur anahtar asma ayna banyo battaniye bavul bot baloncuk balonlar bardak dergi domates ekmek elma ev evi fil flama foto gemi gizli gramofon havlu hediye hol
@@ -79,6 +112,9 @@ kale kalp kanepe kapak kapkek kar kasnak kavanoz kesme kilitli kilit kitap kol k
 makyaj mama manzara masa mektup meyve minder mutfak muz nokta nota oda oklava oyuncak at parke paspas pasta perde peynir plak porselen portakal
 puf radyo raf sabun saat saati salon sandalye sehpa sepet serili soba tablo tahta takvim tava televizyon telefon tencere teneke terlik tost tutacak tuzluk uzun vazo vezir yatak
 yolluk yumak dolap portmanto tabak
+ahtapot ananas atari ay balerin balon basamak bayrak biber bitki blender bornoz boya bulut cep civciv dev dizi domino dondurma donut fare fon hamak havuz havuzu hayvan
+ipi karabiber karaoke karpuz karton kazan kek kolu kraker laptop macunu madalya mantar mikrofon mikser minderi neon oje okul olta orta oyun oyuncu panda para penguen
+piyano posta poster robot sahnesi salata sosis tabure tane tanesi tavan tekeri telefonu tepsisi topu toz trambolin tuval uzay yapboz yarasa zilli
 """.split())
 
 
@@ -107,23 +143,27 @@ def ours(name, made_by):
     return "Proje", "OZGUN", "", f"tools/blender/{made_by} betiğiyle üretildi"
 
 
-def row(path, made, more_sounds):
+def row(path, made, sounds):
     name, stem = path.relative_to(ASSETS).as_posix(), path.stem
     folder = name.split("/")[0]
     if folder == "audio":
         if stem in RECORDED:
             label, page = RECORDED[stem]
             return name, label, "Joseph Sardin", "CC0-1.0", SITE + page, "kırpıldı, ses düzeyi eşitlendi"
-        base, number = re.fullmatch(r"(.+?)_(\d+)", stem).groups()
-        script = "make_more_sounds.py" if re.search(rf'"{base}"', more_sounds) else "make_sounds.py"
-        return name, f"{SOUNDS[base]} {number}", *ours(name, script)
+        base, number = re.fullmatch(r"(.+?)(?:_(\d+))?", stem).groups()
+        script = next((one for one, text in sounds.items() if re.search(rf'"{base}"', text)), "make_sounds.py")
+        return name, SOUNDS[base] + (f" {number}" if number else ""), *ours(name, script)
     if folder == "music":
-        return name, MUSIC[stem], *ours(name, "make_music.py")
+        return name, MUSIC[stem], *ours(name, "make_karaoke.py" if stem == "karaoke" else "make_music.py")
     if folder == "nine":
-        return name, "Pamuk Nine", *ours(name, "make_nine.py")
+        return name, {"nine": "Pamuk Nine", "kiz": "Mina", "toka": "Mina'nın saç tokası"}[stem], *ours(name, "make_nine.py" if stem == "nine" else "make_girl.py")
     if folder == "cat":
         if stem.startswith("kostum_"):
-            return name, "Kedi kostümü: " + COSTUMES[stem.removeprefix("kostum_")], *ours(name, "make_cat_body.py")
+            part = stem.removeprefix("kostum_")
+            if part in COSTUMES:
+                return name, "Kedi kostümü: " + COSTUMES[part], *ours(name, "make_cat_body.py")
+            paw = " (birinci şahıstaki pati)" if part.endswith("_pati") else ""
+            return name, f"Kedi kostümü: {KAWAII[part.removesuffix('_pati')]}{paw}", *ours(name, "make_cat_costumes.py")
         return name, {"pati": "Kedi patisi", "govde": "Kedinin bütün gövdesi"}[stem], *ours(name, {"pati": "make_cat.py", "govde": "make_cat_body.py"}[stem])
     if folder == "props":
         base = stem.removesuffix("_parcalar")
@@ -146,13 +186,14 @@ def row(path, made, more_sounds):
 
 def main():
     made = makers()
-    more_sounds = (SCRIPTS / "make_more_sounds.py").read_text(encoding="utf-8")
+    # Ses adı -> betiği; aynı ad iki betikte geçerse sonradan yazılan geçerlidir.
+    sounds = {name: (SCRIPTS / name).read_text(encoding="utf-8") for name in ("make_toy_sounds.py", "make_more_sounds.py")}
     rows, unknown = [], []
     for path in sorted(ASSETS.rglob("*")):
         if not path.is_file() or path.suffix == ".import" or path.name in {"KAYNAKLAR.csv", ".DS_Store", ".gdignore"}:
             continue
         try:
-            rows.append(row(path, made, more_sounds))
+            rows.append(row(path, made, sounds))
         except (KeyError, AttributeError) as error:
             unknown.append(f"{path.relative_to(ASSETS)}: adı bilinmiyor ({error})")
     if unknown:

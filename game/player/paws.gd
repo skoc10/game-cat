@@ -5,6 +5,8 @@ extends Node3D
 ## Kısa basış: pati atar. Basılı tutma: kamera durur, fare patiyi gezdirir ve eşyayı yavaşça iter.
 
 signal swatted(body: RigidBody3D)
+## Vuruşun değdiği an; pati boşa gitse de gelir.
+signal swung
 signal pushed
 ## Duvara, mobilyaya ya da Nine'ye vurdu.
 signal struck(body: CollisionObject3D, at: Vector3, normal: Vector3)
@@ -58,10 +60,8 @@ var _watch_time := 0.0
 
 var watch: Watch
 
-const SLEEVE := "res://assets/cat/kostum_kol.glb"
-
 var _furs: Array[MultiMeshInstance3D] = []
-var _sleeves: Array[Node3D] = []
+var _coats: Array[PawCoat] = []
 
 @onready var _cat: Cat = owner
 @onready var _camera: Camera3D = get_parent()
@@ -72,11 +72,9 @@ var _sleeves: Array[Node3D] = []
 
 
 func _ready() -> void:
-	for arm in _arms:
-		_furs.append(Fur.grow(arm.find_child("kurk")))
-		var sleeve := (load(SLEEVE) as PackedScene).instantiate()
-		arm.add_child(sleeve)
-		_sleeves.append(sleeve)
+	for i in 2:
+		_furs.append(Fur.grow(_arms[i].find_child("kurk")))
+		_coats.append(PawCoat.new(_arms[i], _furs[i], 1 - 2 * i))
 	watch = Watch.new()
 	_arms[1].add_child(watch)
 	# Aynada ve fotoğrafta havada duran patiler görünmesin.
@@ -116,19 +114,18 @@ func hide_watch() -> void:
 	_watch_time = 0.0
 
 
-## Patiler kedinin tüyünün rengini alır; kazak giydiyse kolu bileğe kadar iner.
+## Patiler dolapta seçilen tüyü, kolu ve çorabı giyer.
 func wear(look: CatLook) -> void:
-	var colors := look.paw_colors()
+	for coat in _coats:
+		coat.wear(look)
+
+
+## Tüylerin kabarma payı (0-1).
+func set_fluff(amount: float) -> void:
 	for fur in _furs:
 		var paint := fur.material_override as ShaderMaterial
-		for name: String in ["base_color", "stripe_color", "sock_color", "sock_end", "stripes"]:
-			# Tabloda olmayan ayar gölgelendiricinin kendi değerine döner.
-			paint.set_shader_parameter(name, colors.get(name))
-	var cloth: Variant = look.sleeve_color()
-	for sleeve in _sleeves:
-		sleeve.visible = cloth != null
-		if cloth != null:
-			Tint.apply(sleeve, cloth)
+		paint.set_shader_parameter("fur_length", lerpf(0.0065, 0.0165, amount))
+		paint.set_shader_parameter("toe_fur", lerpf(0.30, 0.55, amount))
 
 
 ## Patilerin una bulanma payı (0-1).
@@ -191,6 +188,7 @@ func _start_swat() -> void:
 ## Patinin değdiği an: hafif eşya uçar, ağır eşya kımıldar.
 func _strike() -> void:
 	_struck = true
+	swung.emit()
 	var body := _reach.target()
 	var forward := -_camera.global_basis.z.slide(Vector3.UP).normalized()
 	var across := -_camera.global_basis.x * _side

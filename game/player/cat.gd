@@ -7,6 +7,8 @@ signal jumped
 signal leaped
 signal landed(speed: float)
 signal meowed
+## Ağzında açık şemsiyeyle bu kadar süzülüp yere indi (saniye).
+signal glided(seconds: float)
 ## Görevde başına bir şapka geçti; ad boşsa çıktı.
 signal hat_changed(model: StringName, tint: Color)
 
@@ -64,6 +66,8 @@ const BODY_BACK := 0.135
 const SIT_AFTER := 5.0
 ## Una bulanan kedi bu kadar beyaz kalır (saniye).
 const FLOUR_SECONDS := 40.0
+## Açık şemsiyeyle bundan hızlı düşülmez (metre/saniye).
+const GLIDE := 0.62
 
 ## Pati uzanırken fareyi pati kullanır, kamera dönmez.
 var look_locked := false
@@ -76,6 +80,13 @@ var holder: Node3D
 var frozen := false
 ## Islak ve sabunlu yerde kayar: 1 normal, 0 hiç tutunamaz.
 var footing := 1.0
+## Arka ayakları üstünde dikilince göz bu kadar yükselir (metre).
+var rear := 0.0
+## Koşu tekerinde: tuşlar kediyi götürmez, altındaki zemini kaydırır; patiler treadmill hızıyla koşar (metre/saniye).
+var riding := false
+var treadmill := 0.0
+## Karaokede: miyav daha sık çıkar, sesini şarkıya göre görev çalar.
+var singing := false
 
 var _air_time := 0.0
 var _jump_buffer := 0.0
@@ -95,6 +106,7 @@ var _dip := 0.0
 var _dip_velocity := 0.0
 var _run_amount := 0.0
 var _flour := 0.0
+var _glide := 0.0
 var _brim: Node3D
 var _purr: AudioStreamPlayer3D
 var _still := 0.0
@@ -139,8 +151,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("jump"):
 		_jump_buffer = JUMP_BUFFER
 	elif event.is_action_pressed("meow") and _meow_wait <= 0.0:
-		_meow_wait = 0.45
-		Sfx.play(&"miyav", camera.to_global(Vector3(0, -0.05, -0.1)), -4.0, 1.05)
+		_meow_wait = 0.12 if singing else 0.45
+		if not singing:
+			Sfx.play(&"miyav", camera.to_global(Vector3(0, -0.05, -0.1)), -4.0, 1.05)
 		meowed.emit()
 
 
@@ -221,6 +234,12 @@ func cover_in_flour(seconds := FLOUR_SECONDS) -> void:
 		paws.set_flour(1.0)
 		body.set_flour(1.0)
 	_flour = seconds
+
+
+## Tüyleri fön yemiş gibi kabarır (0-1); bir süre sonra kendiliğinden iner.
+func fluff_up(amount: float) -> void:
+	paws.set_fluff(amount)
+	body.set_fluff(amount)
 
 
 func is_floury() -> bool:
@@ -304,7 +323,7 @@ func _physics_process(delta: float) -> void:
 	floor_snap_length = 0.0 if climbed else FLOOR_SNAP
 	move_and_slide()
 	_push_furniture(wanted, delta)
-	_ground_speed = Vector2(get_real_velocity().x, get_real_velocity().z).length()
+	_ground_speed = maxf(Vector2(get_real_velocity().x, get_real_velocity().z).length(), treadmill)
 	if is_on_floor():
 		if not on_floor:
 			_land()
@@ -313,7 +332,7 @@ func _physics_process(delta: float) -> void:
 
 ## Tuşların gösterdiği yön; uzunluğu 0 ile 1 arasında.
 func _wish_direction() -> Vector3:
-	if frozen:
+	if frozen or riding:
 		return Vector3.ZERO
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	return Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, head.rotation.y)
@@ -362,6 +381,16 @@ func _jump(delta: float) -> void:
 			velocity.z *= leap_boost
 			leaped.emit()
 	velocity.y -= pull * delta
+	if velocity.y < -GLIDE and mouth.item and mouth.item.kind == &"semsiye_acik":
+		velocity.y = move_toward(velocity.y, -GLIDE, 40.0 * delta)
+		_glide += delta
+
+
+## Trambolin gibi bir şey kediyi bu hızla yukarı fırlatır (metre/saniye).
+func bounce(speed: float) -> void:
+	velocity.y = speed
+	_jump_time = -1.0
+	_jump_buffer = 0.0
 
 
 func _speed_for_height(height: float) -> float:
@@ -473,6 +502,9 @@ func _push_furniture(wanted: Vector3, delta: float) -> void:
 func _land() -> void:
 	_jump_time = -1.0
 	_ledge_time = 0.0
+	if _glide > 0.0:
+		glided.emit(_glide)
+		_glide = 0.0
 	if _fall_speed < 0.8:
 		return
 	_dip_velocity -= minf(_fall_speed, 6.0) * 0.11
@@ -522,7 +554,7 @@ func _follow_body(delta: float) -> void:
 	var speed := _ground_speed
 	var running := clampf((speed - walk_speed) / (run_speed - walk_speed), 0.0, 1.0)
 	_run_amount = lerpf(_run_amount, running, 1.0 - exp(-8.0 * delta))
-	_eye = lerpf(_eye, SNEAK_EYE if sneaking else STAND_EYE, 1.0 - exp(-14.0 * delta))
+	_eye = lerpf(_eye, (SNEAK_EYE if sneaking else STAND_EYE) + rear, 1.0 - exp(-14.0 * delta))
 	var feet := get_global_transform_interpolated().origin
 	var rise := feet.y - _body_height
 	_body_height = feet.y

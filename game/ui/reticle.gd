@@ -20,7 +20,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var middle := size / 2.0
-	var shade := Color(0.1, 0.06, 0.05, 0.35)
+	var shade := Color(Ui.PLUM, 0.40)
 	draw_circle(middle, 3.4, shade, true, -1.0, true)
 	draw_circle(middle, 2.2, Color(1, 1, 1, 0.75), true, -1.0, true)
 	if _open > 0.0:

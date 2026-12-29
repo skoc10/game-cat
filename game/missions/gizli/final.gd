@@ -33,4 +33,4 @@ func hint() -> String:
 
 
 func focus() -> Vector3:
-	return Vector3(4.95, 0.7, -5.25)
+	return Plan.DOORWAYS[&"gizli"] + Vector3(-0.05, 0.7, 0.0)

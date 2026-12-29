@@ -8,30 +8,12 @@ extends Node3D
 ## Bir odanın kapısı oyuncunun gözü önünde açıldı; kayıttan devam ederken gelmez.
 signal room_opened(room: StringName)
 
-const NAMES: Array[StringName] = [&"salon", &"mutfak", &"hol", &"banyo", &"yatak", &"gizli"]
-## Odaların yatay sınırları (x, z).
-const AREAS := {
-	&"salon": Rect2(-3.0, -2.5, 6.0, 5.0), &"mutfak": Rect2(-3.0, -6.5, 6.0, 4.0), &"hol": Rect2(3.0, -6.5, 2.0, 9.0),
-	&"banyo": Rect2(5.0, -4.0, 4.0, 2.5), &"yatak": Rect2(5.0, -1.5, 4.0, 4.0), &"gizli": Rect2(5.0, -6.5, 4.0, 2.5),
-}
-## Kapı boşluklarının ortası.
-const DOORWAYS := {
-	&"salon": Vector3(3.0, 0, 0.083), &"mutfak": Vector3(3.0, 0, -4.417), &"banyo": Vector3(5.0, 0, -2.75),
-	&"yatak": Vector3(5.0, 0, 0.417), &"gizli": Vector3(5.0, 0, -5.25),
-}
-## Kedi geçitleri: hangi odaya açıldığı ve yeri.
-const PASSAGES := {
-	&"mutfak": [&"salon", Vector3(-1.5, 0, -2.5)], &"salon": [&"mutfak", Vector3(-1.5, 0, -2.5)],
-	&"banyo": [&"yatak", Vector3(8.0, 0, -1.5)], &"yatak": [&"banyo", Vector3(8.0, 0, -1.5)],
-}
-const BOUNDS := AABB(Vector3(-3.35, -0.05, -6.85), Vector3(12.7, 2.75, 9.7))
-## oda: [yön, cam merkezi, içeri bakan yön, ölçü]
-const WINDOWS := [
-	[&"salon", Vector3(-3.0, 1.45, -0.55), Vector3.RIGHT, Vector2(1.50, 1.30)], [&"salon", Vector3(-1.95, 1.45, 2.5), Vector3.FORWARD, Vector2(1.40, 1.30)],
-	[&"mutfak", Vector3(-0.55, 1.58, -6.5), Vector3.BACK, Vector2(1.40, 1.00)], [&"mutfak", Vector3(-3.0, 1.50, -4.10), Vector3.RIGHT, Vector2(1.20, 1.20)],
-	[&"hol", Vector3(4.0, 1.50, -6.5), Vector3.BACK, Vector2(0.90, 1.10)], [&"banyo", Vector3(9.0, 1.60, -2.45), Vector3.LEFT, Vector2(0.90, 0.80)],
-	[&"yatak", Vector3(9.0, 1.45, -0.15), Vector3.LEFT, Vector2(1.20, 1.30)], [&"yatak", Vector3(7.60, 1.625, 2.5), Vector3.FORWARD, Vector2(1.50, 0.95)],
-]
+const NAMES := Plan.ROOMS
+const AREAS := Plan.AREAS
+const DOORWAYS := Plan.DOORWAYS
+const PASSAGES := Plan.PASSAGES
+## Kapı boşluğunun yarı eni.
+const DOOR_HALF := 0.42
 
 
 class Blueprint:
@@ -55,6 +37,20 @@ var pendulum: Pendulum
 var lokma: Lokma
 var tub: Tap
 var sink: Tap
+var piano: Piano
+var pool: BallPool
+var trampoline: Trampoline
+var wheel: CatWheel
+var robot: Robot
+var fridge: Fridge
+var dryer: Dryer
+var scale_: WeighScale
+var bed: SpringBed
+var laptop: Laptop
+var music_box: MusicBox
+var claw: ClawMachine
+var bells: Array[Bell] = []
+var toys: Array[Toy] = []
 var mirrors: Array[Mirror] = []
 ## Kırmızı kapıdaki dört asma kilit, anahtarların sırasıyla.
 var locks: Array[Item] = []
@@ -64,6 +60,10 @@ var _blueprints := {}
 ## Görevlerin kullandığı eşyalar: ev bunları kendiliğinden toplamaz.
 var _kept := {}
 var _tidy_queue: PackedStringArray = []
+## Yerinde ev arkadaşı durduğu için bekleyen eşyalar.
+var _waiting := {}
+## Ayağının altına eşya konmayacak kişi.
+var housemate: Node3D
 
 @onready var daylight: Daylight = $Daylight
 
@@ -78,7 +78,7 @@ func _ready() -> void:
 		for lamp in rooms[name].get_node("Decor").get_children():
 			if lamp.name.begins_with("Lamp"):
 				daylight.add_lamp(i, lamp.global_position + Vector3.DOWN * 0.56, name == &"hol")
-	for window: Array in WINDOWS:
+	for window: Array in Plan.WINDOWS:
 		daylight.add_window(NAMES.find(window[0]), window[1] + window[2] * 0.07, window[2], window[3])
 	for door: Door in $Doors.get_children():
 		doors[StringName(door.name)] = door
@@ -94,7 +94,7 @@ func is_cat_locked_in() -> bool:
 	return carrier.locked or hamper.locked
 
 
-## Kendi işleyişi olan parçalar: taşıma kutusu, çamaşır sepeti, sarkaç, Lokma'nın fanusu.
+## Kendi işleyişi olan parçalar: taşıma kutusu, çamaşır sepeti, sarkaç, oyuncaklar, Lokma'nın fanusu.
 func _furnish() -> void:
 	carrier = Carrier.new()
 	add_child(carrier)
@@ -122,9 +122,42 @@ func _furnish() -> void:
 	mirrors.append(Mirror.hang(fixture(&"banyo", "Ayna"), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.0095)), Vector2(0.524, 0.524)))
 	var lean := Basis(Vector3.RIGHT, deg_to_rad(-6.0))
 	mirrors.append(Mirror.hang(fixture(&"yatak", "MakyajMasasi"), Transform3D(lean, Vector3(0.0, 1.05, -0.150) + lean.z * 0.0085), Vector2(0.484, 0.564)))
+	piano = _set_up(Piano.new(), &"kedi", "Piyano")
+	pool = _set_up(BallPool.new(), &"kedi", "Havuz")
+	trampoline = _set_up(Trampoline.new(), &"kedi", "Trambolin")
+	wheel = _set_up(CatWheel.new(), &"kedi", "Teker")
+	robot = _set_up(Robot.new(), &"salon", "RobotSupurge")
+	fridge = _set_up(Fridge.new(), &"mutfak", "Buzdolabi")
+	dryer = _set_up(Dryer.new(), &"banyo", "FonMakinesi")
+	scale_ = _set_up(WeighScale.new(), &"banyo", "Baskul")
+	bed = _set_up(SpringBed.new(), &"yatak", "Yatak")
+	laptop = _set_up(Laptop.new(), &"yatak", "Laptop")
+	music_box = _set_up(MusicBox.new(), &"yatak", "MuzikKutusu")
+	claw = _set_up(ClawMachine.new(), &"hol", "PenceMakinesi")
+	for i in 3:
+		bells.append(_set_up(Bell.new(), &"kedi", "Canlar/Can%d" % (i + 1)))
+	Painting.hang_saved(self)
 	lokma = Lokma.new()
 	add_child(lokma)
 	move_lokma(&"salon")
+
+
+## Oyuncağı mobilyasının yerine kurar.
+func _set_up(toy: Toy, room: StringName, piece: String) -> Toy:
+	toy.house = self
+	toy.base = fixture(room, piece)
+	add_child(toy)
+	toy.global_transform = toy.base.global_transform
+	toy.fit()
+	toys.append(toy)
+	return toy
+
+
+## Oyuncakları kediyle tanıştırır.
+func play_with(cat: Cat) -> void:
+	for toy in toys:
+		toy.cat = cat
+		toy.meet()
 
 
 ## Kırmızı kapının kilitleri. Yerleri kapi_kilitli modelindeki halkalardır.
@@ -174,7 +207,7 @@ func place_buttons(cat: Cat, on_found: Callable) -> void:
 
 
 static func button_total() -> int:
-	return 40
+	return 48
 
 
 ## Nine'nin yürüyebildiği yerleri duvarlardan ve mobilyalardan çıkarır. Kapılar sayılmaz.
@@ -187,7 +220,8 @@ func _map_paths() -> void:
 	mesh.agent_max_climb = 0.05
 	mesh.cell_size = 0.05
 	mesh.cell_height = 0.05
-	mesh.filter_baking_aabb = AABB(Vector3(-2.95, -0.2, -6.45), Vector3(11.9, 2.1, 8.9))
+	# Dış duvarların içinde kalan yer; kat yüksekliğinin üstü sayılmaz.
+	mesh.filter_baking_aabb = AABB(Plan.EXTENT.position + Vector3(0.05, -0.2, 0.05), Vector3(Plan.EXTENT.size.x - 0.1, 2.1, Plan.EXTENT.size.z - 0.1))
 	var source := NavigationMeshSourceGeometryData3D.new()
 	for part: Node in [$Shell, $Rooms]:
 		var some := NavigationMeshSourceGeometryData3D.new()
@@ -291,9 +325,9 @@ func is_home(path: String, slack := 0.05) -> bool:
 
 
 ## Eşyayı ilk yerine koyar; kırıldıysa yenisini getirir. Kedinin ağzındakine dokunmaz.
-func restore(path: String) -> Item:
+func restore(path: String, slack := 0.05) -> Item:
 	var made: Blueprint = _blueprints[path]
-	if is_home(path):
+	if is_home(path, slack):
 		return made.item
 	var old := item(path)
 	if old:
@@ -375,7 +409,8 @@ func tidy_unseen(cat: Cat) -> void:
 		var now := item(path)
 		var home := home_of(path).origin
 		if _kept.has(path) or (now and now.held) or room_at(cat.global_position) == _blueprints[path].room \
-				or cat.global_position.distance_to(home) < 2.5 or (now and cat.global_position.distance_to(now.global_position) < 3.5):
+				or cat.global_position.distance_to(home) < 2.5 or (now and cat.global_position.distance_to(now.global_position) < 3.5) \
+				or _is_taken(path):
 			continue
 		restore(path)
 
@@ -384,8 +419,20 @@ func tidy_unseen(cat: Cat) -> void:
 func rescue() -> void:
 	for path: String in _blueprints:
 		var now := item(path)
-		if now and not BOUNDS.has_point(now.global_position):
+		# Görev bu arada eşyayı aldıysa yerine dönmesi beklenmez.
+		if _kept.has(path):
+			_waiting.erase(path)
+		if (_waiting.has(path) or now and not Plan.is_inside(now.global_position)) and not _is_taken(path):
+			_waiting.erase(path)
 			restore(path)
+
+
+## Eşyanın yerinde ev arkadaşı mı duruyor? Oraya konan eşya, ayağıyla döşemenin arasında sıkışır.
+func _is_taken(path: String) -> bool:
+	if housemate == null or not housemate.is_visible_in_tree():
+		return false
+	var away := home_of(path).origin - housemate.global_position
+	return away.y < 1.5 and Vector2(away.x, away.z).length() < 0.42
 
 
 ## Bütün evi ilk haline getirir.
@@ -394,8 +441,13 @@ func reset() -> void:
 	Debris.clear()
 	Marks.clear()
 	for path: String in _blueprints:
-		if not _kept.has(path):
-			restore(path)
+		if _kept.has(path):
+			continue
+		if _is_taken(path):
+			_waiting[path] = true
+			continue
+		# Biraz kaymış kitap yerinde sayılıp bırakılırsa, yerine dönen komşusunu iter.
+		restore(path, 0.006)
 
 
 ## Kedinin bulunduğu yerden görünebilecek odaların ışığını açık tutar.
@@ -405,15 +457,36 @@ func light_for(eye: Vector3) -> void:
 	for i in NAMES.size():
 		var name := NAMES[i]
 		var visible := here == name or here == &""
-		if name == &"hol" and here != &"":
-			visible = visible or is_open(here) and _door_distance(here, eye) < 4.0
-		elif here == &"hol":
-			visible = visible or is_open(name) and _door_distance(name, eye) < 3.6
+		if name == &"hol" and here in DOORWAYS:
+			visible = visible or is_open(here) and _door_distance(here, eye) < 5.0
+		elif here == &"hol" and name in DOORWAYS:
+			visible = visible or is_open(name) and _door_distance(name, eye) < 4.0
 		if here in PASSAGES and name == PASSAGES[here][0]:
 			visible = visible or eye.distance_to(PASSAGES[here][1]) < 1.3
-		if visible:
+		# Kemerin iki yanı hep birbirini görür; holün kapısı da kemerle aynı hizadadır.
+		if here in Plan.ARCHES and name == Plan.ARCHES[here][0]:
+			visible = true
+		elif name == &"kedi" and here == &"hol":
+			visible = visible or _door_distance(&"salon", eye) < 4.0
+		elif name == &"hol" and here == &"kedi":
+			visible = visible or absf(eye.z - DOORWAYS[&"salon"].z) < 1.1
+		if visible or _sees_across(here, name, eye):
 			seen.append(i)
 	daylight.show_rooms(seen)
+
+
+## Holün iki yanındaki açık kapılardan, bir odadan karşıdaki odanın içi görünüyor mu?
+func _sees_across(here: StringName, name: StringName, eye: Vector3) -> bool:
+	if not (here in DOORWAYS and name in DOORWAYS and is_open(here) and is_open(name)):
+		return false
+	var near: Vector3 = DOORWAYS[here]
+	var far: Vector3 = DOORWAYS[name]
+	if is_equal_approx(near.x, far.x):
+		return false
+	# Yakın kapıdan geçen bakış, uzak kapının duvarına varınca ne kadar açılır ve nereye düşer?
+	var spread := absf(far.x - eye.x) / maxf(absf(near.x - eye.x), 0.05)
+	var middle := eye.z + (near.z - eye.z) * spread
+	return absf(middle - far.z) < DOOR_HALF * (spread + 1.0)
 
 
 func _door_distance(room: StringName, from: Vector3) -> float:
@@ -440,7 +513,7 @@ func fixture(room: StringName, name: String) -> Node3D:
 # --- Kapılar ---
 
 func is_open(room: StringName) -> bool:
-	return room == &"salon" or room == &"hol" or doors[room].is_open
+	return not doors.has(room) or doors[room].is_open
 
 
 ## Odanın kapısını açar. İki yanı da açık olan kedi geçitleri de açılır.

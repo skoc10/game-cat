@@ -14,7 +14,7 @@ const LINES: Array[String] = [
 	"-CREDIT_SOUNDS", "+CREDIT_OWN_SOUNDS", "+CREDIT_SARDIN", "",
 	"-CREDIT_TEXTURES", "+CREDIT_TEXTURES_BY", "",
 	"-CREDIT_ENGINE", "+Godot Engine", "+Jolt Physics", "+Blender", "",
-	"-CREDIT_CAST", "+NAME_NINE", "+NAME_LOKMA", "+$name", "", "",
+	"-CREDIT_CAST", "+WHO_NINE", "+WHO_MINA", "+NAME_LOKMA", "+$name", "", "",
 ]
 
 var _root: Control
@@ -30,14 +30,18 @@ func _ready() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
-	var shade := Ui.cover(Color(0.11, 0.07, 0.06, 0.62))
-	shade.anchor_left = 0.60
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(shade)
+	var paper := Panel.new()
+	var look := UiStyle.box(Color(Ui.PAPER, 0.93), 0, 0, Ui.EDGE)
+	look.border_width_left = 5
+	paper.add_theme_stylebox_override("panel", look)
+	paper.set_anchors_preset(Control.PRESET_FULL_RECT)
+	paper.anchor_left = 0.60
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(paper)
 	_column = Ui.column(6)
 	_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_column)
-	_skip = Ui.shadow(Ui.label("CREDIT_SKIP", 15, Color(1.0, 0.95, 0.88, 0.8)))
+	_skip = Ui.shadow(Ui.label("CREDIT_SKIP", 15, Color(Ui.MILK, 0.85)))
 	_skip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 22)
 	_skip.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_root.add_child(_skip)
@@ -75,9 +79,9 @@ func _write(line: String) -> void:
 		return
 	var label: Label
 	match line[0]:
-		"*": label = Ui.label(line.substr(1), 40, Color(1.0, 0.94, 0.84), true)
-		"-": label = Ui.label(line.substr(1), 17, Color(1.0, 0.80, 0.50))
-		_: label = Ui.label(line.substr(1), 23, Color(1.0, 0.97, 0.92))
+		"*": label = Ui.label(line.substr(1), 40, Ui.ROSE, true)
+		"-": label = Ui.label(line.substr(1), 18, Ui.ROSE.darkened(0.12), true)
+		_: label = Ui.label(line.substr(1), 22)
 	if line[0] == "=" or line == "+$name":
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	if line == "+$name":

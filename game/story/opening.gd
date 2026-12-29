@@ -6,7 +6,7 @@ extends CanvasLayer
 
 signal finished
 
-const DOORSTEP := Vector3(4.0, 0.0, 3.66)
+const DOORSTEP := Plan.FRONT_DOOR + Vector3(0.0, 0.0, 1.16)
 const BLACK := Color(0.07, 0.04, 0.05)
 ## Oyuncu kapıyı çalmazsa kedi bu kadar sonra kendisi miyavlar (saniye).
 const PATIENCE := 9.0
@@ -132,7 +132,7 @@ func _build_doorstep() -> void:
 	shape.shape = BoxShape3D.new()
 	(shape.shape as BoxShape3D).size = Vector3(1.9, 0.30, 1.60)
 	stone.add_child(shape)
-	stone.position = Vector3(4.0, -0.152, 3.47)
+	stone.position = Plan.FRONT_DOOR + Vector3(0.0, -0.152, 0.97)
 	var slab := MeshInstance3D.new()
 	var block := BoxMesh.new()
 	block.size = Vector3(1.9, 0.30, 1.60)
@@ -149,19 +149,19 @@ func _build_doorstep() -> void:
 	_outside.add_child(stone)
 	var mat: Node3D = (load("res://assets/props/paspas.glb") as PackedScene).instantiate()
 	mat.tint = Color(0.45, 0.30, 0.22)
-	mat.position = Vector3(4.0, 0.0, 3.04)
+	mat.position = Plan.FRONT_DOOR + Vector3(0.0, 0.0, 0.54)
 	_outside.add_child(mat)
 	_lantern = OmniLight3D.new()
-	_lantern.position = Vector3(4.62, 1.72, 2.95)
+	_lantern.position = Plan.FRONT_DOOR + Vector3(0.62, 1.72, 0.45)
 	_lantern.light_color = WARM
 	_lantern.light_energy = 0.35
 	_lantern.omni_range = 4.2
 	_lantern.light_size = 0.05
 	_outside.add_child(_lantern)
 	# Kapının üstündeki sundurma kediyi korur: yağmur bahçeye ve basamağın iki yanına düşer, gözün dibine değil.
-	_rain(Vector3(4.0, 3.4, 6.6), Vector3(3.4, 0.2, 2.1), 1000)
-	_rain(Vector3(1.6, 3.4, 3.62), Vector3(1.1, 0.2, 0.84), 240)
-	_rain(Vector3(6.2, 3.4, 3.62), Vector3(1.1, 0.2, 0.84), 240)
+	_rain(Plan.FRONT_DOOR + Vector3(0.0, 3.4, 4.1), Vector3(3.4, 0.2, 2.1), 1000)
+	_rain(Plan.FRONT_DOOR + Vector3(-2.4, 3.4, 1.12), Vector3(1.1, 0.2, 0.84), 240)
+	_rain(Plan.FRONT_DOOR + Vector3(2.2, 3.4, 1.12), Vector3(1.1, 0.2, 0.84), 240)
 
 
 func _rain(at: Vector3, box: Vector3, count: int) -> void:
@@ -189,7 +189,7 @@ func _rain(at: Vector3, box: Vector3, count: int) -> void:
 	rain.position = at
 	_outside.add_child(rain)
 	# Taşa düşen damlaların sıçrayışı.
-	var drops := Effects.stream(_outside, Vector3(4.0, 0.006, 4.12), &"nokta", {
+	var drops := Effects.stream(_outside, Plan.FRONT_DOOR + Vector3(0.0, 0.006, 1.62), &"nokta", {
 		count = 40, seconds = 0.28, size = 0.016, speed = 0.55, spread = 70.0, gravity = 4.0, box = Vector3(0.90, 0.0, 0.14), color = Color(0.82, 0.90, 1.0, 0.5)})
 	drops.emitting = true
 
@@ -226,21 +226,21 @@ func _knock() -> void:
 	_hint.hide()
 	_later(0.7, func() -> void:
 		_lantern.create_tween().tween_property(_lantern, "light_energy", 1.0, 0.25)
-		Sfx.play(&"dugme", Vector3(4.0, 1.0, 2.2), -8.0, 0.8))
+		Sfx.play(&"dugme", Plan.FRONT_DOOR + Vector3(0.0, 1.0, -0.3), -8.0, 0.8))
 	for i in 4:
-		_later(1.1 + 0.42 * i, func() -> void: Sfx.play(&"nine_adim", Vector3(4.0, 0.1, 1.2 + 0.25 * i), -4.0))
+		_later(1.1 + 0.42 * i, func() -> void: Sfx.play(nine.voice(&"nine_adim"), Plan.FRONT_DOOR + Vector3(0.0, 0.1, -1.3 + 0.25 * i), -4.0))
 	_later(2.9, func() -> void:
 		nine.show()
 		house.doors[&"Giris"].open()
 		var glow := OmniLight3D.new()
-		glow.position = Vector3(4.0, 1.9, 1.4)
+		glow.position = Plan.FRONT_DOOR + Vector3(0.0, 1.9, -1.1)
 		glow.light_color = WARM
 		glow.omni_range = 5.0
 		_outside.add_child(glow)
 		glow.light_energy = 0.0
 		glow.create_tween().tween_property(glow, "light_energy", 0.8, 0.9))
 	_later(3.9, func() -> void:
-		Sfx.play(&"nine_sasir", nine.global_position + Vector3.UP * 1.3, -3.0)
+		Sfx.play(nine.voice(&"nine_sasir"), nine.global_position + Vector3.UP * 1.3, -3.0)
 		nine.say("OPEN_NINE1")
 		nine.say("OPEN_NINE2"))
 	_later(5.2, func() -> void: Effects.hearts(house, nine.global_position + Vector3(0.0, 1.5, 0.25)))
@@ -266,7 +266,7 @@ func _welcome() -> void:
 	Save.store()
 	nine.hide()
 	_write("", tr("OPEN_WELCOME").format({name = Save.cat_name}), 3.0)
-	Sfx.ui(&"nine_gul", -6.0)
+	Sfx.ui(nine.voice(&"nine_gul"), -6.0)
 	_later(3.6, func() -> void:
 		_write("OPEN_YEAR1", "OPEN_YEAR2", 4.2))
 	_later(8.4, func() -> void:

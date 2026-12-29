@@ -18,6 +18,7 @@ const CLOSET_NEAR := 1.0
 @onready var menu: PauseMenu = $PauseMenu
 @onready var title: TitleMenu = $TitleMenu
 @onready var closet: ClosetMenu = $ClosetMenu
+@onready var who_menu: WhoMenu = $WhoMenu
 @onready var credits: Credits = $Credits
 @onready var opening: Opening = $Opening
 @onready var ending: Ending = $Ending
@@ -27,6 +28,8 @@ var playing := false
 
 ## Sahne yeniden kurulunca menü yerine doğrudan açılış başlasın mı?
 static var _begin_new := false
+## Ev arkadaşı seçilince ne olacağı: açılış sahnesi, kayıttan devam ya da ana menü.
+var _after_mate: Callable = show_title
 
 
 func _ready() -> void:
@@ -60,8 +63,10 @@ func _ready() -> void:
 	ending.nine = nine
 	ending.hud = hud
 	ending.credits = credits
+	house.housemate = nine
 	house.lokma.watch(cat)
 	house.show_mirrors_to(cat)
+	house.play_with(cat)
 	house.place_buttons(cat, narrator.found_button)
 	house.doors[&"Salon"].open(true)
 	if Save.finished:
@@ -70,6 +75,7 @@ func _ready() -> void:
 		house.hang_locks()
 	cat.camera.cull_mask &= ~Cat.BODY_LAYER
 	_dress_cat()
+	_dress_mate()
 	_connect_menus()
 	if Browser.is_here():
 		_watch_browser()
@@ -90,13 +96,17 @@ func _connect_menus() -> void:
 			grab_mouse()
 		else:
 			title.open())
-	title.continue_requested.connect(play)
+	title.continue_requested.connect(_continue)
 	title.new_requested.connect(_new_game)
 	title.closet_requested.connect(open_closet)
 	title.credits_requested.connect(func() -> void:
 		title.close()
 		credits.finished.connect(title.open, CONNECT_ONE_SHOT)
 		credits.roll())
+	title.mate_requested.connect(func() -> void: _choose_mate(show_title))
+	who_menu.chosen.connect(_on_mate_chosen)
+	who_menu.closed.connect(show_title)
+	who_menu.visibility_changed.connect(func() -> void: sharpness.blurred = who_menu.visible)
 	opening.finished.connect(_start_story)
 	story.mission_completed.connect(func(mission: Mission) -> void:
 		if mission.id == &"final":
@@ -126,11 +136,10 @@ func _count_mischief(deed: Mischief.Deed) -> void:
 
 ## Sahne kurulunca: ana menü ya da yeni oyun.
 func _begin() -> void:
+	show_title()
 	if _begin_new:
 		_begin_new = false
 		_open_new_game()
-	else:
-		show_title()
 
 
 func show_title() -> void:
@@ -145,6 +154,14 @@ func show_title() -> void:
 	house.light_for(cat.global_position)
 	title.open()
 	Music.play(&"menu", 0.8)
+
+
+## İlk sürümden kalan kayıtta ev arkadaşı hiç seçilmemiştir; önce o sorulur.
+func _continue() -> void:
+	if Save.mate_chosen:
+		play()
+	else:
+		_choose_mate(play)
 
 
 ## Oyunu kaldığı yerden sürdürür.
@@ -188,10 +205,30 @@ func _new_game() -> void:
 
 
 func _open_new_game() -> void:
+	_choose_mate(_begin_opening)
+
+
+## Evde kiminle yaşanacağı ve ne giyeceği; yeni oyunda açılıştan önce, sonradan ana menüden.
+func _choose_mate(next: Callable) -> void:
+	_after_mate = next
+	title.hide()
+	who_menu.open()
+
+
+func _on_mate_chosen() -> void:
+	_dress_mate()
+	_after_mate.call()
+
+
+func _begin_opening() -> void:
 	title.close()
 	cat.forced_pose = &""
 	cat.camera.make_current()
 	opening.begin()
+
+
+func _dress_mate() -> void:
+	nine.become(Save.who, Save.outfit)
 
 
 ## Bütün sahneyi baştan kurar; ana menüye böyle dönülür.

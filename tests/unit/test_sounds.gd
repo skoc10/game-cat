@@ -21,7 +21,8 @@ func test_every_sound_is_used_and_every_used_sound_exists() -> void:
 		check(Sfx.has(found.get_string(1)), "kodda çalınan ses yok: %s" % found.get_string(1))
 	for name: String in Sfx._streams:
 		var by_material := name.get_slice("_", 0) in MATERIALS and (name.ends_with("_vur") or name.ends_with("_kir"))
-		check(by_material or code.contains("\"%s\"" % name), "hiçbir yerde çalınmayan ses: %s" % name)
+		# Mina'nın sesleri kodda Nine'ninkinin adıyla geçer; hangisinin çalacağını NineLook.voice seçer.
+		check(by_material or code.contains("\"%s\"" % name.replace("mina_", "nine_")), "hiçbir yerde çalınmayan ses: %s" % name)
 	for stuff in MATERIALS:
 		check(Sfx.has(stuff + "_vur"), "%s vuruşunun sesi yok" % stuff)
 
@@ -30,7 +31,8 @@ func test_sounds_are_short_and_mono() -> void:
 	for name: String in Sfx._streams:
 		for stream: AudioStreamWAV in Sfx._streams[name]:
 			check(not stream.stereo, "%s iki kanallı; yeri duyulmaz" % name)
-			between(stream.get_length(), 0.04, 12.0, "%s uzunluğu" % name)
+			# Müzik kutusu kısa bir ninniyi baştan sona çalar.
+			between(stream.get_length(), 0.04, 18.0 if name == "muzik_kutusu" else 12.0, "%s uzunluğu" % name)
 			equal(stream.loop_mode, AudioStreamWAV.LOOP_DISABLED, "%s kendiliğinden döngüde" % name)
 
 

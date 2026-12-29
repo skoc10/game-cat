@@ -31,7 +31,9 @@ func begin() -> void:
 	_lava.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_lava.position = Vector3(area.get_center().x, LEVEL, area.get_center().y)
 	house.add_child(_lava)
-	_lava.create_tween().tween_method(func(value: float) -> void: _paint.set_shader_parameter("amount", value), 0.0, 1.0, 1.2)
+	# Lav görevden uzun yaşar; canlandırma göreve değil boyaya tutunur.
+	var paint := _paint
+	_lava.create_tween().tween_method(func(value: float) -> void: paint.set_shader_parameter("amount", value), 0.0, 1.0, 1.2)
 
 
 func _physics_process(delta: float) -> void:

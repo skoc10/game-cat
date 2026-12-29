@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/far_land.gdshader" id="shader"]
+
+[resource]
+resource_name = "ufuk"
+shader = ExtResource("shader")

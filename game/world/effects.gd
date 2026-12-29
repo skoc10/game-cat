@@ -20,6 +20,33 @@ static func burst(parent: Node, at: Vector3, picture: StringName, options := {})
 	return cloud
 
 
+## Havada belirip yükselen kısa yazı ("+10", "Süper!"). tall harflerin boyudur (metre).
+static func words(parent: Node, at: Vector3, text: String, color := Color(1.0, 0.72, 0.30), tall := 0.075, seconds := 0.9) -> Label3D:
+	var label := Label3D.new()
+	label.text = text
+	label.font = preload("res://game/ui/title_font.tres")
+	label.font_size = 80
+	label.outline_size = 26
+	label.pixel_size = tall / 80.0
+	label.modulate = color
+	label.outline_modulate = Color(1.0, 1.0, 1.0, 0.95)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.render_priority = 3
+	label.outline_render_priority = 2
+	parent.add_child(label)
+	label.global_position = at
+	label.scale = Vector3.ONE * 0.3
+	label.reset_physics_interpolation()
+	var tween := label.create_tween()
+	tween.tween_property(label, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(label, "global_position", at + Vector3.UP * tall * 2.4, seconds).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, seconds * 0.35).set_delay(seconds * 0.65)
+	tween.parallel().tween_property(label, "outline_modulate:a", 0.0, seconds * 0.35).set_delay(seconds * 0.65)
+	tween.tween_callback(label.queue_free)
+	return label
+
+
 ## Sürekli çıkan parçacık (buhar, akan su); durdurmak çağıranın işidir.
 static func stream(parent: Node, at: Vector3, picture: StringName, options := {}) -> CPUParticles3D:
 	var cloud := _make(picture, options)

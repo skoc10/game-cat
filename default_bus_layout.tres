@@ -1,12 +1,15 @@
-[gd_resource type="AudioBusLayout" format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://7eic2shrgdok"]
+
+[sub_resource type="AudioEffectHardLimiter" id="guard"]
+ceiling_db = -0.6
+release = 0.12
 
 [sub_resource type="AudioEffectReverb" id="room"]
 room_size = 0.28
 damping = 0.65
 spread = 0.7
 hipass = 0.15
-dry = 1.0
-wet = 0.10
+wet = 0.1
 
 [sub_resource type="AudioEffectHighPassFilter" id="thin"]
 cutoff_hz = 330.0
@@ -14,17 +17,7 @@ cutoff_hz = 330.0
 [sub_resource type="AudioEffectLowPassFilter" id="dull"]
 cutoff_hz = 3800.0
 
-[sub_resource type="AudioEffectHardLimiter" id="guard"]
-ceiling_db = -0.6
-release = 0.12
-
 [resource]
-bus/0/name = &"Master"
-bus/0/solo = false
-bus/0/mute = false
-bus/0/bypass_fx = false
-bus/0/volume_db = 0.0
-bus/0/send = &""
 bus/0/effect/0/effect = SubResource("guard")
 bus/0/effect/0/enabled = true
 bus/1/name = &"Efekt"

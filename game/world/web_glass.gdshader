@@ -9,7 +9,7 @@ uniform vec4 albedo : source_color = vec4(1.0);
 uniform float roughness = 1.0;
 uniform float metallic = 0.0;
 uniform bool one_sided = false;
-/** Pencerelerden cama düşen ışığın seken ışığa oranı; pencerenin kendi camında sıfır */
+/** Pencerelerden cama düşen ışığın seken ışığa oranı; pencerenin kendi camında sıfır, orada lamba da yansımaz */
 uniform float windows = 1.0;
 
 void fragment() {
@@ -20,4 +20,7 @@ void fragment() {
 	ROUGHNESS = roughness;
 	METALLIC = metallic;
 	TAKE_ROOM_LIGHT_IN_GLASS(albedo.a, windows)
+	if (windows == 0.0) {
+		SPECULAR = 0.0;
+	}
 }

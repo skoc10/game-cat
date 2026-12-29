@@ -81,6 +81,18 @@ func test_every_text_is_translated() -> void:
 	main.title._ask_new()
 	look.call()
 	main.title.close()
+	main.who_menu.open()
+	look.call()
+	main.who_menu.go_on()
+	look.call()
+	main.who_menu.go_on()
+	for who in NineLook.WHO:
+		keys["WHO_%s_WHAT" % String(who).to_upper()] = true
+		for i in WhoMenu.HELLOS:
+			keys["WHO_%s_HI%d" % [String(who).to_upper(), i + 1]] = true
+		for one: Dictionary in NineLook.OUTFITS[who]:
+			keys[one.title] = true
+			keys["WHO_%s_%s" % [String(who).to_upper(), String(one.id).to_upper()]] = true
 	main.credits.roll(Ending.stats())
 	look.call()
 	main.credits.stop()
@@ -91,16 +103,15 @@ func test_every_text_is_translated() -> void:
 			keys[CatLook.title_key(slot, id)] = true
 	for one: Dictionary in Story.CHAPTERS:
 		keys["ROOM_" + String(one.room).to_upper()] = true
-		for id: StringName in one.missions + [one.key, one.mini]:
-			if id != &"":
-				for ending: String in ["", "_NEW", "_DO", "_HINT"]:
-					keys["M_" + String(id).to_upper() + ending] = true
+		for id: StringName in one.missions + one.minis + [one.key]:
+			for ending: String in ["", "_NEW", "_DO", "_HINT"]:
+				keys["M_" + String(id).to_upper() + ending] = true
 	# Betiklerde tırnak içinde geçenler.
 	var quoted := RegEx.create_from_string("\"([A-Z]+_[A-Z0-9_]*[A-Z0-9])\"")
 	for file in _scripts("res://game"):
 		for found in quoted.search_all(FileAccess.get_file_as_string(file)):
 			var key := found.get_string(1)
-			if key.get_slice("_", 0) in ["L", "N", "M", "TASK", "CARD", "OPEN", "HINT", "MENU", "TITLE", "CLOSET", "STAT", "RECORD", "BUTTON", "CREDIT", "ROOM", "SETTING", "NAME", "CAT"]:
+			if key.get_slice("_", 0) in ["L", "N", "M", "TASK", "CARD", "OPEN", "HINT", "MENU", "TITLE", "CLOSET", "STAT", "RECORD", "BUTTON", "CREDIT", "ROOM", "SETTING", "NAME", "CAT", "WHO", "KIYAFET"]:
 				keys[key] = true
 	check(keys.size() > 250, "yalnızca %d yazı bulundu" % keys.size())
 	for locale: String in ["tr", "en"]:
@@ -174,10 +185,13 @@ func test_picture_quality_changes_the_light_right_away() -> void:
 	Settings.quality = Settings.QUALITY_LOW
 	check(not air.sdfgi_enabled, "düşük kalitede seken ışık hâlâ hesaplanıyor")
 	equal(main.get_viewport().msaa_3d, Viewport.MSAA_DISABLED, "düşük kalitede kenar yumuşatma")
+	between(air.ambient_light_energy, 0.36, 0.38, "düşük kalitede sabahın ortam ışığı")
 	Settings.quality = Settings.QUALITY_HIGH
 	check(air.sdfgi_enabled, "yüksek kalitede seken ışık açılmadı")
 	equal(main.get_viewport().msaa_3d, Viewport.MSAA_2X, "yüksek kalitede kenar yumuşatma")
-	between(air.ambient_light_energy, 0.59, 0.61, "sabahın ortam ışığı")
+	# Seken ışığın ulaşmadığı uzak oda gökten değil, odaların ortalamasından aydınlanır.
+	equal(air.ambient_light_sky_contribution, 0.0, "gökten gelen ortam ışığı")
+	between(air.ambient_light_energy, 0.63, 0.65, "sabahın ortam ışığı")
 	Settings.quality = before
 
 

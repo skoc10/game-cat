@@ -8,30 +8,38 @@ extends Node3D
 ## Oda kabuklarının ilk katmanı. Eşyalar 1. katmandadır.
 const SHELL_LAYER := 10
 
+## air: seken ışığın hesaplandığı alanın (12,8 m) dışında kalan odaya verilen ortalama ışık, doğrusal. Salonun ucundan
+## bakınca kedi odası orada kalır; gökyüzünden alsaydı lacivert görünürdü.
 const TIMES := {
 	&"sabah": {
 		sun = Vector2(33, 36), sun_color = Color(1.0, 0.89, 0.72), sun_energy = 7.0, window = 4.0, window_color = Color(0.82, 0.90, 1.0), lamps = 0.0,
-		top = Color(0.42, 0.66, 0.90), horizon = Color(0.86, 0.91, 0.94), ambient = 0.60, exposure = 1.25,
+		top = Color(0.42, 0.66, 0.90), horizon = Color(0.86, 0.91, 0.94), ambient = 0.60, air = Color(0.64, 0.41, 0.35), exposure = 1.12,
+		dome_top = Color(0.50, 0.75, 1.0), dome_low = Color(1.0, 0.90, 0.93), dome = 2.0, night = 0.0, rainbow = 1.0,
 	},
 	&"ogle": {
 		sun = Vector2(36, 64), sun_color = Color(1.0, 0.94, 0.82), sun_energy = 7.5, window = 4.6, window_color = Color(0.86, 0.93, 1.0), lamps = 0.0,
-		top = Color(0.36, 0.62, 0.92), horizon = Color(0.84, 0.91, 0.96), ambient = 0.64, exposure = 1.20,
+		top = Color(0.36, 0.62, 0.92), horizon = Color(0.84, 0.91, 0.96), ambient = 0.64, air = Color(0.60, 0.45, 0.39), exposure = 1.05,
+		dome_top = Color(0.42, 0.72, 1.0), dome_low = Color(0.93, 0.96, 1.0), dome = 2.3, night = 0.0, rainbow = 0.0,
 	},
 	&"ikindi": {
 		sun = Vector2(30, -62), sun_color = Color(1.0, 0.82, 0.58), sun_energy = 7.0, window = 4.0, window_color = Color(0.95, 0.90, 0.84), lamps = 0.0,
-		top = Color(0.46, 0.64, 0.84), horizon = Color(0.96, 0.88, 0.76), ambient = 0.60, exposure = 1.25,
+		top = Color(0.46, 0.64, 0.84), horizon = Color(0.96, 0.88, 0.76), ambient = 0.60, air = Color(0.60, 0.34, 0.24), exposure = 1.12,
+		dome_top = Color(0.58, 0.76, 1.0), dome_low = Color(1.0, 0.89, 0.80), dome = 2.0, night = 0.0, rainbow = 0.0,
 	},
 	&"aksam": {
-		sun = Vector2(17, -30), sun_color = Color(1.0, 0.62, 0.34), sun_energy = 6.0, window = 2.6, window_color = Color(1.0, 0.76, 0.62), lamps = 0.75,
-		top = Color(0.36, 0.42, 0.66), horizon = Color(0.98, 0.70, 0.50), ambient = 0.52, exposure = 1.30,
+		sun = Vector2(17, -30), sun_color = Color(1.0, 0.68, 0.46), sun_energy = 6.0, window = 2.6, window_color = Color(1.0, 0.79, 0.74), lamps = 0.75,
+		top = Color(0.36, 0.42, 0.66), horizon = Color(0.98, 0.70, 0.50), ambient = 0.52, air = Color(0.64, 0.27, 0.20), exposure = 1.16,
+		dome_top = Color(0.58, 0.52, 0.90), dome_low = Color(1.0, 0.70, 0.62), dome = 1.3, night = 0.25, rainbow = 0.0,
 	},
 	&"yagmur": {
 		sun = Vector2(32, 62), sun_color = Color(0.50, 0.62, 0.92), sun_energy = 0.22, window = 0.30, window_color = Color(0.45, 0.58, 0.95), lamps = 1.0,
-		top = Color(0.02, 0.03, 0.07), horizon = Color(0.05, 0.07, 0.13), ambient = 0.26, exposure = 1.45,
+		top = Color(0.02, 0.03, 0.07), horizon = Color(0.05, 0.07, 0.13), ambient = 0.26, air = Color(0.38, 0.18, 0.14), exposure = 1.36,
+		dome_top = Color(0.17, 0.21, 0.46), dome_low = Color(0.36, 0.39, 0.66), dome = 0.62, night = 0.0, rainbow = 0.0,
 	},
 	&"gece": {
 		sun = Vector2(32, 40), sun_color = Color(0.55, 0.68, 1.0), sun_energy = 0.85, window = 0.55, window_color = Color(0.45, 0.58, 0.95), lamps = 1.0,
-		top = Color(0.03, 0.05, 0.14), horizon = Color(0.10, 0.14, 0.28), ambient = 0.30, exposure = 1.45,
+		top = Color(0.03, 0.05, 0.14), horizon = Color(0.10, 0.14, 0.28), ambient = 0.30, air = Color(0.39, 0.20, 0.17), exposure = 1.28,
+		dome_top = Color(0.13, 0.15, 0.42), dome_low = Color(0.42, 0.38, 0.72), dome = 0.55, night = 1.0, rainbow = 0.0,
 	},
 }
 
@@ -40,13 +48,14 @@ var time: StringName = &""
 ## Işığın duvarlardan sekmesi hesaplanmıyorsa ortam ışığı gökten değil, ahşap ve duvar kâğıdından dönmüş
 ## gibi sıcak bir renkten gelir; yoksa oda mavileşir.
 const WARM_AIR := Color(0.94, 0.76, 0.58)
-const SKY_SHARE := 0.6
 ## Seken ışık hesaplanmadığında ortam ışığının payı.
 const PLAIN_AIR := 0.62
-## Tarayıcı sürümünde güneş vuran çimden bahçedeki yüzeylere dönen ışık: çimin rengi ve güneş gören payı.
-const LAWN := Color(0.147, 0.319, 0.064)
-const LAWN_SHARE := 0.12
 const LAMP_AIR := 0.24
+## Bahçenin ötesi ve pencerelerden görünen gök; evi aydınlatmaz, yalnızca görünür.
+const FAR_LAND: ShaderMaterial = preload("res://game/world/surfaces/ufuk.tres")
+const SKY_DOME: ShaderMaterial = preload("res://game/world/surfaces/gokkubbe.tres")
+## Ay, ışığının geldiği yerde değil, güney pencerelerinden görünen bir yerde durur.
+const MOON := Vector3(0.219, 0.423, 0.879)
 
 ## Odası görünmeyen ışık bu sürede söner, görünen bu sürede yanar (saniye).
 const FADE := 0.35
@@ -80,8 +89,8 @@ func _match_quality() -> void:
 		return
 	_environment.sdfgi_enabled = quality > Settings.QUALITY_LOW
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_VERY_LOW if quality == Settings.QUALITY_LOW else RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
-	_environment.ambient_light_color = WARM_AIR if quality == Settings.QUALITY_LOW else Color.BLACK
-	_environment.ambient_light_sky_contribution = 0.12 if quality == Settings.QUALITY_LOW else SKY_SHARE
+	_environment.ambient_light_color = WARM_AIR
+	_environment.ambient_light_sky_contribution = 0.12 if quality == Settings.QUALITY_LOW else 0.0
 	# Yarım çözünürlük kareyi 1,5 ms kısaltır ama ince kenarlarda hafif bir tırtık bırakır.
 	RenderingServer.gi_set_use_half_resolution(quality == Settings.QUALITY_MEDIUM)
 	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if quality == Settings.QUALITY_LOW else Viewport.MSAA_2X
@@ -123,7 +132,11 @@ func _show_record(name: StringName, seconds: float) -> void:
 
 ## Kaydı okumayan ufak tefek (toz, cam, notalar) kedinin çevresindeki ortalama ışığı alır.
 func _match_air(eye: Vector3) -> void:
-	var light := _record.around(eye)
+	_set_air(_record.around(eye))
+
+
+## Ortam ışığı; light doğrusal ışık değeridir.
+func _set_air(light: Color) -> void:
 	var power := maxf(maxf(light.r, light.g), maxf(light.b, 0.01))
 	_environment.ambient_light_color = (light / power).linear_to_srgb()
 	_environment.ambient_light_energy = power
@@ -181,7 +194,7 @@ func add_lamp(room: int, at: Vector3, always := false) -> void:
 	var light := OmniLight3D.new()
 	light.omni_range = 5.0
 	light.omni_attenuation = 1.1
-	light.light_color = Color(1.0, 0.85, 0.66)
+	light.light_color = Color(1.0, 0.90, 0.80)
 	light.light_cull_mask = _mask(room)
 	light.light_size = 0.06
 	light.position = at
@@ -227,17 +240,12 @@ func _show(now: Dictionary) -> void:
 	sky.sky_horizon_color = now.horizon
 	sky.ground_horizon_color = now.horizon.lerp(Color(0.5, 0.6, 0.4), 0.35)
 	sky.ground_bottom_color = Color(0.36, 0.45, 0.28) * clampf(now.ambient * 1.6, 0.1, 1.0)
-	if _recorded:
-		var above: Color = now.top.lerp(now.horizon, 0.4).srgb_to_linear() * SKY_SHARE
-		var lawn: Color = now.sun_color.srgb_to_linear() * now.sun_energy * sin(deg_to_rad(now.sun.x)) * LAWN * LAWN_SHARE
-		var below: Color = sky.ground_bottom_color.srgb_to_linear() * SKY_SHARE + lawn
-		var beside: Color = now.horizon.srgb_to_linear() * SKY_SHARE
-		RenderingServer.global_shader_parameter_set(&"garden_light_up", Vector3(above.r, above.g, above.b))
-		RenderingServer.global_shader_parameter_set(&"garden_light_side", Vector3(beside.r + below.r, beside.g + below.g, beside.b + below.b) * 0.5)
-		RenderingServer.global_shader_parameter_set(&"garden_light_down", Vector3(below.r, below.g, below.b))
-	else:
-		_environment.ambient_light_energy = now.ambient * (1.0 if _environment.sdfgi_enabled else PLAIN_AIR)
+	if _environment.sdfgi_enabled:
+		_set_air(now.air)
+	elif not _recorded:
+		_environment.ambient_light_energy = now.ambient * PLAIN_AIR
 	_environment.tonemap_exposure = now.exposure
+	_show_far(now)
 	Effects.air = Color(1.05, 1.05, 1.05).lerp(Color(1.08, 1.02, 0.92), now.lamps)
 	for light in _windows:
 		light.light_color = now.window_color
@@ -245,6 +253,35 @@ func _show(now: Dictionary) -> void:
 	for light in _lamps:
 		light.set_meta(&"power", 1.4 * maxf(now.lamps, 0.85 if light.get_meta(&"always") else 0.0))
 	_apply(1.0)
+
+
+## Uzaktaki tepelerin, bulutların ve göğün renkleri. Hepsi doğrusal ışık değeridir.
+func _show_far(now: Dictionary) -> void:
+	var toward := _sun.basis.z
+	var sun: Color = now.sun_color.srgb_to_linear() * now.sun_energy
+	var low: Color = now.dome_low.srgb_to_linear() * now.dome
+	var top: Color = now.dome_top.srgb_to_linear() * now.dome
+	var shade := low.lerp(top, 0.35) * 0.62 + sun * 0.16
+	var night: float = now.night
+	FAR_LAND.set_shader_parameter(&"toward_sun", toward)
+	FAR_LAND.set_shader_parameter(&"sunny", _light(sun * 0.55 + shade * 0.5))
+	FAR_LAND.set_shader_parameter(&"shady", _light(shade))
+	FAR_LAND.set_shader_parameter(&"haze", _light(low))
+	FAR_LAND.set_shader_parameter(&"lamps", lerpf(1.6, 2.6, now.lamps))
+	SKY_DOME.set_shader_parameter(&"top", _light(top))
+	SKY_DOME.set_shader_parameter(&"low", _light(low))
+	var moon := night > 0.5
+	SKY_DOME.set_shader_parameter(&"disc_way", MOON if moon else toward)
+	SKY_DOME.set_shader_parameter(&"disc", Vector3(2.6, 2.2, 1.35) if moon else _light(now.sun_color.srgb_to_linear().lerp(Color(1.0, 0.62, 0.12), 0.45)) * 5.0)
+	SKY_DOME.set_shader_parameter(&"glow", _light(sun * (0.30 if moon else 0.12)))
+	SKY_DOME.set_shader_parameter(&"shown", smoothstep(0.3, 0.8, now.sun_energy))
+	SKY_DOME.set_shader_parameter(&"asleep", float(moon))
+	SKY_DOME.set_shader_parameter(&"night", night)
+	SKY_DOME.set_shader_parameter(&"rainbow", now.rainbow)
+
+
+static func _light(color: Color) -> Vector3:
+	return Vector3(color.r, color.g, color.b)
 
 
 ## Yalnızca bu odaların ışığı açık kalır; ekran kartının yükü böyle yarıya iner.

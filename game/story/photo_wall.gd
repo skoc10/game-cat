@@ -2,11 +2,11 @@ class_name PhotoWall
 extends Node3D
 ## Kilitli odanın duvarı: ipe mandallanmış, oyuncunun kendi yaramazlıklarının fotoğrafları.
 
-const ROWS := 3
-const COLUMNS := 12
-const WIDTH := 3.52
-const TOP := 1.50
-const GAP := 0.42
+const ROWS := 5
+const COLUMNS := 16
+const WIDTH := 4.72
+const TOP := 2.14
+const GAP := 0.37
 const CARD := Vector2(0.236, 0.268)
 const PICTURE := Vector2(0.208, 0.156)
 const SAG := 0.055

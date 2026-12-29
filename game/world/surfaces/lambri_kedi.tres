@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/lambri.jpg" id="albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/lambri_n.png" id="normal"]
+
+[resource]
+resource_name = "lambri_kedi"
+albedo_color = Color(0.72, 0.925, 0.86, 1)
+albedo_texture = ExtResource("albedo")
+roughness = 0.5
+normal_enabled = true
+normal_scale = 1.0
+normal_texture = ExtResource("normal")
+uv1_scale = Vector3(2.500000, 2.500000, 2.500000)
+uv1_offset = Vector3(0, 0.500000, 0)
+texture_filter = 5

@@ -2,7 +2,8 @@ extends Mission
 ## Battaniye (gönül alma): uyuyakalan Nine üşümüş; sandıktaki battaniyeyi yatağa getir.
 
 const BLANKET := "yatak/Battaniye"
-const BED := Rect2(6.65, 0.38, 1.60, 2.04)
+## Yatağın üstü, yatağın kendi eksenlerinde.
+const BED := Rect2(-0.80, -1.02, 1.60, 2.04)
 const NEAR := 0.42
 ## Yorganın üstü, Nine'nin yattığı durağın bu kadar altındadır (metre).
 const QUILT := 0.027
@@ -19,7 +20,7 @@ func _watch() -> void:
 	var blanket := house.item(BLANKET)
 	if blanket == null:
 		return
-	var at := blanket.center()
+	var at := house.fixture(&"yatak", "Yatak").to_local(blanket.center())
 	if not BED.grow(NEAR).has_point(Vector2(at.x, at.z)) or blanket.touched_at < 0.0 or not nine.is_asleep():
 		return
 	if cat.mouth.item == blanket:

@@ -10,8 +10,10 @@ const CLEAR := 1.85
 const PIXELS := 640.0
 ## Tarayıcıda görüntü ham ışık değeri tutamaz: yansıma bu kadar kat koyu çizilir, camda geri açılır.
 const DIM := 4.0
-## Oyuncunun önündeki patiler aynada görünmez, yerine kedinin gövdesi görünür.
-const MASK := 0xFFFFF & ~Cat.PAWS_LAYER
+## Aynaların camı. Ayna kendi görüntüsünü çizerken camını görmemeli: kart, üstüne çizdiği resmi aynı anda okuyamaz.
+const GLASS_LAYER := 1 << 9
+## Oyuncunun önündeki patiler de aynada görünmez, yerine kedinin gövdesi görünür.
+const MASK := 0xFFFFF & ~(Cat.PAWS_LAYER | GLASS_LAYER)
 
 var cat: Cat
 var daylight: Daylight
@@ -31,6 +33,7 @@ static func hang(owner_fixture: Node3D, place: Transform3D, glass: Vector2) -> M
 	var quad := QuadMesh.new()
 	quad.size = glass
 	mirror.mesh = quad
+	mirror.layers = GLASS_LAYER
 	mirror.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	owner_fixture.add_child(mirror)
 	return mirror

@@ -23,7 +23,7 @@ func _watch() -> void:
 		var towel := house.item(path)
 		if towel and not towel.held and towel.world_box().position.y < FLOOR:
 			down += 1
-			var box := towel.world_box().grow(0.05)
+			var box := towel.world_box().grow(0.08)
 			on_towel = on_towel or (box.has_point(cat.global_position) and cat.is_on_floor())
 	if down < _towels.size():
 		set_count(mini(down, _towels.size()))

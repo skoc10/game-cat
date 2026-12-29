@@ -21,6 +21,9 @@ func test_everything_comes_back() -> void:
 	Save.opening_seen = true
 	Save.cat_name = "Şşş \"Tırmık\""
 	Save.look = {"coat": "sarman"}
+	Save.who = &"mina"
+	Save.outfit = 3
+	Save.mate_chosen = true
 	Save.chapter = 2
 	Save.count(&"broken", 47)
 	Save.finish(&"sangir")
@@ -30,12 +33,25 @@ func test_everything_comes_back() -> void:
 	_reload()
 	equal(Save.cat_name, "Şşş \"Tırmık\"", "ad")
 	equal(Save.look, {"coat": "sarman"}, "kıyafet")
+	equal([Save.who, Save.outfit], [&"mina", 3], "ev arkadaşı ve kıyafeti")
 	equal(Save.chapter, 2, "bölüm")
 	equal(Save.done, [&"sangir"] as Array[StringName], "biten görevler")
 	equal(Save.buttons, ["salon/3"] as Array[String], "düğmeler")
 	equal(Save.stat(&"broken"), 47.0, "kırılan eşya")
 	equal(float(Save.records.lav), 940.0, "rekor")
 	check(Save.opening_seen and not Save.finished, "açılış ve final işaretleri")
+	Save.wipe()
+
+
+## Ev arkadaşı seçilmeden önceki kayıtlar Pamuk Nine ile açılır; bozuk değerler oyunu durdurmaz.
+func test_saves_without_a_mate_belong_to_nine() -> void:
+	for pair: Array in [["{\"chapter\": 2, \"opening_seen\": true}", [&"nine", 0]], ["{\"who\": \"mina\", \"outfit\": 2}", [&"mina", 2]],
+			["{\"who\": \"mina\", \"outfit\": 99}", [&"mina", 3]], ["{\"who\": \"mina\", \"outfit\": \"iki\"}", [&"mina", 0]],
+			["{\"who\": \"dede\", \"outfit\": -4}", [&"nine", 0]], ["{\"who\": null, \"outfit\": null}", [&"nine", 0]], ["{\"who\": [5], \"outfit\": {}}", [&"nine", 0]]]:
+		Save.wipe()
+		_write(pair[0])
+		Save.load_game()
+		equal([Save.who, Save.outfit], pair[1], "%s kaydındaki ev arkadaşı" % pair[0])
 	Save.wipe()
 
 

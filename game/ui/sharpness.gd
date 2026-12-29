@@ -65,6 +65,8 @@ func apply() -> void:
 	else:
 		view.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if blurred else Viewport.SCALING_3D_MODE_FSR
 		view.scaling_3d_scale = share
+		# Motor uzaktaki modelin inceliğini ekranın pikseline göre seçer; ev daha az pikselle çizilirken o kadarı görünmez.
+		view.mesh_lod_threshold = clampf(1.0 / share, 1.0, 2.5)
 	_start_slice()
 
 

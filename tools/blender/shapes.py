@@ -1,5 +1,6 @@
 """Eşya betiklerinin ortak araçları: yuvarlak biçimler, malzemeler, kırma ve GLB yazma."""
 
+import functools
 import math
 import random
 
@@ -9,78 +10,105 @@ from mathutils import Matrix, Vector
 
 # Oyunun ortak paleti: ad -> (sRGB renk, pürüzlülük, metal, saydamlık)
 PALETTE = {
-    "krem": ((0.96, 0.90, 0.78), 0.35, 0.0, 1.0),
-    "mavi": ((0.29, 0.45, 0.64), 0.35, 0.0, 1.0),
-    "turkuaz": ((0.22, 0.50, 0.50), 0.30, 0.0, 1.0),
-    "hardal": ((0.88, 0.63, 0.24), 0.35, 0.0, 1.0),
-    "kiremit": ((0.77, 0.39, 0.26), 0.80, 0.0, 1.0),
-    "gul": ((0.66, 0.27, 0.40), 0.90, 0.0, 1.0),
-    "renkli": ((0.80, 0.33, 0.27), 0.35, 0.0, 1.0),  # rengi oyunda eşya başına değişir
-    "renkli_mat": ((0.80, 0.33, 0.27), 0.95, 0.0, 1.0),  # aynısının kumaşı
-    "kirik": ((0.93, 0.90, 0.85), 0.90, 0.0, 1.0),
-    "yaprak": ((0.28, 0.47, 0.25), 0.55, 0.0, 1.0),
-    "yaprak_acik": ((0.47, 0.64, 0.33), 0.55, 0.0, 1.0),
-    "toprak": ((0.22, 0.14, 0.10), 1.0, 0.0, 1.0),
-    "kagit": ((0.93, 0.88, 0.77), 0.95, 0.0, 1.0),
-    "karton": ((0.71, 0.53, 0.35), 0.95, 0.0, 1.0),
-    "bant": ((0.82, 0.68, 0.46), 0.40, 0.0, 1.0),
-    "mantar": ((0.76, 0.58, 0.39), 0.95, 0.0, 1.0),
+    "krem": ((1.00, 0.95, 0.86), 0.35, 0.0, 1.0),
+    "mavi": ((0.58, 0.74, 0.95), 0.35, 0.0, 1.0),
+    "turkuaz": ((0.50, 0.82, 0.83), 0.30, 0.0, 1.0),
+    "hardal": ((0.99, 0.83, 0.48), 0.35, 0.0, 1.0),
+    "kiremit": ((0.97, 0.70, 0.60), 0.80, 0.0, 1.0),
+    "gul": ((0.93, 0.53, 0.66), 0.90, 0.0, 1.0),
+    "renkli": ((0.95, 0.56, 0.64), 0.35, 0.0, 1.0),  # rengi oyunda eşya başına değişir
+    "renkli_mat": ((0.95, 0.56, 0.64), 0.95, 0.0, 1.0),  # aynısının kumaşı
+    "kirik": ((0.98, 0.94, 0.91), 0.90, 0.0, 1.0),
+    "yaprak": ((0.44, 0.70, 0.46), 0.55, 0.0, 1.0),
+    "yaprak_acik": ((0.66, 0.85, 0.52), 0.55, 0.0, 1.0),
+    "toprak": ((0.45, 0.31, 0.28), 1.0, 0.0, 1.0),
+    "kagit": ((1.00, 0.96, 0.89), 0.95, 0.0, 1.0),
+    "karton": ((0.88, 0.70, 0.52), 0.95, 0.0, 1.0),
+    "bant": ((0.99, 0.75, 0.82), 0.40, 0.0, 1.0),
+    "mantar": ((0.91, 0.74, 0.57), 0.95, 0.0, 1.0),
     "metal": ((0.78, 0.78, 0.76), 0.32, 1.0, 1.0),
-    "pirinc": ((0.86, 0.66, 0.30), 0.35, 0.9, 1.0),
+    "pirinc": ((0.96, 0.74, 0.58), 0.32, 0.9, 1.0),
     "kece": ((0.80, 0.86, 0.30), 1.0, 0.0, 1.0),
-    "elma": ((0.74, 0.14, 0.13), 0.28, 0.0, 1.0),
-    "sap": ((0.34, 0.22, 0.13), 0.90, 0.0, 1.0),
-    "gok": ((0.62, 0.79, 0.88), 0.50, 0.0, 1.0),
-    "cam_seffaf": ((0.80, 0.91, 0.94), 0.05, 0.0, 0.30),
+    "elma": ((0.93, 0.34, 0.40), 0.28, 0.0, 1.0),
+    "sap": ((0.55, 0.38, 0.30), 0.90, 0.0, 1.0),
+    "gok": ((0.68, 0.87, 0.98), 0.50, 0.0, 1.0),
+    "cam_seffaf": ((0.86, 0.95, 0.99), 0.05, 0.0, 0.30),
     "cam_yesil": ((0.20, 0.42, 0.26), 0.08, 0.0, 0.70),
-    "ahsap_koyu": ((0.45, 0.27, 0.16), 0.55, 0.0, 1.0),
-    "ahsap_acik": ((0.72, 0.51, 0.32), 0.55, 0.0, 1.0),
-    "boya_yesil": ((0.50, 0.60, 0.50), 0.55, 0.0, 1.0),
-    "boya_krem": ((0.93, 0.88, 0.78), 0.55, 0.0, 1.0),
-    "hali_koyu": ((0.45, 0.20, 0.22), 1.0, 0.0, 1.0),
-    "hali_acik": ((0.86, 0.72, 0.55), 1.0, 0.0, 1.0),
-    "hali_mavi": ((0.27, 0.38, 0.48), 1.0, 0.0, 1.0),
-    "beyaz": ((0.95, 0.94, 0.91), 0.40, 0.0, 1.0),
-    "siyah": ((0.10, 0.09, 0.10), 0.45, 0.0, 1.0),
-    "emaye": ((0.96, 0.95, 0.91), 0.18, 0.0, 1.0),
-    "nane": ((0.60, 0.80, 0.72), 0.25, 0.0, 1.0),
-    "pembe": ((0.93, 0.66, 0.68), 0.35, 0.0, 1.0),
-    "lila": ((0.70, 0.61, 0.80), 0.55, 0.0, 1.0),
-    "turuncu": ((0.93, 0.52, 0.18), 0.45, 0.0, 1.0),
-    "ordek": ((0.98, 0.80, 0.24), 0.35, 0.0, 1.0),
-    "demir": ((0.17, 0.17, 0.18), 0.50, 0.6, 1.0),
+    "ahsap_koyu": ((0.80, 0.58, 0.46), 0.55, 0.0, 1.0),
+    "ahsap_acik": ((0.96, 0.84, 0.70), 0.55, 0.0, 1.0),
+    "boya_yesil": ((0.74, 0.92, 0.83), 0.50, 0.0, 1.0),
+    "boya_krem": ((1.00, 0.96, 0.90), 0.50, 0.0, 1.0),
+    "hali_koyu": ((0.95, 0.66, 0.76), 1.0, 0.0, 1.0),
+    "hali_acik": ((1.00, 0.95, 0.90), 1.0, 0.0, 1.0),
+    "hali_mavi": ((0.74, 0.86, 0.97), 1.0, 0.0, 1.0),
+    "beyaz": ((1.00, 0.98, 0.97), 0.40, 0.0, 1.0),
+    "siyah": ((0.24, 0.17, 0.21), 0.45, 0.0, 1.0),
+    "emaye": ((1.00, 0.97, 0.96), 0.18, 0.0, 1.0),
+    "nane": ((0.70, 0.92, 0.82), 0.25, 0.0, 1.0),
+    "pembe": ((0.99, 0.74, 0.82), 0.35, 0.0, 1.0),
+    "lila": ((0.82, 0.74, 0.96), 0.55, 0.0, 1.0),
+    "turuncu": ((1.00, 0.70, 0.42), 0.45, 0.0, 1.0),
+    "ordek": ((1.00, 0.86, 0.38), 0.35, 0.0, 1.0),
+    "demir": ((0.42, 0.35, 0.44), 0.50, 0.6, 1.0),
     "krom": ((0.86, 0.87, 0.88), 0.14, 1.0, 1.0),
     "ayna": ((0.92, 0.94, 0.95), 0.02, 1.0, 1.0),
-    "ahsap_orta": ((0.60, 0.39, 0.23), 0.55, 0.0, 1.0),
-    "boya_mavi": ((0.47, 0.60, 0.68), 0.50, 0.0, 1.0),
-    "boya_beyaz": ((0.94, 0.93, 0.89), 0.45, 0.0, 1.0),
-    "hasir": ((0.80, 0.62, 0.38), 0.90, 0.0, 1.0),
-    "hasir_koyu": ((0.63, 0.45, 0.26), 0.90, 0.0, 1.0),
-    "deri": ((0.52, 0.31, 0.18), 0.55, 0.0, 1.0),
-    "cuval": ((0.86, 0.78, 0.62), 1.0, 0.0, 1.0),
-    "kumas": ((0.93, 0.89, 0.81), 0.95, 0.0, 1.0),
-    "abajur": ((0.97, 0.88, 0.70), 0.90, 0.0, 1.0),
+    "ahsap_orta": ((0.90, 0.71, 0.56), 0.55, 0.0, 1.0),
+    "boya_mavi": ((0.71, 0.86, 0.97), 0.50, 0.0, 1.0),
+    "boya_beyaz": ((1.00, 0.98, 0.96), 0.45, 0.0, 1.0),
+    "hasir": ((0.96, 0.83, 0.62), 0.90, 0.0, 1.0),
+    "hasir_koyu": ((0.88, 0.70, 0.50), 0.90, 0.0, 1.0),
+    "deri": ((0.86, 0.62, 0.52), 0.55, 0.0, 1.0),
+    "cuval": ((0.98, 0.92, 0.82), 1.0, 0.0, 1.0),
+    "kumas": ((1.00, 0.96, 0.93), 0.95, 0.0, 1.0),
+    "abajur": ((1.00, 0.90, 0.84), 0.90, 0.0, 1.0),
     "ekmek": ((0.76, 0.47, 0.22), 0.85, 0.0, 1.0),
     "hamur": ((0.95, 0.82, 0.58), 0.90, 0.0, 1.0),
     "kruvasan": ((0.84, 0.55, 0.24), 0.60, 0.0, 1.0),
-    "cikolata": ((0.35, 0.20, 0.13), 0.50, 0.0, 1.0),
+    "cikolata": ((0.52, 0.33, 0.27), 0.50, 0.0, 1.0),
     "krema": ((0.98, 0.94, 0.88), 0.60, 0.0, 1.0),
     "peynir": ((0.97, 0.78, 0.33), 0.55, 0.0, 1.0),
     "peynir_koyu": ((0.86, 0.62, 0.20), 0.60, 0.0, 1.0),
     "muz": ((0.96, 0.80, 0.26), 0.50, 0.0, 1.0),
-    "domates": ((0.84, 0.20, 0.14), 0.25, 0.0, 1.0),
+    "domates": ((0.95, 0.38, 0.34), 0.25, 0.0, 1.0),
     "yumurta": ((0.93, 0.80, 0.67), 0.60, 0.0, 1.0),
-    "ayi": ((0.70, 0.49, 0.31), 1.0, 0.0, 1.0),
-    "kaktus": ((0.38, 0.58, 0.36), 0.70, 0.0, 1.0),
+    "ayi": ((0.90, 0.72, 0.56), 1.0, 0.0, 1.0),
+    "kaktus": ((0.58, 0.80, 0.60), 0.70, 0.0, 1.0),
     "cam_pembe": ((0.93, 0.62, 0.70), 0.06, 0.0, 0.55),
     "cam_koyu": ((0.20, 0.26, 0.30), 0.06, 0.0, 0.75),
     "su": ((0.55, 0.82, 0.90), 0.04, 0.0, 0.32),
     "kor": ((1.00, 0.45, 0.14), 0.80, 0.0, 1.0),
     "isik": ((1.00, 0.90, 0.68), 0.80, 0.0, 1.0),
+    # Kawaii sürümün şeker renkleri
+    "seker": ((0.98, 0.58, 0.72), 0.35, 0.0, 1.0),
+    "pudra": ((1.00, 0.84, 0.89), 0.45, 0.0, 1.0),
+    "cilek": ((0.95, 0.38, 0.47), 0.32, 0.0, 1.0),
+    "seftali": ((1.00, 0.80, 0.68), 0.45, 0.0, 1.0),
+    "limonata": ((1.00, 0.92, 0.62), 0.40, 0.0, 1.0),
+    "fistik": ((0.80, 0.93, 0.70), 0.45, 0.0, 1.0),
+    "bebek_mavi": ((0.76, 0.89, 0.99), 0.40, 0.0, 1.0),
+    "lavanta": ((0.72, 0.62, 0.92), 0.45, 0.0, 1.0),
+    "vanilya": ((1.00, 0.95, 0.84), 0.45, 0.0, 1.0),
+    "sut": ((1.00, 0.985, 0.975), 0.35, 0.0, 1.0),
+    "kakao": ((0.66, 0.46, 0.38), 0.60, 0.0, 1.0),
+    "sisal": ((0.95, 0.85, 0.68), 1.0, 0.0, 1.0),
+    "sisal_koyu": ((0.87, 0.73, 0.54), 1.0, 0.0, 1.0),
+    "yanak": ((1.00, 0.62, 0.68), 0.80, 0.0, 1.0),
+    "goz_siyah": ((0.17, 0.10, 0.14), 0.12, 0.0, 1.0),
+    "neon_pembe": ((1.00, 0.45, 0.70), 0.60, 0.0, 1.0),
+    "neon_mavi": ((0.45, 0.80, 1.00), 0.60, 0.0, 1.0),
+    "neon_sari": ((1.00, 0.88, 0.45), 0.60, 0.0, 1.0),
+    # Peluş ve kumaş: aynı renklerin mat hâli
+    "pelus_pembe": ((1.00, 0.76, 0.84), 1.0, 0.0, 1.0),
+    "pelus_beyaz": ((1.00, 0.97, 0.95), 1.0, 0.0, 1.0),
+    "pelus_mavi": ((0.72, 0.86, 0.98), 1.0, 0.0, 1.0),
+    "pelus_lila": ((0.82, 0.74, 0.96), 1.0, 0.0, 1.0),
+    "pelus_nane": ((0.74, 0.93, 0.84), 1.0, 0.0, 1.0),
+    "pelus_sari": ((1.00, 0.89, 0.58), 1.0, 0.0, 1.0),
+    "pelus_kahve": ((0.80, 0.60, 0.48), 1.0, 0.0, 1.0),
 }
 
 # Kendi ışığını yayan malzemeler: ad -> güç
-GLOWING = {"kor": 3.0, "isik": 1.6}
+GLOWING = {"kor": 3.0, "isik": 1.6, "neon_pembe": 2.2, "neon_mavi": 2.0, "neon_sari": 2.0}
 
 
 def linear(color):
@@ -105,6 +133,26 @@ def material(name):
         shader.inputs["Emission Color"].default_value = linear(color)
         shader.inputs["Emission Strength"].default_value = GLOWING[name]
     return made
+
+
+def apart(build):
+    """Parçayı boş bir ağda kurar, sonra modele ekler. bmesh işlemleri her çağrıda bütün ağı tarar;
+    doğrudan modelin üstünde çalışsalar yüzlerce parçalı bir modelin üretimi dakikalar tutar."""
+    @functools.wraps(build)
+    def run(self, *args, **kwargs):
+        whole, part = self.bm, bmesh.new()
+        self.bm = part
+        try:
+            build(self, *args, **kwargs)
+            made = {vert: whole.verts.new(vert.co) for vert in part.verts}
+            for face in part.faces:
+                copy = whole.faces.new([made[vert] for vert in face.verts])
+                copy.material_index, copy.smooth = face.material_index, face.smooth
+                copy.normal_update()
+        finally:
+            self.bm = whole
+            part.free()
+    return run
 
 
 class Model:
@@ -136,6 +184,7 @@ class Model:
         bmesh.ops.recalc_face_normals(self.bm, faces=faces)
         self._paint(faces, paint)
 
+    @apart
     def lathe(self, outline, paint, segments=40, matrix=None):
         """(yarıçap, yükseklik[, köşe yuvarlaklığı]) noktalarını dikey eksende çevirir."""
         rings = []
@@ -158,6 +207,7 @@ class Model:
                     faces.append(self.bm.faces.new(corners))
         return faces
 
+    @apart
     def loft(self, rings, paint, power=2.0, segments=40, matrix=None):
         """Oval kesitleri üst üste dizer: (yarı en, yarı boy, yükseklik[, x, y]). power büyüdükçe kesit kutuya yaklaşır."""
         made = []
@@ -188,6 +238,7 @@ class Model:
         move = Matrix.Translation(center)
         self.loft(rings, paint, 2.0 / flat, segments, matrix @ move if matrix else move)
 
+    @apart
     def prism(self, outline, low, high, paint, radius=0.003, steps=2, matrix=None):
         """(x, y) köşeleri verilen levha; z boyunca uzar, kenarları yuvarlanır."""
         others = set(self.bm.faces)
@@ -205,6 +256,7 @@ class Model:
         for face in faces:
             face.smooth = face in curved
 
+    @apart
     def box(self, size, center, paint, radius=0.004, steps=3, matrix=None):
         """Kenarları yuvarlatılmış kutu."""
         others = set(self.bm.faces)
@@ -221,6 +273,7 @@ class Model:
         for face in faces:
             face.smooth = face in curved
 
+    @apart
     def tube(self, path, radius, paint, sides=10, closed=False, flat=1.0, wide=None, matrix=None):
         """Bir yol boyunca uzanan boru. radius tek sayı ya da nokta başına liste olabilir.
 
@@ -249,6 +302,7 @@ class Model:
             faces += [self.bm.faces.new(rings[0]), self.bm.faces.new(rings[-1])]
         self._finish(faces, paint, matrix)
 
+    @apart
     def ball(self, radius, center, paint, scale=(1, 1, 1), segments=24, matrix=None):
         made = bmesh.ops.create_uvsphere(self.bm, u_segments=segments, v_segments=segments // 2, radius=radius)["verts"]
         faces = list({face for vert in made for face in vert.link_faces})
@@ -341,6 +395,8 @@ def bmesh_to_object(name, bm, materials, sharp_angle=math.radians(38)):
             edge.smooth = False
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
+    if mesh.color_attributes:
+        mesh.color_attributes.active_color_index = mesh.color_attributes.render_color_index = 0
     for used in materials:
         mesh.materials.append(material(used))
     made = bpy.data.objects.new(name, mesh)
@@ -411,8 +467,9 @@ def clear_scene():
         bpy.data.meshes.remove(mesh)
 
 
-def write_glb(path):
-    bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", export_extras=True, export_apply=True)
+def write_glb(path, colored=False):
+    """colored: köşe renkleri de yazılır."""
+    bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", export_extras=True, export_apply=True, export_vertex_color="ACTIVE" if colored else "MATERIAL", export_all_vertex_colors=False)
 
 
 def write_model(model, folder):
@@ -427,7 +484,7 @@ def write_model(model, folder):
             bm.verts.new(point)
         bmesh.ops.convex_hull(bm, input=bm.verts)
         bmesh_to_object(f"carpisma_{i}", bm, [])
-    write_glb(folder / f"{model.name}.glb")
+    write_glb(folder / f"{model.name}.glb", bool(model.bm.loops.layers.float_color))
     return sum(len(face.verts) - 2 for face in model.bm.faces)
 
 

@@ -111,12 +111,13 @@ func test_paw_and_mouth_work_on_the_triggers() -> void:
 func test_menus_work_without_a_mouse() -> void:
 	Save.wipe()
 	Save.opening_seen = true
+	Save.mate_chosen = true
 	Save.cat_name = "Zeytin"
 	open_menu()
 	await tree.process_frame
 	check(_focused() != null and _focused().is_visible_in_tree(), "ana menüde seçili düğme yok")
-	# Ayarlar: aşağı, aşağı, aşağı, A; B ile geri
-	for i in 3:
+	# Ayarlar: dört kez aşağı, A; B ile geri
+	for i in 4:
 		await _press_in_menu(JOY_BUTTON_DPAD_DOWN)
 	await _press_in_menu(JOY_BUTTON_A)
 	check(main.title.is_page_open(), "ana menüde ayarlar açılmadı")

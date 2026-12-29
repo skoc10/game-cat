@@ -21,11 +21,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "blender"))
 import house_plan as plan  # noqa: E402
 
+# Yerleşimin renk adları; oyunda hepsi pastel tonlarıyla görünür.
 TINTS = {
-    "kirmizi": (0.80, 0.33, 0.27), "lacivert": (0.20, 0.31, 0.50), "yesil": (0.33, 0.50, 0.36), "hardal": (0.88, 0.66, 0.27),
-    "erik": (0.45, 0.24, 0.37), "gok": (0.47, 0.67, 0.76), "somon": (0.90, 0.58, 0.47), "kahve": (0.42, 0.29, 0.21),
-    "krem": (0.90, 0.84, 0.71), "nane": (0.55, 0.76, 0.64), "pembe": (0.88, 0.60, 0.64), "lila": (0.66, 0.56, 0.78),
-    "turkuaz": (0.25, 0.56, 0.58), "gri": (0.62, 0.62, 0.60), "beyaz": (0.94, 0.92, 0.88), "zeytin": (0.52, 0.55, 0.30),
+    "kirmizi": (0.96, 0.50, 0.55), "lacivert": (0.56, 0.63, 0.90), "yesil": (0.67, 0.84, 0.57), "hardal": (0.99, 0.84, 0.50),
+    "erik": (0.76, 0.58, 0.82), "gok": (0.64, 0.83, 0.96), "somon": (1.00, 0.74, 0.62), "kahve": (0.76, 0.57, 0.47),
+    "krem": (0.99, 0.94, 0.83), "nane": (0.66, 0.90, 0.79), "pembe": (1.00, 0.70, 0.78), "lila": (0.80, 0.71, 0.95),
+    "turkuaz": (0.49, 0.82, 0.83), "gri": (0.84, 0.83, 0.87), "beyaz": (1.00, 0.98, 0.96), "zeytin": (0.78, 0.85, 0.50),
+    "kafes": (0.47, 0.67, 0.76),  # taşıma kutusunun ilk rengi; ev değişti, kutu bilerek aynı kaldı
 }
 
 
@@ -97,9 +99,12 @@ class Piece:
 
 class Room:
     # Dış kutusu dolu görünse de içine eşya giren mobilyalar; bunlarla çakışma sorulmaz.
-    HOLLOW = {"kitaplik", "banyo_rafi", "sehpa", "masa", "makyaj_masasi", "ayakkabilik", "lavabo", "tezgah_evye", "kuvet", "sepet", "semsiyelik", "tava_askisi", "portmanto", "gardirop",
-              "kedi_dolabi", "kedi_evi", "sallanan_sandalye", "sandalye", "koltuk", "kanepe", "yatak", "ayakli_saat", "bavul_acik", "tasima_kutusu", "meyve_kasasi", "kutu", "kase", "ocak", "saksi_buyuk",
-              "balonlar", "soba", "battaniye_serili", "yuvarlak_sehpa", "klozet", "raf", "tabak", "mama_kabi", "sapka_kutusu"}
+    HOLLOW = {"kitaplik", "kitaplik_ev", "banyo_rafi", "sehpa", "masa", "makyaj_masasi", "calisma_masasi", "ayakkabilik", "lavabo", "tezgah_evye", "kuvet", "sepet", "semsiyelik", "tava_askisi", "portmanto", "gardirop",
+              "kedi_dolabi", "kedi_evi", "sallanan_sandalye", "sandalye", "koltuk", "oyuncu_koltugu", "kanepe", "yatak", "muzik_kutusu", "ayakli_saat", "bavul_acik", "tasima_kutusu", "meyve_kasasi", "kutu", "kase", "ocak", "saksi_buyuk",
+              "bitki_buyuk", "balonlar", "soba", "battaniye_serili", "yuvarlak_sehpa", "klozet", "raf", "raf_bulut", "tabak", "mama_kabi", "sapka_kutusu", "buzdolabi", "misir_makinesi", "kurabiye_tepsisi", "pelus_rafi", "cadir",
+              "bornoz", "kedi_agaci", "kedi_tuneli", "kedi_tekeri", "top_havuzu", "yatak_donut", "yatak_cilek", "karton_kucuk", "karton_orta", "karton_buyuk", "karton_sato", "piyano", "kedi_sahnesi", "pence_makinesi"}
+    # Başka mobilyaya takılı duranlar: aralarında örtüşme aranmaz.
+    FITTED = {"raf", "raf_bulut", "tava_askisi", "buzdolabi_kapi", "piyano_tusu", "kedi_cani", "balerin_kedi", "muzik_kolu", "muzik_kutusu"}
 
     def __init__(self, name):
         self.name = name
@@ -158,7 +163,7 @@ class Room:
             if side + thick > end:
                 return side
             at = (side + thick / 2, depth + self.rng.uniform(-0.006, 0.006))
-            tint = self.rng.choice([name for name in TINTS if name not in (last, "beyaz", "gri")])
+            tint = self.rng.choice([name for name in TINTS if name not in (last, "beyaz", "gri", "kafes")])
             last = tint
             self.put(prop, origin[0] + m[0][0] * at[0] + m[0][2] * at[1], y, origin[1] + m[2][0] * at[0] + m[2][2] * at[1], yaw, tint)
             side += thick + 0.0016
@@ -183,7 +188,7 @@ class Room:
 
     def curtain(self, kind, window, scale=1.0, tint=None, rise=0.0, drop=1.0):
         axis, line, middle, wide, low, tall = plan.WINDOWS[window]
-        inward = -1 if line in (9.0, 2.5) else 1
+        inward = plan.facing_of(axis, line, middle)
         gap = inward * (plan.INNER + 0.095)
         x, z = (line + gap, middle) if axis == "x" else (middle, line + gap)
         yaw = {("z", 1): 0, ("z", -1): 180, ("x", 1): 90, ("x", -1): -90}[(axis, inward)]
@@ -209,13 +214,13 @@ class Room:
         for i, a in enumerate(everything):
             for b in everything[i + 1:]:
                 if a.prop in self.HOLLOW or b.prop in self.HOLLOW or a.flat or b.flat:
-                    if not (a in self.fixed and b in self.fixed and not a.flat and not b.flat and a.prop not in ("raf", "tava_askisi") and b.prop not in ("raf", "tava_askisi")):
+                    if not (a in self.fixed and b in self.fixed and not a.flat and not b.flat and a.prop not in self.FITTED and b.prop not in self.FITTED):
                         continue
                 deep = a.depth_into(b)
                 if deep > 0.004:
                     problems += 1
                     print(f"  {self.name}: {a.name} ile {b.name} {deep * 100:.1f} cm iç içe")
-            sill = a.low > 0.75 and (a in self.moving)
+            sill = a.low > 0.55 and (a in self.moving)
             for ax, low, high, at in (((1, 0), x0, x1, a.x), ((0, 1), z0, z1, a.z)):
                 over = max(low + plan.INNER - (at - a.reach(ax)), (at + a.reach(ax)) - (high - plan.INNER))
                 if over > (0.30 if sill else 0.012):

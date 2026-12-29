@@ -13,7 +13,8 @@ func test_sangir_breaks_five_things() -> void:
 		await wait(0.8)
 	between(mission.count, 2, 4, "dört vazodan sonra sayaç")
 	for glass in house.items(&"salon").filter(func(item: Item) -> bool: return item.kind == &"bardak"):
-		glass.shove(Vector3(-2.6, 0.5, 0), glass.center())
+		# Her bardak masanın kendine yakın kenarından aşağı gider.
+		glass.shove(Vector3(2.6 * signf(glass.center().x - near(&"salon", "Masa", Vector3.ZERO).x), 0.5, 0), glass.center())
 		await wait(1.0)
 	check(ended(&"sangir"), "beş eşya kırıldı ama görev bitmedi: %s" % mission.score() if is_instance_valid(mission) else "")
 
@@ -58,14 +59,14 @@ func test_yumak_winds_around_three_chairs() -> void:
 	await open_house()
 	story.give(&"yumak")
 	var yarn := house.item("salon/Yumak")
-	yarn.global_position = Vector3(-1.2, 0.02, 0.75)
+	yarn.global_position = near(&"salon", "Masa", Vector3(0.78, 0.02, 1.37))
 	await wait(0.1)
-	cat.place(Vector3(-1.2, 0.01, 1.05))
+	cat.place(near(&"salon", "Masa", Vector3(0.78, 0.01, 1.67)))
 	cat.mouth.grab(yarn)
 	# Masanın çevresinde bir tam tur dört sandalyeyi de sarar.
-	for at: Vector3 in [Vector3(-0.85, 0, 0.8), Vector3(-0.78, 0, -0.6), Vector3(-0.85, 0, -1.75), Vector3(-1.4, 0, -2.0), Vector3(-2.0, 0, -2.08),
-			Vector3(-2.62, 0, -1.90), Vector3(-2.68, 0, -0.6), Vector3(-2.6, 0, 0.55), Vector3(-1.98, 0, 0.92), Vector3(-1.4, 0, 0.6), Vector3(-0.85, 0, 0.5), Vector3(-0.78, 0, -0.6)]:
-		await walk_to(at, 4.0)
+	for away: Vector3 in [Vector3(1.13, 0, 1.42), Vector3(1.20, 0, 0.02), Vector3(1.13, 0, -1.13), Vector3(0.58, 0, -1.40), Vector3(-0.02, 0, -1.46),
+			Vector3(-0.64, 0, -1.28), Vector3(-0.70, 0, 0.02), Vector3(-0.62, 0, 1.17), Vector3(0.0, 0, 1.54), Vector3(0.58, 0, 1.22), Vector3(1.13, 0, 1.12), Vector3(1.20, 0, 0.02)]:
+		await walk_to(near(&"salon", "Masa", away), 4.0)
 		if ended(&"yumak"):
 			break
 	check(ended(&"yumak"), "yumak masanın çevresinde dolaştı ama görev bitmedi")
@@ -140,7 +141,7 @@ func test_sarkac_is_held_by_the_paw() -> void:
 
 
 func test_soba_key_opens_the_kitchen() -> void:
-	await open_house([], [&"sangir", &"kadife", &"galeri", &"kucak", &"satranc"])
+	await open_house([], ready_for_key(0))
 	main.narrator.start()
 	check(await until(func() -> bool: return story.active.any(func(m: Mission) -> bool: return m.id == &"soba"), 8.0), "anahtar görevi gelmedi")
 	if story.active.is_empty():
@@ -151,7 +152,7 @@ func test_soba_key_opens_the_kitchen() -> void:
 	var key: Item = story.active[0]._key.item
 	await wait(0.3)
 	check(key.global_position.distance_to(house.mark(&"salon", "Anahtar").global_position) < 0.05, "anahtar yerinde durmuyor: %s" % key.global_position)
-	await stand(Vector3(1.42, 0.66, -1.98), key.center())
+	await stand(near(&"salon", "Soba", Vector3(0.0, 0.66, 0.18)), key.center())
 	await tap("bite", 0.05)
 	await wait(0.2)
 	check(ended(&"soba"), "anahtar alındı ama görev bitmedi")

@@ -10,6 +10,8 @@ extends EditorScenePostImport
 const ITEM_SCRIPT := "res://game/world/item.gd"
 const FIXTURE_SCRIPT := "res://game/world/fixture.gd"
 const SURFACE_FILES := "res://game/world/surfaces/%s.tres"
+## Bahçenin ötesi: ışığını kendi gölgelendiricisi hesaplar; gölge düşürmez, seken ışığa girmez.
+const FAR := "ufuk.glb"
 
 ## Malzeme -> (sürtünme, sekme). Motor iki yüzeyden sürtünmesi küçük olanı kullanır.
 const SURFACES := {
@@ -25,6 +27,10 @@ func _post_import(scene: Node) -> Object:
 		if node.has_meta("extras") and "malzeme" in node.get_meta("extras"):
 			return _build_item(scene, node, node.get_meta("extras"))
 	_use_surfaces(scene)
+	if get_source_file().get_file() == FAR:
+		for model: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+			model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			model.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	if scene.get_children().any(func(node: Node) -> bool: return node.name.begins_with("kati_")):
 		_build_solids(scene)
 	return scene

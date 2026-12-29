@@ -1,7 +1,8 @@
 "use strict"
 /**
- * Oyunun gölgelendiricilerini oyun inerken kurar. Tarayıcı kurduğu programı kaynağıyla tanıyıp saklar; oyun aynısını
- * isteyince hazır bulur. Yoksa her malzeme ilk göründüğünde oyun çeyrek saniye takılır, açılış da üç kat sürer.
+ * Oyunun gölgelendiricilerini oyuncu daha sayfadayken ve oyun inerken kurar. Tarayıcı kurduğu programı kaynağıyla
+ * tanıyıp saklar; oyun aynısını isteyince hazır bulur. Yoksa her malzeme ilk göründüğünde oyun çeyrek saniye takılır,
+ * açılış da üç kat sürer.
  *
  * Liste tools/web_golge.sh ile toplanır (web/golgeler.json.gz): programlar ve oyunun onlarla hangi koşullarda çizdiği.
  * Ekran kartı asıl hazırlığı ilk çizimde yapar; o yüzden her koşulda görünmeyen bir üçgen çizilir.

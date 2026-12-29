@@ -10,6 +10,13 @@ render_mode cull_back;
 
 uniform vec3 iris_right : source_color = vec3(0.45, 0.66, 0.25);
 uniform vec3 iris_left : source_color = vec3(0.45, 0.66, 0.25);
+/** İrisin altında açılan ikinci renk ve payı */
+uniform vec3 iris_low : source_color = vec3(1.0);
+uniform float iris_blend : hint_range(0, 1) = 0.0;
+/** İris çepeçevre şeker renklerinde döner */
+uniform float rainbow : hint_range(0, 1) = 0.0;
+/** Işık yansımaları yıldız biçimlidir, bebeğin içinde de yıldızlar parlar */
+uniform float starry : hint_range(0, 1) = 0.0;
 /** Göz bebeğinin büyüklüğü: 0 ince, 1 kocaman */
 uniform float pupil = 0.75;
 
@@ -29,6 +36,17 @@ float hash(float p) {
 float noise(float p) {
 	float f = fract(p);
 	return mix(hash(floor(p)), hash(floor(p) + 1.0), f * f * (3.0 - 2.0 * f));
+}
+
+/** Tombul beş köşeli yıldız; kenarında 1. */
+float star_shape(vec2 p) {
+	float point = 0.5 + 0.5 * cos(atan(p.x, p.y) * 5.0);
+	return length(p) / mix(0.50, 1.0, pow(point, 1.4));
+}
+
+/** Şeker renkleri çepeçevre (ışık değeri). */
+vec3 wheel(float turn) {
+	return 0.50 + 0.46 * cos(TAU * (turn + vec3(0.0, 0.36, 0.66)));
 }
 
 void vertex() {
@@ -52,7 +70,9 @@ void fragment() {
 	float r = length(at);
 
 	vec3 iris = to_light(side > 0.0 ? iris_right : iris_left);
+	iris = mix(iris, to_light(iris_low), smoothstep(0.45, -0.65, at.y) * iris_blend);
 	float angle = atan(at.y, at.x);
+	iris = mix(iris, wheel(angle / TAU + 0.02), rainbow);
 	float fibre = noise((angle + 4.0) * 14.0) * 0.6 + noise((angle + 4.0) * 37.0 + r * 3.0) * 0.4;
 	vec3 color = iris * mix(1.25, 0.70, smoothstep(0.30, 0.95, r)) * (0.80 + 0.40 * fibre);
 	color = mix(color, iris * vec3(1.35, 1.25, 0.9) + 0.06, smoothstep(0.62, 0.35, r) * 0.6);
@@ -69,6 +89,11 @@ void fragment() {
 	vec2 spot = NORMAL.xy - gaze.xy * 0.85;
 	float key = smoothstep(0.155, 0.135, length((spot - vec2(-0.20, 0.27)) * vec2(1.0, 0.92)));
 	float fill = smoothstep(0.075, 0.055, length(spot - vec2(0.24, -0.27)));
+	if (starry > 0.0) {
+		key = mix(key, smoothstep(1.06, 0.94, star_shape((spot - vec2(-0.17, 0.23)) / 0.235)), starry);
+		fill = mix(fill, smoothstep(1.10, 0.90, star_shape((spot - vec2(0.23, -0.25)) / 0.135)), starry);
+		fill = max(fill, 0.8 * smoothstep(1.15, 0.85, star_shape((spot - vec2(-0.27, -0.30)) / 0.080)) * starry);
+	}
 
 	ALBEDO = to_paint(color);
 	EMISSION = to_paint(color * 0.10 + vec3(1.0, 0.98, 0.94) * (key * 2.6 + fill * 0.7));

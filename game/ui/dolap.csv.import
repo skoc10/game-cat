@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://q023rbkwawu1"
+
+[deps]
+
+files=["res://game/ui/dolap.tr.translation", "res://game/ui/dolap.en.translation"]
+
+source_file="res://game/ui/dolap.csv"
+dest_files=["res://game/ui/dolap.tr.translation", "res://game/ui/dolap.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

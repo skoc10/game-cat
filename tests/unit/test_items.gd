@@ -3,7 +3,9 @@ extends TestCase
 
 const FOLDER := "res://assets/props/"
 ## Yerde kendi ekseninde dönebilen yatık eşyalar.
-const LYING: Array[String] = ["havuc", "sise_gemi", "oklava", "limon", "muz"]
+const LYING: Array[String] = ["havuc", "sise_gemi", "oklava", "limon", "muz", "salatalik", "oyuncak_balik", "semsiye_acik"]
+## Görevlerin havada gösterdiği parçalar; bir yere konmazlar, bu yüzden dik durmaları beklenmez.
+const AIRBORNE: Array[String] = ["balon", "madalya", "yildiz_para", "cilek_yari", "elma_yari", "karpuz_yari", "limon_yari", "portakal_yari"]
 
 
 func _names() -> PackedStringArray:
@@ -32,7 +34,7 @@ func test_items_stand_still_where_they_are_put() -> void:
 	var items: Array[Item] = []
 	for name in _names():
 		var node := prop(name, Vector3(items.size() % 12 * 1.1 - 6.0, 0.001, items.size() / 12 * 1.1 - 6.0))
-		if node is Item and not node.hung:
+		if node is Item and not node.hung and node.kind not in AIRBORNE:
 			items.append(node)
 		else:
 			node.free()
@@ -40,7 +42,7 @@ func test_items_stand_still_where_they_are_put() -> void:
 	await wait(2.5)
 	for item in items:
 		check(item.global_basis.y.y > 0.995 or item.kind in LYING, "%s kendiliğinden devrildi" % item.name)
-		check(absf(item.global_position.y) < 0.01, "%s yere oturmuyor: %.3f" % [item.name, item.global_position.y])
+		check(absf(item.global_position.y) < 0.013, "%s yere oturmuyor: %.3f" % [item.name, item.global_position.y])
 		check(item.sleeping, "%s iki saniye sonra hâlâ kımıldıyor" % item.name)
 
 

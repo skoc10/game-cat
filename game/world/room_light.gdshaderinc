@@ -17,10 +17,6 @@ global uniform sampler3D room_light;
 /** Saat değişirken gelen yeni ışık ve payı */
 global uniform sampler3D room_light_next;
 global uniform float room_light_turn;
-/** Bahçenin gökten aldığı ışık: yukarıdan, yandan, aşağıdan */
-global uniform vec3 garden_light_up;
-global uniform vec3 garden_light_side;
-global uniform vec3 garden_light_down;
 
 /** Güneşten görülen uzaklık, üç kanala altışar bit dağıtılmış (web_sun.gdshader) */
 global uniform sampler2D sun_map : filter_nearest, repeat_disable;
@@ -41,9 +37,8 @@ global uniform vec3 lamp_light;
 global uniform vec4 lamp_scale;
 #endif
 
-const vec3 ROOM_FROM = vec3(-3.0, 0.0, -6.5);
-const vec3 ROOM_CELL = vec3(0.25, 0.26, 0.25);
-const vec3 ROOM_GRID = vec3(48.0, 10.0, 36.0);
+#include "plan.gdshaderinc"
+
 /** Kıyafet dolabındaki önizlemenin kendi ortam ışığı (ClosetMenu) */
 const vec3 STUDIO_LIGHT = vec3(0.75, 0.638, 0.520);
 /** Evi çizen kameraların hepsinde açık, önizlemeninkilerde kapalı katman (RoomLight.HOUSE_LAYER) */
@@ -64,30 +59,28 @@ vec3 to_paint(vec3 light) {
 	return max(x, vec3(0.0));
 }
 
-// Noktanın içinde bulunduğu odanın göz sınırları (x, z). Işık duvarın öte yanına bulaşmasın diye okuma odada kalır.
-vec4 room_cells(vec2 at) {
-	if (at.x < 3.0) {
-		return at.y < -2.5 ? vec4(0.0, 0.0, 24.0, 16.0) : vec4(0.0, 16.0, 24.0, 36.0);
-	}
-	if (at.x < 5.0) {
-		return vec4(24.0, 0.0, 32.0, 36.0);
-	}
-	return at.y < -4.0 ? vec4(32.0, 0.0, 48.0, 10.0) : (at.y < -1.5 ? vec4(32.0, 10.0, 48.0, 20.0) : vec4(32.0, 20.0, 48.0, 36.0));
-}
+/** Kaydın dokusu: altı yönün her biri için alt alta evin katları, onların altında bahçenin katları (RoomLight) */
+const vec3 LIGHT_SIZE = vec3(ROOM_GRID.x, 6.0 * (ROOM_GRID.y + YARD_GRID.y), ROOM_GRID.z);
 
 // Bir noktada, yüzeyin baktığı yönden gelen seken ışık. İkisi de dünya eksenlerindedir.
 vec3 bounced_light(vec3 at, vec3 way) {
-	vec4 room = room_cells(at.xz + way.xz * 0.03);
 	vec3 share = way * way;
+	vec3 turn = vec3(0.0, 2.0, 4.0) + vec3(lessThan(way, vec3(0.0)));
+	vec3 spot = at + way * 0.10;
+	float open = 1.0;
 	// Pencere çerçevesinin içeri bakan yüzü odanın, dışarı bakan yüzü bahçenin ışığını alır.
-	vec2 faced = at.xz + way.xz * 0.2;
-	if (any(lessThan(faced, vec2(-3.12, -6.62))) || any(greaterThan(faced, vec2(9.12, 2.62)))) {
-		return garden_light_side * (share.x + share.z) + (way.y > 0.0 ? garden_light_up : garden_light_down) * share.y;
+	if (is_garden(at.xz + way.xz * 0.2)) {
+		spot = clamp((spot - YARD_FROM) / YARD_CELL, vec3(0.5), YARD_GRID - 0.5);
+		turn = turn * YARD_GRID.y + 6.0 * ROOM_GRID.y;
+	} else {
+		vec4 room = room_cells(at.xz + way.xz * 0.03);
+		spot = clamp((spot - ROOM_FROM) / ROOM_CELL, vec3(room.x, 0.0, room.y) + 0.5, vec3(room.z, ROOM_GRID.y, room.w) - 0.5);
+		turn *= ROOM_GRID.y;
+		// Yere değen eşyanın altına ışık sızmaz; kaydın en alt gözü yerden 13 cm yukarıdadır.
+		open = 1.0 - 0.5 * (1.0 - smoothstep(0.08, 0.26, at.y)) * smoothstep(0.0, 0.4, -way.y);
 	}
-	vec3 cell = (at + way * 0.10 - ROOM_FROM) / ROOM_CELL;
-	cell = clamp(cell, vec3(room.x, 0.0, room.y) + 0.5, vec3(room.z, ROOM_GRID.y, room.w) - 0.5);
-	vec3 spot = cell / (ROOM_GRID * vec3(1.0, 6.0, 1.0));
-	vec3 turn = (vec3(0.0, 2.0, 4.0) + vec3(lessThan(way, vec3(0.0)))) / 6.0;
+	spot /= LIGHT_SIZE;
+	turn /= LIGHT_SIZE.y;
 	vec3 light = share.x * textureLod(room_light, spot + vec3(0.0, turn.x, 0.0), 0.0).rgb
 			+ share.y * textureLod(room_light, spot + vec3(0.0, turn.y, 0.0), 0.0).rgb
 			+ share.z * textureLod(room_light, spot + vec3(0.0, turn.z, 0.0), 0.0).rgb;
@@ -97,8 +90,7 @@ vec3 bounced_light(vec3 at, vec3 way) {
 				+ share.z * textureLod(room_light_next, spot + vec3(0.0, turn.z, 0.0), 0.0).rgb;
 		light = mix(light, next, room_light_turn);
 	}
-	// Yere değen eşyanın altına ışık sızmaz; kaydın en alt gözü yerden 13 cm yukarıdadır.
-	return light * (1.0 - 0.5 * (1.0 - smoothstep(0.08, 0.26, at.y)) * smoothstep(0.0, 0.4, -way.y));
+	return light * open;
 }
 
 float nearness(sampler2D map, vec2 spot) {

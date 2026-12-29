@@ -29,7 +29,7 @@ func end() -> void:
 	# Köpük kenardan taşıp yere yayılır, bir süre sonra söner.
 	Mischief.report(&"spilled", house.fixture(&"banyo", "Kuvet"), house.tub.surface(), 0.3, true)
 	var spill := Foam.make(house, Vector3(0.75, 0.16, 0.42), 200)
-	spill.global_position = Vector3(7.75, 0.0, -2.85)
+	spill.global_position = house.fixture(&"banyo", "Kuvet").global_position + Vector3(-0.17, 0.0, 0.68)
 	spill.grow_to(1.0, 2.2)
 	for heap: Foam in [_foam, spill]:
 		var tween := heap.create_tween()

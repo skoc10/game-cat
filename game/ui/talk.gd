@@ -4,7 +4,7 @@ extends Control
 
 signal finished
 
-const COLORS := {&"NAME_LOKMA": Color(0.24, 0.50, 0.78), &"NAME_NINE": Color(0.70, 0.34, 0.42)}
+const COLORS := {&"NAME_LOKMA": Color(0.36, 0.62, 0.90), &"NAME_NINE": Color(0.93, 0.42, 0.56)}
 const VOICES := {&"NAME_LOKMA": &"lokma_konus", &"NAME_NINE": &"nine_konus"}
 const LETTERS_PER_SECOND := 34.0
 const SYLLABLE := 0.13
@@ -16,7 +16,10 @@ var _hold := 0.0
 var _syllable := 0.0
 
 var _panel: PanelContainer
+var _bubble: StyleBoxFlat
+## Konuşanın adı, balonun üst kenarına takılı etikette
 var _name: Label
+var _tag: StyleBoxFlat
 var _text: Label
 
 
@@ -24,31 +27,34 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_panel = PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.17, 0.11, 0.09, 0.80)
-	style.set_corner_radius_all(16)
-	style.content_margin_left = 24
-	style.content_margin_right = 24
-	style.content_margin_top = 10
-	style.content_margin_bottom = 14
-	_panel.add_theme_stylebox_override("panel", style)
+	_bubble = UiStyle.shaded(UiStyle.box(Color(Ui.PAPER, 0.96), 24, 3, Ui.EDGE), 0.28, 10, 4.0)
+	_bubble.content_margin_left = 28
+	_bubble.content_margin_right = 28
+	_bubble.content_margin_top = 18
+	_bubble.content_margin_bottom = 14
+	_panel.add_theme_stylebox_override("panel", _bubble)
 	_panel.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 0)
-	_panel.add_child(column)
+	_tag = UiStyle.box(Ui.ROSE, 13, 2, Ui.MILK)
+	_tag.content_margin_left = 14
+	_tag.content_margin_right = 14
+	_tag.content_margin_top = 2
+	_tag.content_margin_bottom = 3
 	_name = Label.new()
 	_name.add_theme_font_size_override("font_size", 16)
-	column.add_child(_name)
+	_name.add_theme_color_override("font_color", Ui.MILK)
+	_name.add_theme_stylebox_override("normal", _tag)
+	_name.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_name)
 	_text = Label.new()
 	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_text.add_theme_font_size_override("font_size", 22)
-	_text.add_theme_color_override("font_color", Color(1.0, 0.97, 0.92))
+	_text.add_theme_color_override("font_color", Ui.INK)
 	_text.custom_minimum_size.x = 640
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(_text)
+	_panel.add_child(_text)
+	_panel.visibility_changed.connect(func() -> void: _name.visible = _panel.visible)
 	_panel.hide()
 
 
@@ -91,7 +97,8 @@ func _next() -> void:
 	_syllable = 0.0
 	_hold = 1.3 + _line.text.length() * 0.028
 	_name.text = _line.who
-	_name.add_theme_color_override("font_color", COLORS.get(_line.who, Color.WHITE).lightened(0.45))
+	_tag.bg_color = COLORS.get(_line.who, Ui.ROSE)
+	_bubble.border_color = _tag.bg_color.lerp(Ui.MILK, 0.40)
 	_text.text = _line.text
 	_text.visible_characters = 0
 	_panel.show()
@@ -101,6 +108,8 @@ func _next() -> void:
 func _place() -> void:
 	_panel.reset_size()
 	_panel.position = Vector2((size.x - _panel.size.x) / 2.0, -_panel.size.y - 34.0)
+	_name.reset_size()
+	_name.position = Vector2((size.x - _name.size.x) / 2.0, _panel.position.y - _name.size.y * 0.55)
 
 
 func _process(delta: float) -> void:
@@ -115,7 +124,8 @@ func _process(delta: float) -> void:
 			_syllable = SYLLABLE * randf_range(0.8, 1.5)
 			var speaker: Variant = _line.speaker
 			if is_instance_valid(speaker) and speaker.is_inside_tree():
-				Sfx.play(VOICES[_line.who], speaker.global_position + Vector3.UP * (1.25 if _line.who == &"NAME_NINE" else 0.15), -5.0)
+				var sound: StringName = VOICES[_line.who]
+				Sfx.play(NineLook.voice(NineLook.speaker, sound), speaker.global_position + Vector3.UP * (1.25 if _line.who == &"NAME_NINE" else 0.15), -5.0, NineLook.pitch(NineLook.speaker, sound))
 		return
 	_hold -= delta
 	if _hold <= 0.0:

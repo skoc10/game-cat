@@ -1,0 +1,90 @@
+keys,tr,en
+CLOSET_BACK,Sırt,Back
+CLOSET_TAIL,Kuyruk,Tail
+CLOSET_PAWS,Pati,Paws
+CLOSET_MISSIONS,{n} görev,{n} missions
+CLOSET_MISSIONS_ONE,{n} görev,{n} mission
+CLOSET_PRICE_ONE,{n} düğme,{n} button
+CLOSET_LOCKED,Kilitli! Açmak için: {what},Locked! To open: {what}
+CLOSET_SWAPPED,{what} çıktı; ikisi birlikte takılmıyor,{what} came off; they don't go together
+CLOSET_OUTFITS,Takımlarım,My outfits
+CLOSET_KEEP,Kaydet,Save
+CLOSET_EMPTY,Boş,Empty
+CLOSET_KEPT,Takım {n} saklandı,Outfit {n} saved
+CLOSET_NEW,Dolapta yeni: {what},New in your wardrobe: {what}
+CLOSET_GIFT,Hediye!,A gift!
+TUY_PEMBE_SEKER,Pembe şeker,Pink candy
+TUY_GOKKUSAGI,Gökkuşağı,Rainbow
+TUY_GALAKSI,Galaksi,Galaxy
+TUY_CILEKLI_SUT,Çilekli süt,Strawberry milk
+TUY_PANDA,Panda,Panda
+TUY_KAPLAN_YAVRUSU,Kaplan yavrusu,Tiger cub
+TUY_INEK,Süt ineği,Little cow
+TUY_MATCHA,Matcha,Matcha
+TUY_BULUT,Bulut,Cloud
+TUY_LAVANTA,Lavanta,Lavender
+TUY_SEFTALI,Şeftali,Peach
+TUY_KURABIYE,Damlalı kurabiye,Choc-chip cookie
+GOZ_PEMBE,Pembe gözler,Pink eyes
+GOZ_LILA,Lila gözler,Lilac eyes
+GOZ_ALTIN,Altın gözler,Golden eyes
+GOZ_BUZ_MAVISI,Buz mavisi gözler,Ice blue eyes
+GOZ_GOKKUSAGI,Gökkuşağı gözler,Rainbow eyes
+GOZ_YILDIZLI,Yıldızlı gözler,Starry eyes
+KOSTUM_TAVSAN_BERE,Tavşan kulaklı bere,Bunny-ear beanie
+KOSTUM_AYICIK_BASLIK,Ayıcık başlığı,Teddy hood
+KOSTUM_CILEK_SAPKA,Çilek şapka,Strawberry hat
+KOSTUM_KURBAGA_SAPKA,Kurbağa şapka,Froggy hat
+KOSTUM_MANTAR_SAPKA,Mantar şapka,Mushroom cap
+KOSTUM_MELEK_HALESI,Melek halesi,Angel halo
+KOSTUM_TEK_BOYNUZ,Tek boynuz,Unicorn horn
+KOSTUM_ARI_ANTENI,Arı antenleri,Bee antennae
+KOSTUM_CADI_SAPKASI,Yıldızlı cadı şapkası,Starry witch hat
+KOSTUM_KOCAMAN_FIYONK,Kocaman fiyonk,Great big bow
+KOSTUM_KEDI_KULAKLIK,Kedi kulaklık,Kitty headphones
+KOSTUM_CIVCIV,Başımda civciv,Chick on top
+KOSTUM_MANDALINA,Mandalina,Tangerine
+KOSTUM_UYKU_BASLIGI,Uyku başlığı,Sleepy cap
+KOSTUM_DENIZ_TACI,Deniz kabuğu tacı,Seashell crown
+KOSTUM_CINGIRAKLI_KURDELE,Çıngıraklı kurdele,Jingle ribbon
+KOSTUM_BULUT_YAKA,Bulut yaka,Cloud collar
+KOSTUM_DANTEL_YAKA,Dantel yaka,Lace collar
+KOSTUM_KALP_MADALYON,Kalp madalyon,Heart locket
+KOSTUM_CICEK_KOLYE,Çiçek kolye,Flower garland
+KOSTUM_BALIK_KUNYE,Balık künyeli tasma,Fish tag collar
+KOSTUM_PONPON_ATKI,Ponponlu atkı,Pompom scarf
+KOSTUM_CILEK_MENDIL,Çilekli mendil,Strawberry bib
+KOSTUM_ARI_KOSTUMU,Arı kostümü,Bumblebee suit
+KOSTUM_CILEK_TULUMU,Çilek tulumu,Strawberry romper
+KOSTUM_TAVSAN_HOODIE,Tavşan kapüşonlu,Bunny hoodie
+KOSTUM_DINOZOR,Dinozor tulumu,Dinosaur suit
+KOSTUM_YILDIZLI_PIJAMA,Yıldızlı pijama,Starry pyjamas
+KOSTUM_DENIZCI_USTLUGU,Denizci üstlüğü,Sailor top
+KOSTUM_KALPLI_KAZAK,Kalpli kazak,Heart jumper
+KOSTUM_GOKKUSAGI_KAZAK,Gökkuşağı kazak,Rainbow jumper
+KOSTUM_TUTU,Fırfırlı tütü,Frilly tutu
+KOSTUM_PANDA_TULUMU,Panda tulumu,Panda suit
+KOSTUM_ASTRONOT,Astronot,Astronaut
+KOSTUM_KELEBEK_YELEK,Kelebekli yelek,Butterfly vest
+KOSTUM_YAGMUR_BULUTU,Yağmur bulutu,Rain cloud
+KOSTUM_TOMBUL_KALP_GOZLUK,Tombul kalp gözlük,Chubby hearts
+KOSTUM_YILDIZ_GOZLUK,Yıldız gözlük,Star glasses
+KOSTUM_CICEK_GOZLUK,Çiçek gözlük,Flower glasses
+KOSTUM_KEDI_GOZU_GOZLUK,Kedi gözü gözlük,Cat-eye glasses
+KOSTUM_PEMBE_YUVARLAK_GOZLUK,Pembe gözlük,Round pink glasses
+KOSTUM_PIKSEL_GOZLUK,Piksel gözlük,Pixel shades
+KOSTUM_MELEK_KANADI,Melek kanadı,Angel wings
+KOSTUM_PERI_KANADI,Peri kanadı,Fairy wings
+KOSTUM_YARASA_KANADI,Yarasa kanadı,Bat wings
+KOSTUM_SIRT_CANTASI,Kedili sırt çantası,Kitty backpack
+KOSTUM_CILEK_CANTA,Çilek çanta,Strawberry bag
+KOSTUM_ROKET,Roket,Rocket
+KOSTUM_KUYRUK_FIYONGU,Kuyruk fiyongu,Tail bow
+KOSTUM_KUYRUK_CINGIRAGI,Kuyruk çıngırağı,Tail bells
+KOSTUM_KUYRUK_CICEGI,Kuyruk çiçeği,Tail flowers
+KOSTUM_YILDIZ_HALKA,Yıldızlı halka,Star ring
+KOSTUM_CIZGILI_CORAP,Çizgili çorap,Stripy socks
+KOSTUM_PEMBE_PATIK,Tavşanlı patik,Bunny slippers
+KOSTUM_AY_YILDIZ_CORAP,Ay yıldızlı çorap,Moon and star socks
+KOSTUM_YAGMUR_BOTU,Ördekli yağmur botu,Ducky rain boots
+KOSTUM_ELDIVEN,Örgü eldiven,Knitted mittens

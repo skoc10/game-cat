@@ -2,8 +2,8 @@ class_name Story
 extends Node
 ## Hikâyenin akışı: bölümler, sırayla gelen görevler, anahtarlar ve açılan kapılar.
 ##
-## Bir odadaki yedi görevden beşi bitince anahtar görevi gelir; anahtar sıradaki odayı açar.
-## Kalan görevler kaybolmaz, sonraki bölümlerde araya girer.
+## Bir bölümün görevlerinden KEY_AFTER tanesi bitince anahtar görevi gelir; anahtar sıradaki odayı açar.
+## Kalan görevler kaybolmaz, sonraki bölümlerde araya girer. Her birkaç görevde bir mini oyun gelir.
 
 signal mission_arrived(mission: Mission)
 signal mission_progressed(mission: Mission)
@@ -13,6 +13,13 @@ signal tracked_changed(mission: Mission)
 signal chapter_started(index: int)
 ## Bir deneme boşa gitti, görev baştan kuruldu.
 signal mission_retried(mission: Mission)
+## Görev ekranda bir şey göstermek istiyor: ortada bir an beliren iri yazı, ya da altta duran açıklama (boşsa kalkar).
+signal shouted(text: String, color: Color)
+signal noted(text: String)
+## Lokma'nın görev sırasında araya girdiği söz.
+signal remarked(line: String)
+## Biten görev dolapta yeni parça açtı; text ekranda gösterilecek haberdir.
+signal unlocked(text: String)
 
 const FOLDER := "res://game/missions/%s/%s.gd"
 const MAX_ACTIVE := 3
@@ -20,14 +27,16 @@ const FIRST_AFTER := 4.0
 ## Biten görevden sonra yenisi bu kadar sonra gelir; takılan oyuncuya da bir süre sonra başka bir iş çıkar (saniye).
 const NEXT_AFTER := 5.0
 const NEXT_ANYWAY := 75.0
-const KEY_AFTER := 5
+const KEY_AFTER := 8
+## Bu kadar görev bitince sıradaki mini oyun gelir.
+const MINI_EVERY := 4
 
 const CHAPTERS := [
-	{room = &"salon", time = &"sabah", missions = [&"sangir", &"kadife", &"galeri", &"kucak", &"satranc", &"yumak", &"vazo", &"sarkac"], key = &"soba", mini = &"lav"},
-	{room = &"mutfak", time = &"ogle", missions = [&"pasta", &"kapak", &"sut", &"un", &"kasik", &"kruvasan", &"recel"], key = &"raf", mini = &"bowling"},
-	{room = &"banyo", time = &"ikindi", missions = [&"ordek", &"bugu", &"kopuk", &"gozluk", &"havlu", &"kagit", &"dus"], key = &"lavabo", mini = &"pist"},
-	{room = &"yatak", time = &"aksam", missions = [&"tuy", &"sapka", &"oteki", &"alarm", &"dolap", &"bavul", &"battaniye"], key = &"yastik", mini = &"isik"},
-	{room = &"gizli", time = &"gece", missions = [], key = &"final", mini = &""},
+	{room = &"salon", time = &"sabah", missions = [&"sangir", &"tirmik", &"kutu", &"galeri", &"havuz", &"kucak", &"piyano", &"kadife", &"zirve", &"supurge", &"satranc", &"domino", &"yumak", &"balon", &"vazo", &"balikekran", &"sarkac"], key = &"soba", minis = [&"lav", &"teker", &"miyavoke"]},
+	{room = &"mutfak", time = &"ogle", missions = [&"pasta", &"misir", &"buzdolabi", &"un", &"kurabiye", &"sut", &"hapsu", &"kapak", &"posta", &"smoothie", &"kasik", &"kruvasan", &"recel"], key = &"raf", minis = [&"bowling", &"ninja", &"parkur"]},
+	{room = &"banyo", time = &"ikindi", missions = [&"ordek", &"macun", &"kurutma", &"bugu", &"baskul", &"kopuk", &"camasir", &"gozluk", &"terlik", &"havlu", &"semsiye", &"kagit", &"oje", &"dus"], key = &"lavabo", minis = [&"pist", &"balonpatlat"]},
+	{room = &"yatak", time = &"aksam", missions = [&"tuy", &"yildiz", &"sapka", &"klavye", &"oteki", &"pelus", &"ressam", &"alarm", &"kale", &"dolap", &"muzik", &"bavul", &"battaniye"], key = &"yastik", minis = [&"isik", &"pence", &"trambolin"]},
+	{room = &"gizli", time = &"gece", missions = [], key = &"final", minis = []},
 ]
 
 var house: House
@@ -43,6 +52,8 @@ var running := false
 var resting := false
 
 var _next_in := INF
+## Finalden sonra yeniden gelen son mini oyunun sırası.
+var _encore := -1
 
 
 ## Bütün görevlerin adları (mini oyunlar hariç).
@@ -56,17 +67,31 @@ static func all_missions() -> Array[StringName]:
 
 static func room_of(id: StringName) -> StringName:
 	for one: Dictionary in CHAPTERS:
-		if id in one.missions or id == one.key or id == one.mini:
+		if id in one.missions or id == one.key or id in one.minis:
 			return one.room
 	return &""
 
 
+## Bütün mini oyunlar, bölüm sırasıyla.
+static func all_minis() -> Array[StringName]:
+	var found: Array[StringName] = []
+	for one: Dictionary in CHAPTERS:
+		found.append_array(one.minis)
+	return found
+
+
 ## Mini oyun rekorunun yazılışı. Kayıtta büyük sayı hep daha iyidir; az olması iyi olan süre ve atış ters yazılır.
 static func record_text(id: StringName, record: float) -> String:
-	match id:
-		&"bowling": return TranslationServer.translate("RECORD_THROWS").format({n = roundi(20.0 - record)})
-		&"pist": return TranslationServer.translate("RECORD_METERS").format({n = "%.1f" % record})
-	return TranslationServer.translate("RECORD_SECONDS").format({n = roundi(1000.0 - record)})
+	var kind: String = {
+		&"bowling": "THROWS", &"pist": "METERS", &"teker": "WHOLE_METERS",
+		&"miyavoke": "POINTS", &"ninja": "POINTS", &"balonpatlat": "POINTS", &"pence": "PRIZES", &"trambolin": "POINTS",
+	}.get(id, "SECONDS")
+	var n: Variant = roundi(record)
+	match kind:
+		"THROWS": n = roundi(20.0 - record)
+		"METERS": n = "%.1f" % record
+		"SECONDS": n = roundi(1000.0 - record)
+	return TranslationServer.translate("RECORD_METERS" if kind == "WHOLE_METERS" else "RECORD_" + kind).format({n = n})
 
 
 func is_key(id: StringName) -> bool:
@@ -74,7 +99,7 @@ func is_key(id: StringName) -> bool:
 
 
 func is_mini(id: StringName) -> bool:
-	return CHAPTERS.any(func(one: Dictionary) -> bool: return one.mini == id)
+	return CHAPTERS.any(func(one: Dictionary) -> bool: return id in one.minis)
 
 
 ## Kayıttaki yerden başlar.
@@ -100,17 +125,38 @@ func next_mission() -> StringName:
 	var now: Dictionary = CHAPTERS[chapter]
 	if _is_key_ready() and not _is_active(now.key) and not Save.is_done(now.key):
 		return now.key
+	var game := _next_mini()
+	if game != &"" and _is_time_to_play():
+		return game
 	# Önce bu bölümün görevleri, sonra eskilerden kalanlar.
 	for index in range(chapter, -1, -1):
 		for id: StringName in CHAPTERS[index].missions:
 			if not Save.is_done(id) and not _is_active(id):
 				return id
-	# Odası biten mini oyunlar en sona kalır.
-	for index in chapter:
-		var game: StringName = CHAPTERS[index].mini
-		if game and not Save.is_done(game) and not _is_active(game):
-			return game
+	if game == &"" and Save.finished and active.is_empty():
+		# Her şey bitince mini oyunlar sırayla yeniden gelir; rekor kırmanın sonu yoktur.
+		_encore = (_encore + 1) % all_minis().size()
+		return all_minis()[_encore]
+	return game
+
+
+## Odası açılmış, henüz oynanmamış ilk mini oyun.
+func _next_mini() -> StringName:
+	for index in chapter + 1:
+		for id: StringName in CHAPTERS[index].minis:
+			if not Save.is_done(id) and not _is_active(id):
+				return id
 	return &""
+
+
+## Biten her birkaç göreve bir mini oyun düşer; aynı anda yalnızca biri bekler.
+func _is_time_to_play() -> bool:
+	if active.any(func(mission: Mission) -> bool: return is_mini(mission.id)):
+		return false
+	var worked := 0
+	for one: Dictionary in CHAPTERS:
+		worked += one.missions.filter(Save.is_done).size()
+	return worked / MINI_EVERY > all_minis().filter(Save.is_done).size()
 
 
 func _is_key_ready() -> bool:
@@ -144,10 +190,12 @@ func give(id: StringName) -> Mission:
 		if mission.id == id:
 			track(mission)
 			return mission
-	var room := room_of(id)
-	var mission: Mission = (load(FOLDER % [room, id]) as GDScript).new()
+	var folder := room_of(id)
+	var mission: Mission = (load(FOLDER % [folder, id]) as GDScript).new()
 	mission.id = id
-	mission.room = room
+	# Bölümün odasından başka yerde geçen görev kendi odasını kurulurken söyler.
+	if mission.room == &"":
+		mission.room = folder
 	mission.name = String(id).to_pascal_case()
 	mission.story = self
 	mission.house = house
@@ -184,8 +232,12 @@ func retry(mission: Mission) -> void:
 
 func _on_completed(mission: Mission) -> void:
 	active.erase(mission)
+	var before := Closet.progress()
 	Save.finish(mission.id)
 	mission_completed.emit(mission)
+	var gift := CatLook.news(before, Closet.progress())
+	if gift:
+		unlocked.emit(gift)
 	mission.end()
 	mission.queue_free()
 	if tracked == mission:

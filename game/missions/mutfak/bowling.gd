@@ -2,8 +2,10 @@ extends Mission
 ## Elma Bowlingi (mini oyun): holdeki altı lobutu çizginin gerisinden attığın elmayla devir.
 
 const PINS := 6
-const LINE := -2.45
-const FIRST := Vector3(4.0, 0.0, -5.05)
+const LINE := -2.75
+const FIRST := Vector3(4.625, 0.0, -5.35)
+## Elmaların durduğu yer; üçü yan yanadır.
+const START := Vector3(4.625, 0.0, -2.25)
 
 var throws := 0
 
@@ -15,13 +17,17 @@ var _line: Node3D
 func begin() -> void:
 	goal = PINS
 	_set_pins()
-	for x: float in [3.72, 4.0, 4.28]:
-		_apples.append(house.spawn("elma", Transform3D(Basis.IDENTITY, Vector3(x, 0.002, -1.95))))
+	for i in 3:
+		_apples.append(house.spawn("elma", Transform3D(Basis.IDENTITY, _place(i) + Vector3.UP * 0.002)))
 	_line = _draw_line()
 	cat.mouth.released.connect(func(item: Item, thrown: bool) -> void:
 		if thrown and _apples.has(item):
 			throws += 1)
 	every(0.1, _watch)
+
+
+func _place(apple: int) -> Vector3:
+	return START + Vector3.RIGHT * 0.28 * (apple - 1)
 
 
 func _set_pins() -> void:
@@ -38,12 +44,12 @@ func _set_pins() -> void:
 func _draw_line() -> Node3D:
 	var line := MeshInstance3D.new()
 	var strip := BoxMesh.new()
-	strip.size = Vector3(1.75, 0.003, 0.035)
+	strip.size = Vector3(2.08, 0.003, 0.035)
 	var chalk := StandardMaterial3D.new()
 	chalk.albedo_color = Color(0.97, 0.95, 0.90)
 	strip.material = RoomLight.adapt(chalk)
 	line.mesh = strip
-	line.position = Vector3(4.0, 0.012, LINE)
+	line.position = Vector3(FIRST.x, 0.014, LINE)
 	house.add_child(line)
 	return line
 
@@ -61,8 +67,8 @@ func _watch() -> void:
 		return
 	set_count(down)
 	for apple in _apples:
-		if is_instance_valid(apple) and not apple.held and (not House.BOUNDS.has_point(apple.global_position) or apple.global_position.z < LINE and apple.linear_velocity.length() < 0.05):
-			apple.global_transform = Transform3D(Basis.IDENTITY, Vector3(3.72 + 0.28 * _apples.find(apple), 0.05, -1.95))
+		if is_instance_valid(apple) and not apple.held and (not Plan.is_inside(apple.global_position) or apple.global_position.z < LINE and apple.linear_velocity.length() < 0.05):
+			apple.global_transform = Transform3D(Basis.IDENTITY, _place(_apples.find(apple)) + Vector3.UP * 0.05)
 			apple.linear_velocity = Vector3.ZERO
 
 
