@@ -28,16 +28,7 @@ static func label(text: String, size := 18, color := INK, title := false) -> Lab
 	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if title:
 		made.add_theme_font_override("font", TITLE_FONT)
-		_round(made, size, color)
 	return made
-
-
-## Tarayıcı bilgisayardaki el yazısı fontuna ulaşamaz. Yerine gelen düz fontun harfleri kendi renginde bir çizgiyle
-## kalınlaşır, köşeleri yuvarlanır.
-static func _round(made: Control, size: int, color: Color) -> void:
-	if OS.has_feature("web"):
-		made.add_theme_constant_override("outline_size", maxi(2, roundi(size * 0.09)))
-		made.add_theme_color_override("font_outline_color", color)
 
 
 ## Metnin arkası hareketli bir görüntüyse okunması için koyu bir gölge.
@@ -59,7 +50,6 @@ static func button(text: String, what: Callable, width := 0.0, size := 20, icon 
 	made.custom_minimum_size.x = width
 	made.add_theme_font_override("font", TITLE_FONT)
 	made.add_theme_font_size_override("font_size", size)
-	_round(made, size, THEME.get_color("font_color", "Button"))
 	made.pressed.connect(func() -> void: Sfx.ui(&"menu_sec"))
 	made.pressed.connect(what)
 	made.focus_entered.connect(func() -> void: Sfx.ui(&"menu_gez", -6.0))
@@ -73,7 +63,6 @@ static func button(text: String, what: Callable, width := 0.0, size := 20, icon 
 static func main_button(text: String, what: Callable, width := 0.0, size := 20, icon := &"") -> Button:
 	var made := button(text, what, width, size, icon, MILK.lerp(ROSE, 0.12))
 	UiStyle.candy(made, ROSE)
-	_round(made, size, MILK)
 	return made
 
 

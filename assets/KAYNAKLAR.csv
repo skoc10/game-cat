@@ -369,6 +369,7 @@ cat/kostum_yildiz_halka.glb,Kedi kostümü: yıldızlı halka,Proje,OZGUN,,tools
 cat/kostum_yildizli_pijama.glb,Kedi kostümü: yıldızlı pijama,Proje,OZGUN,,tools/blender/make_cat_costumes.py betiğiyle üretildi
 cat/kostum_yuvarlak.glb,Kedi kostümü: yuvarlak gözlük,Proje,OZGUN,,tools/blender/make_cat_body.py betiğiyle üretildi
 cat/pati.glb,Kedi patisi,Proje,OZGUN,,tools/blender/make_cat.py betiğiyle üretildi
+fonts/pamuk.ttf,Oyunun yuvarlak yazı tipi,Proje,OZGUN,,tools/blender/make_font.py betiğiyle üretildi
 house/anahtar.glb,Anahtar,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
 house/asma_kilit.glb,Asma kilit,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
 house/avize.glb,Tavan lambası,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi

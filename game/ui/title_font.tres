@@ -1,6 +1,11 @@
-[gd_resource type="SystemFont" format=3]
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/pamuk.ttf" id="1_pamuk"]
+
+[sub_resource type="SystemFont" id="SystemFont_yedek"]
+font_names = PackedStringArray("Chalkboard SE", "Comic Sans MS", "Segoe Print")
+font_weight = 700
 
 [resource]
-font_names = PackedStringArray("Chalkboard SE", "Comic Sans MS", "Segoe Print", "Baloo 2")
-font_weight = 700
-subpixel_positioning = 0
+fallbacks = Array[Font]([SubResource("SystemFont_yedek")])
+base_font = ExtResource("1_pamuk")

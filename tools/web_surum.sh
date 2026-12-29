@@ -29,7 +29,7 @@ if ! godot --headless --path . --export-release Web "$out/index.html" >"$log" 2>
 	exit 1
 fi
 
-cp web/basliklar.js web/isit.js web/golgeler.json.gz assets/sayfa/kapak.jpg "$out/"
+cp web/basliklar.js web/isit.js web/golgeler.json.gz assets/sayfa/kapak.jpg assets/fonts/pamuk.ttf "$out/"
 rm -f "$out/index.png"
 stamp="$(cat "$out/index.pck" "$out/index.wasm" web/isit.js web/golgeler.json.gz | shasum | cut -c1-10)"
 for file in index.pck index.wasm; do gzip -9 -n "$out/$file" & done

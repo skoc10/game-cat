@@ -286,6 +286,7 @@ Tarayıcıdaki çizim motoru seken ışığı, yumuşak güneş gölgesini ve k�
 
 - Seken ışık altı saat için Mac sürümünde ölçülüp kayda alındı, tarayıcı onu okuyor.
 - Güneşi, gölgesini ve köşe gölgesini oyunun kendi gölgelendiricileri hesaplıyor.
+- Tarayıcı bilgisayardaki yazı tiplerine ulaşamıyor. Başlıklar ve düğmeler için oyunun kendi yuvarlak yazı tipi üretildi; iki sürümde de aynı.
 - Aynı sahneler iki sürümde çekilip yan yana kondu; odalar, tüyler, aynalar ve kıyafetler aynı görünüyor. Küçük farklar: fırın ve televizyon camı biraz daha yeşil, yıldızlar hafif yeşilimsi, eşyaların yere değdiği yerdeki gölge biraz daha açık.
 - İlk açılışta ekran kartı yaklaşık 500 küçük programı hazırlıyor. Sayfa buna oyuncu fareyi ilk kımıldattığında başlıyor, oyun inerken sürdürüyor. Yoksa oyun açılırken donar, sonra da her yeni şeyde takılır.
 - İndirilenleri sayfa saklıyor, 103 MB yalnızca ilk açılışta iniyor. İndirme yarıda koparsa sayfa söylüyor; yeniden denenince yalnızca eksik dosya iniyor.

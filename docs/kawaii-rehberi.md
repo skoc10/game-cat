@@ -9,6 +9,7 @@ Evdeki her eşya aynı elden çıkmış gibi dursun diye uyulan kurallar. Eşyal
 - **Küçük sürprizler.** Kulp yerine kalp, ayak yerine pati, köşede fiyonk, kenarda fırfır, tepede kedi kulağı.
 - **Yüzler ölçülü.** Her odada beş altı eşyanın gülümseyen küçük bir yüzü olur (tost makinesi, saksı, bulut lamba...). Hepsinin yüzü olursa sıradanlaşır.
 - **Malzeme belli olur.** Peluş mat ve yumuşak, sır parlak, ahşap yarı mat, metal gül altını. Oyuncak plastiği gibi tek tip durmaz.
+- **Yazı da yuvarlak.** Başlıklar, düğmeler ve kırmızı kapının tabelası Pamuk yazı tipiyle (`assets/fonts`) yazılır. Uzun açıklamalar düz yazıda kalır; küçük boyda daha rahat okunur.
 - **Ölçüler gerçek.** Kedi 28 cm boyunda, Nine 1.5 m. Eşya sevimli diye küçülmez, büyümez.
 
 ## Renkler

@@ -75,11 +75,12 @@ func _place(amount: float) -> void:
 func _write_sign() -> void:
 	var label := Label3D.new()
 	label.text = sign_text
+	label.font = Ui.TITLE_FONT
 	label.pixel_size = 0.0009
-	label.font_size = 84
+	label.font_size = 96
 	label.outline_size = 0
 	label.modulate = Color(0.55, 0.10, 0.09)
-	label.line_spacing = -14.0
+	label.line_spacing = -28.0
 	label.shaded = true
 	label.position = Vector3(0.412, 1.560, 0.020 + 0.020)
 	get_child(0).add_child(label)

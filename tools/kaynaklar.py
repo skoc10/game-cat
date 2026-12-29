@@ -155,6 +155,8 @@ def row(path, made, sounds):
         return name, SOUNDS[base] + (f" {number}" if number else ""), *ours(name, script)
     if folder == "music":
         return name, MUSIC[stem], *ours(name, "make_karaoke.py" if stem == "karaoke" else "make_music.py")
+    if folder == "fonts":
+        return name, "Oyunun yuvarlak yazı tipi", *ours(name, "make_font.py")
     if folder == "nine":
         return name, {"nine": "Pamuk Nine", "kiz": "Mina", "toka": "Mina'nın saç tokası"}[stem], *ours(name, "make_nine.py" if stem == "nine" else "make_girl.py")
     if folder == "cat":

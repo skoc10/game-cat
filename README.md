@@ -52,6 +52,7 @@ blender --background --factory-startup --python tools/blender/make_items.py -- a
 | Mina | `make_girl.py` | `assets/nine` |
 | Dokular | `make_textures.py` | `assets/textures` |
 | Pati izi, kalp, tüy gibi küçük resimler | `make_marks.py` | `assets/textures` |
+| Yuvarlak yazı tipi | `make_font.py` | `assets/fonts` |
 | Sesler | `make_sounds.py`, `make_more_sounds.py`, `make_toy_sounds.py` | `assets/audio` |
 | Müzikler | `make_music.py`, `make_karaoke.py` | `assets/music` |
 
