@@ -14,7 +14,7 @@ config/name="Kediyi İçeri Almayın"
 config/name_localized={
 "en": "Don't Let the Cat In"
 }
-config/version="1.1.0"
+config/version="1.2.0"
 run/main_scene="res://game/main.tscn"
 run/main_scene.tur="res://tools/web_golge/tur.tscn"
 config/use_custom_user_dir=true

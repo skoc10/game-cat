@@ -12,6 +12,8 @@ const FIXTURE_SCRIPT := "res://game/world/fixture.gd"
 const SURFACE_FILES := "res://game/world/surfaces/%s.tres"
 ## Bahçenin ötesi: ışığını kendi gölgelendiricisi hesaplar; gölge düşürmez, seken ışığa girmez.
 const FAR := "ufuk.glb"
+## Fındık'ın kıyafetlerinin rengi köşelerindedir. Motorun okuyucusu düğümün ilk malzemesini köşe renkli yapmaz; burada yapılır.
+const PAINTED := "findik_"
 
 ## Malzeme -> (sürtünme, sekme). Motor iki yüzeyden sürtünmesi küçük olanı kullanır.
 const SURFACES := {
@@ -166,6 +168,8 @@ func _use_surfaces(scene: Node) -> void:
 			var material := node.mesh.surface_get_material(i)
 			if material and ResourceLoader.exists(SURFACE_FILES % material.resource_name):
 				node.mesh.surface_set_material(i, load(SURFACE_FILES % material.resource_name))
+			elif material is BaseMaterial3D and material.resource_name.begins_with(PAINTED):
+				material.vertex_color_use_as_albedo = true
 
 
 func _adopt(body: Node, model: Node, scene: Node, root: Node = body) -> void:

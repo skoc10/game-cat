@@ -1,6 +1,7 @@
 class_name ClosetMenu
 extends CanvasLayer
 ## Kedinin kıyafet dolabı: solda minderinde kedinin kendisi ve takım yerleri, sağda bölümler ve parçaların kartları.
+## Üstteki düğmeyle Fındık'ın dolabına (FindikCloset) geçilir.
 ##
 ## Aynı ekran açılışta ad koymak için de kullanılır; o zaman yalnızca ad ve baştan açık tüyler görünür. Fareyle,
 ## klavyeyle (oklar, Q/E ya da Page Up/Down bölüm değiştirir) ve gamepad'le (LB/RB bölüm değiştirir) gezilir.
@@ -8,6 +9,8 @@ extends CanvasLayer
 ## Oyuncu bir şey değiştirdi; kedi hemen giyer.
 signal look_changed(look: CatLook)
 signal closed
+## Fındık'ın dolabına geçiliyor.
+signal findik_requested
 ## Açılışta ad ve tüy seçildi.
 signal chosen
 
@@ -21,7 +24,6 @@ const CARD := Vector2(142, 131)
 const FEW := 8
 const FEW_COLUMNS := 4
 const FEW_CARD := Vector2(179, 201)
-const GAP := 9
 const STAGE := Vector2(372, 414)
 const STAGE_NAMING := Vector2(372, 540)
 const PLACE := Vector2(118, 82)
@@ -34,9 +36,10 @@ var look := CatLook.new()
 var _naming := false
 var _tab: StringName = &"coat"
 var _card_size := CARD
-var _center: CenterContainer
+var _halves: HBoxContainer
 var _studio: ClosetStudio
 var _title: Label
+var _doors: HBoxContainer
 var _counters: HBoxContainer
 var _tabs: HBoxContainer
 var _shelf: PanelContainer
@@ -46,7 +49,6 @@ var _scroll: ScrollContainer
 var _grid: GridContainer
 var _name: LineEdit
 var _suggestions: GridContainer
-var _bottom: HBoxContainer
 var _done: Button
 var _shuffle: Button
 var _stage_box: Control
@@ -72,28 +74,13 @@ func _ready() -> void:
 
 ## Ekran ilk açılışta kurulur; oyun başlarken iki ayrı kedi daha yüklenmesin.
 func _build() -> void:
-	if _center:
+	if _halves:
 		return
 	_studio = ClosetStudio.new()
 	add_child(_studio)
-	var cover := Ui.cover(Color(0.52, 0.24, 0.36, 0.58))
-	cover.draw.connect(func() -> void: UiStyle.sprinkle(cover, Color(1.0, 0.86, 0.92, 0.16), 120.0, 20.0))
-	add_child(cover)
-	_center = CenterContainer.new()
-	_center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_center)
-	var panel := PanelContainer.new()
-	panel.theme = Ui.THEME
-	panel.add_theme_stylebox_override("panel", UiStyle.shaded(UiStyle.box(Ui.BLUSH, 40, 6, Ui.MILK, 24.0), 0.34, 26, 10.0))
-	_center.add_child(panel)
-	var pattern := Control.new()
-	pattern.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pattern.draw.connect(func() -> void: UiStyle.sprinkle(pattern, Color(Ui.PINK, 0.38)))
-	panel.add_child(pattern)
-	var halves := Ui.row(24)
-	panel.add_child(halves)
-	halves.add_child(_build_left())
-	halves.add_child(_build_right())
+	_halves = ClosetParts.board(self)
+	_halves.add_child(_build_left())
+	_halves.add_child(_build_right())
 
 
 func _build_left() -> Control:
@@ -126,29 +113,13 @@ func _build_left() -> Control:
 func _build_stage() -> Control:
 	_stage_box = Control.new()
 	_stage_box.custom_minimum_size = STAGE
-	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", UiStyle.box(Ui.PINK, 30))
-	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	UiStyle.fill(_stage_box, frame)
 	_backdrop = Control.new()
-	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_backdrop.draw.connect(_draw_backdrop)
-	frame.add_child(_backdrop)
+	_backdrop.draw.connect(func() -> void: ClosetParts.paint_sky(_backdrop, UiStyle.TINTS[_tab]))
 	_stage = TextureRect.new()
 	_stage.texture = _studio.stage_texture()
-	_stage.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_stage.mouse_filter = Control.MOUSE_FILTER_STOP
-	_stage.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	_stage.gui_input.connect(_on_stage_input)
-	frame.add_child(_stage)
 	_sparkles = UiSparkles.new()
-	frame.add_child(_sparkles)
-	var edge := Panel.new()
-	var line := UiStyle.box(Color.WHITE, 30, 5)
-	line.draw_center = false
-	edge.add_theme_stylebox_override("panel", line)
-	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiStyle.fill(_stage_box, edge)
+	ClosetParts.window(_stage_box, _backdrop, _stage, _sparkles)
 	_worn = UiStyle.pill(&"heart", Ui.ROSE, 16)
 	UiStyle.pin(_stage_box, _worn, 1.0, -14.0)
 	_toast = UiStyle.pill(&"star", Ui.GOLD, 15)
@@ -157,21 +128,6 @@ func _build_stage() -> Control:
 	UiStyle.pin(_stage_box, _toast, 0.0, 14.0)
 	_toast.modulate.a = 0.0
 	return _stage_box
-
-
-## Kedinin arkası: bölümün renginde açılan gökyüzü, tombul bulutlar, birkaç kalp ve yıldız.
-func _draw_backdrop() -> void:
-	var size := _backdrop.size
-	var tint: Color = UiStyle.TINTS[_tab]
-	var top := tint.lerp(Ui.MILK, 0.42)
-	var low := Ui.PINK.lerp(Ui.MILK, 0.62)
-	_backdrop.draw_polygon([Vector2.ZERO, Vector2(size.x, 0.0), size, Vector2(0.0, size.y)], [top, top, low, low])
-	for ring: float in [0.62, 0.47, 0.32]:
-		_backdrop.draw_circle(Vector2(size.x * 0.5, size.y * 0.46), size.x * ring, Color(1.0, 1.0, 1.0, 0.13), true, -1.0, true)
-	for one: Array in [[&"heart", 0.13, 0.13, 11.0], [&"star", 0.85, 0.11, 12.0], [&"heart", 0.90, 0.40, 8.0], [&"star", 0.09, 0.46, 8.0], [&"star", 0.30, 0.07, 6.0], [&"heart", 0.68, 0.06, 7.0], [&"heart", 0.07, 0.66, 6.0], [&"star", 0.94, 0.64, 7.0]]:
-		UiIcon.paint(_backdrop, one[0], Vector2(one[1], one[2]) * size, one[3], Color(1.0, 1.0, 1.0, 0.85), Color.TRANSPARENT)
-	for puff: Array in [[0.00, 0.90, 0.17], [0.17, 0.97, 0.13], [0.34, 1.02, 0.12], [0.66, 1.02, 0.12], [0.83, 0.96, 0.13], [1.0, 0.88, 0.17]]:
-		_backdrop.draw_circle(Vector2(puff[0], puff[1]) * size, puff[2] * size.x, Color(1.0, 1.0, 1.0, 0.80), true, -1.0, true)
 
 
 func _build_outfits() -> Control:
@@ -202,25 +158,20 @@ func _build_outfits() -> Control:
 
 func _build_right() -> Control:
 	var right := Ui.column(9)
-	right.custom_minimum_size = Vector2(COLUMNS * CARD.x + (COLUMNS - 1) * GAP + 46.0, 624.0)
-	var head := Ui.row(9)
-	right.add_child(head)
-	head.add_child(UiIcon.make(&"heart", 30.0, Ui.ROSE))
+	right.custom_minimum_size = ClosetParts.RIGHT
 	_title = Ui.label("", 27, Ui.ROSE.darkened(0.12), true)
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(_title)
+	_doors = ClosetParts.doors(false, _visit_findik)
 	_counters = Ui.row(8)
-	_counters.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_counters.add_child(UiStyle.pill(&"button", Ui.GOLD, 16))
 	_counters.add_child(UiStyle.pill(&"star", Ui.MINT, 16))
-	head.add_child(_counters)
+	right.add_child(ClosetParts.head(_title, _doors, _counters))
 	_tabs = Ui.row(6)
 	right.add_child(_tabs)
 	for slot in TABS:
 		_tabs.add_child(_build_tab(slot))
 	_suggestions = GridContainer.new()
 	_suggestions.columns = 4
-	_suggestions.add_theme_constant_override("h_separation", GAP)
+	_suggestions.add_theme_constant_override("h_separation", ClosetParts.GAP)
 	_suggestions.add_theme_constant_override("v_separation", 7)
 	right.add_child(_suggestions)
 	_shelf = PanelContainer.new()
@@ -240,18 +191,12 @@ func _build_right() -> Control:
 	_scroll.add_child(margin)
 	_grid = GridContainer.new()
 	_grid.columns = COLUMNS
-	_grid.add_theme_constant_override("h_separation", GAP)
-	_grid.add_theme_constant_override("v_separation", GAP)
+	_grid.add_theme_constant_override("h_separation", ClosetParts.GAP)
+	_grid.add_theme_constant_override("v_separation", ClosetParts.GAP)
 	margin.add_child(_grid)
-	_bottom = Ui.row(14)
-	right.add_child(_bottom)
 	_shuffle = UiStyle.button("CLOSET_RANDOM", &"dice", dress_randomly, Ui.LILAC.darkened(0.10), 210.0)
-	_bottom.add_child(_shuffle)
-	var gap := Control.new()
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bottom.add_child(gap)
 	_done = UiStyle.button("MENU_OK", &"check", _finish, Ui.ROSE, 210.0)
-	_bottom.add_child(_done)
+	right.add_child(ClosetParts.foot(_shuffle, _done))
 	return right
 
 
@@ -273,7 +218,7 @@ func _on_stage_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not visible or _center == null:
+	if not visible or _halves == null:
 		return
 	var stick := Input.get_axis("look_left", "look_right")
 	if absf(stick) > 0.2:
@@ -322,7 +267,7 @@ func open_for_naming() -> void:
 func _prepare(title: String) -> void:
 	_build()
 	_title.text = title
-	for part: Control in [_tabs, _counters, _outfits, _shuffle]:
+	for part: Control in [_tabs, _doors, _counters, _outfits, _shuffle]:
 		part.visible = not _naming
 	_suggestions.visible = _naming
 	for i in 2:
@@ -343,6 +288,20 @@ func _prepare(title: String) -> void:
 func _finish() -> void:
 	if not visible:
 		return
+	_leave()
+	if _naming:
+		chosen.emit()
+	else:
+		closed.emit()
+
+
+func _visit_findik() -> void:
+	_leave()
+	findik_requested.emit()
+
+
+## Yazılan ad ve seçilen parçalar kaydedilir.
+func _leave() -> void:
 	var typed := _name.text.strip_edges()
 	if typed == "" and _naming:
 		typed = _name.placeholder_text
@@ -353,11 +312,8 @@ func _finish() -> void:
 	look_changed.emit(look)
 	hide()
 	_studio.stop()
-	if _naming:
-		chosen.emit()
-	else:
+	if not _naming:
 		get_tree().paused = _was_paused
-		closed.emit()
 
 
 func _suggest(one: String) -> void:
@@ -433,23 +389,10 @@ func _picked_card() -> Button:
 
 
 func _card(slot: StringName, id: StringName) -> Button:
-	var open := Closet.is_unlocked(slot, id)
-	var card := Button.new()
-	card.custom_minimum_size = _card_size
-	card.set_meta(&"id", id)
-	card.pressed.connect(func() -> void: _choose(slot, id))
-	card.focus_entered.connect(func() -> void: Sfx.ui(&"menu_gez", -8.0))
-	UiStyle.bounce(card)
 	var big := _card_size == FEW_CARD
-	var inside := Ui.column(2)
-	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)
-	card.add_child(inside)
-	var picture := ClosetPhoto.new()
-	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	picture.tint = UiStyle.TINTS[slot]
-	picture.faded = not open
-	inside.add_child(picture)
+	var card := ClosetParts.card(_card_size, UiStyle.TINTS[slot], CatLook.title_key(slot, id), 15 if big else 13, _choose.bind(slot, id))
+	card.set_meta(&"id", id)
+	var picture: ClosetPhoto = card.get_meta(&"photo")
 	if id == CatLook.NONE:
 		var middle := CenterContainer.new()
 		middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -458,42 +401,15 @@ func _card(slot: StringName, id: StringName) -> Button:
 	else:
 		card.set_meta(&"picture", picture)
 		_studio.portray(slot, id, look, picture, big)
-	var words := Ui.label(CatLook.title_key(slot, id), 15 if big else 13, Ui.INK)
-	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	words.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	inside.add_child(words)
-	if not open:
-		# Neyle açılacağı resmin alt kenarında yazar.
+	if not Closet.is_unlocked(slot, id):
 		var needs_missions := CatLook.after(slot, id) > Save.done.size()
-		var price := UiStyle.pill(&"star" if needs_missions else &"button", Ui.MINT if needs_missions else Ui.GOLD, 14 if big else 12)
-		(price.get_meta(&"words") as Label).text = Closet.condition(slot, id)
-		UiStyle.pin(picture, price, 1.0, -3.0)
-		_corner(card, &"lock", 34.0 if big else 28.0, Ui.LILAC)
+		ClosetParts.lock(card, &"star" if needs_missions else &"button", Ui.MINT if needs_missions else Ui.GOLD, Closet.condition(slot, id), big)
 	return card
 
 
-## Kartın sağ üst köşesine küçük bir rozet.
-func _corner(card: Button, kind: StringName, size: float, color: Color) -> UiIcon:
-	var badge := UiIcon.make(kind, size, color)
-	badge.position = Vector2(_card_size.x - size - 6.0, 6.0)
-	badge.size = Vector2(size, size)
-	card.add_child(badge)
-	return badge
-
-
 func _mark_picked() -> void:
-	var tint: Color = UiStyle.TINTS[_tab]
 	for card: Button in _grid.get_children():
-		var on: bool = card.get_meta(&"id") == look.picked(_tab)
-		for state: String in ["normal", "hover", "pressed"]:
-			var box := UiStyle.box(Color.WHITE if on or state == "hover" else Ui.MILK.lerp(tint, 0.10), 22, 4 if on else 2, Ui.ROSE.lerp(Ui.PINK, 0.25) if on else tint.lerp(Ui.MILK, 0.55))
-			card.add_theme_stylebox_override(state, UiStyle.shaded(box, 0.10, 4, 3.0))
-		card.add_theme_stylebox_override("focus", UiStyle.ring(24))
-		if card.has_meta(&"badge"):
-			(card.get_meta(&"badge") as Node).queue_free()
-			card.remove_meta(&"badge")
-		if on:
-			card.set_meta(&"badge", _corner(card, &"check", 28.0, Ui.ROSE))
+		ClosetParts.mark(card, UiStyle.TINTS[_tab], card.get_meta(&"id") == look.picked(_tab))
 	_worn.visible = look.picked(_tab) != CatLook.NONE and not _naming
 	(_worn.get_meta(&"words") as Label).text = tr(CatLook.title_key(_tab, look.picked(_tab)))
 

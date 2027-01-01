@@ -1,8 +1,8 @@
 extends TestCase
-## Tırmanma: tuş basılı kalınca duvara tutunur, tuşlarla gezer, tepede kendini çeker, bırakınca düşer ya da atlar.
+## Tırmanma: duvara zıplayınca tutunur, tuşlarla gezer, tepede kendini çeker, yeniden zıplayınca sıçrar ya da atlar.
 
 
-## Kedinin önüne bir duvar koyar, tutunana kadar zıplatır. Duvarın yüzü z = -0.6'dadır.
+## Kedinin önüne bir duvar koyar, tutunana kadar zıplatır, bütün tuşları bırakır. Duvarın yüzü z = -0.6'dadır.
 func _on_wall(height := 3.0, wide := 2.0) -> Cat:
 	var cat := await cat_on_floor()
 	block(Vector3(wide, height, 0.4), Vector3(0, height, -0.8))
@@ -11,11 +11,119 @@ func _on_wall(height := 3.0, wide := 2.0) -> Cat:
 	send("jump", true)
 	await wait(0.6)
 	send("move_forward", false)
+	send("jump", false)
 	await wait(0.1)
 	return cat
 
 
-func test_holding_jump_grips_the_wall_after_the_jump() -> void:
+## Oyuncuların çoğu zıplama tuşuna dokunup bırakır; bir dokunuş duvara tutunmaya yetmeli.
+func test_one_tap_grips_and_stays() -> void:
+	var cat := await cat_on_floor()
+	block(Vector3(2, 3, 0.4), Vector3(0, 3, -0.8))
+	send("move_forward", true)
+	await wait(0.35)
+	await tap("jump", 0.06)
+	await wait(0.5)
+	check(cat.climb.on, "bir dokunuş duvara tutunmaya yetmedi")
+	await wait(0.6)
+	check(cat.global_position.y > 0.9, "ileri basılıyken çıkmadı: %.2f" % cat.global_position.y)
+	send("move_forward", false)
+	await wait(0.1)
+	var from := cat.global_position
+	await wait(1.5)
+	check(cat.climb.on and cat.global_position.distance_to(from) < 0.01, "tuşlar bırakılınca yerinde durmadı: %s" % cat.global_position)
+
+
+## Tuşlara ardı ardına dokunan oyuncu da sıçraya sıçraya çıkar.
+func test_tapping_hops_up_the_wall() -> void:
+	var cat := await _on_wall()
+	for i in 3:
+		var from := cat.global_position.y
+		await tap("jump", 0.05)
+		await wait(0.3)
+		between(cat.global_position.y - from, 0.25, 0.45, "%d. sıçrayışın boyu" % (i + 1))
+		check(cat.climb.on, "%d. sıçrayışta duvardan koptu" % (i + 1))
+
+
+## Yalnız zıplama tuşu basılı kalınca da çıkar.
+func test_holding_only_jump_climbs() -> void:
+	var cat := await cat_on_floor()
+	block(Vector3(2, 3, 0.4), Vector3(0, 3, -0.45))
+	await wait(0.05)
+	send("jump", true)
+	await wait(2.0)
+	check(cat.climb.on and cat.global_position.y > 1.9, "zıplama tuşu basılıyken çıkmadı: %s" % cat.global_position)
+	send("jump", false)
+
+
+func test_sneak_lets_go() -> void:
+	var cat := await _on_wall()
+	send("move_forward", true)
+	await wait(0.3)
+	await tap("sneak", 0.1)
+	check(not cat.climb.on, "çömelme tuşu bıraktırmadı")
+	await wait(1.0)
+	check(cat.is_on_floor() and cat.global_position.y < 0.02, "bırakan kedi yere inmedi: %s" % cat.global_position)
+	send("move_forward", false)
+
+
+## Duvarın dibinde durup ona bakarken yalnız zıplama tuşuna dokunmak da yeter.
+func test_a_tap_grips_while_standing_at_the_wall() -> void:
+	var cat := await cat_on_floor()
+	block(Vector3(2, 3, 0.4), Vector3(0, 3, -0.8))
+	send("move_forward", true)
+	await wait(0.6)
+	send("move_forward", false)
+	await wait(0.2)
+	await tap("jump", 0.06)
+	await wait(0.6)
+	check(cat.climb.on, "duvara bakarken dokunuş yetmedi: %s" % cat.global_position)
+	cat.climb.let_go()
+	# Duvar biraz uzaktaysa yerinde zıplar, ona doğru süzülmez.
+	cat.place(Vector3(0, 0.02, -0.25), Vector3.FORWARD)
+	await wait(0.2)
+	await tap("jump", 0.06)
+	for i in 100:
+		await tree.physics_frame
+		if cat.climb.on:
+			break
+	check(not cat.climb.on, "uzaktaki duvara kendiliğinden yapıştı")
+
+
+## Duvara yan duran, duvar boyunca koşan ya da bir yerden düşen kedi duvara yapışmaz.
+func test_does_not_stick_by_accident() -> void:
+	var cat := await cat_on_floor()
+	block(Vector3(8, 3, 0.4), Vector3(0, 3, -0.33))
+	await wait(0.05)
+	for way: Array in [["duvara yan dururken", -PI / 2.0 + 0.6, false], ["duvar boyunca koşarken", -PI / 2.0, true], ["duvara hafif çapraz koşarken", -PI / 2.0 + 0.45, true]]:
+		cat.head.rotation.y = way[1]
+		if way[2]:
+			send("move_forward", true)
+			await wait(0.2)
+		await tap("jump", 0.06)
+		for i in 90:
+			await tree.physics_frame
+			if cat.climb.on:
+				check(false, "%s duvara yapıştı" % way[0])
+				break
+		send("move_forward", false)
+		await wait(0.3)
+		cat.climb.let_go()
+		cat.place(Vector3(0, 0.02, 0), Vector3.FORWARD)
+		await wait(0.1)
+	# Kutunun kenarından yürüyerek düşüyor, tam önünde duvar var.
+	block(Vector3(0.6, 1.2, 0.5), Vector3(2.0, 1.2, 0.56))
+	cat.place(Vector3(2.0, 1.22, 0.50), Vector3.FORWARD)
+	send("move_forward", true)
+	for i in 150:
+		await tree.physics_frame
+		if cat.climb.on:
+			check(false, "düşen kedi kendiliğinden duvara tutundu")
+			break
+	send("move_forward", false)
+
+
+func test_grips_when_the_jump_ends() -> void:
 	var cat := await cat_on_floor()
 	block(Vector3(2, 3, 0.4), Vector3(0, 3, -0.8))
 	var grips := [0]
@@ -32,31 +140,11 @@ func test_holding_jump_grips_the_wall_after_the_jump() -> void:
 	equal(grips[0], 1, "tutunma sayısı")
 	between(gripped_at, cat.leap_height - 0.12, cat.leap_height + 0.05, "tutunduğu yükseklik")
 	send("move_forward", false)
+	send("jump", false)
 	await wait(0.2)
 	var height := cat.global_position.y
 	await wait(0.6)
-	between(cat.global_position.y, height - 0.01, height + 0.01, "yön tuşu yokken durduğu yer")
-	send("jump", false)
-	await wait(0.1)
-	check(not cat.climb.on, "tuş bırakıldı, kedi duvarda kaldı")
-	await wait(1.0)
-	check(cat.is_on_floor() and cat.global_position.y < 0.02, "bırakan kedi yere inmedi: %s" % cat.global_position)
-
-
-func test_a_short_tap_never_grips() -> void:
-	var cat := await cat_on_floor()
-	block(Vector3(2, 3, 0.4), Vector3(0, 3, -0.8))
-	send("move_forward", true)
-	await wait(0.35)
-	send("jump", true)
-	await wait(0.10)
-	send("jump", false)
-	for i in 120:
-		await tree.physics_frame
-		check(not cat.climb.on, "kısa zıplayış duvara tutundurdu")
-		if cat.climb.on:
-			break
-	send("move_forward", false)
+	between(cat.global_position.y, height - 0.01, height + 0.01, "tuşlar bırakılınca durduğu yer")
 
 
 func test_keys_move_the_cat_on_the_wall() -> void:
@@ -134,9 +222,9 @@ func test_leaps_away_when_looking_away() -> void:
 	cat.head.rotation.y = PI
 	await wait(0.05)
 	var from := cat.global_position
-	send("jump", false)
-	await wait(0.3)
-	check(cat.global_position.z - from.z > 0.7, "sırtı dönük bırakınca ileri atlamadı: %s" % (cat.global_position - from))
+	await tap("jump", 0.05)
+	await wait(0.25)
+	check(cat.global_position.z - from.z > 0.7, "sırtı dönükken zıplayınca ileri atlamadı: %s" % (cat.global_position - from))
 	check(cat.global_position.y > from.y + 0.15, "atlarken yükselmedi")
 
 
@@ -146,10 +234,10 @@ func test_leaps_from_wall_to_wall() -> void:
 	block(Vector3(2, 3, 0.4), Vector3(0, 3, 1.2))
 	cat.head.rotation.y = PI
 	await wait(0.05)
-	send("jump", false)
-	await wait(0.1)
-	send("jump", true)
-	await wait(0.6)
+	send("move_forward", true)
+	await tap("jump", 0.05)
+	await wait(0.65)
+	send("move_forward", false)
 	check(cat.climb.on, "karşı duvara tutunamadı: %s" % cat.global_position)
 	check(cat.climb.normal.z < -0.9, "tutunduğu duvarın yönü: %s" % cat.climb.normal)
 	send("jump", false)
@@ -314,3 +402,52 @@ func test_drifts_to_a_near_wall() -> void:
 	await tap("jump", 0.05)
 	await wait(0.8)
 	between(cat.global_position.z, -0.01, 0.01, "kısa zıplayışta duvara kayma")
+
+
+## Karton şatonun içi, yatağın altı gibi basık yerde duvara yapışıp kalmaz; tavan biraz yüksekse yine tutunur.
+func test_does_not_cling_where_there_is_no_room() -> void:
+	for room: Array in [[0.50, false], [0.34, false], [1.10, true]]:
+		var cat := await cat_on_floor()
+		block(Vector3(2, 3, 0.4), Vector3(0, 3, -0.8))
+		var ceiling := block(Vector3(4, 0.2, 4), Vector3(0, room[0] + 0.2, 0))
+		var gripped := [false]
+		cat.climb.gripped.connect(func() -> void: gripped[0] = true)
+		send("move_forward", true)
+		await wait(0.35)
+		await tap("jump", 0.06)
+		await wait(1.0)
+		equal(gripped[0], room[1], "tavan %.2f m'deyken duvara tutunma" % room[0])
+		send("move_forward", false)
+		cat.queue_free()
+		ceiling.queue_free()
+		await wait(0.05)
+	# Duvarda asılı bornozun altı kapalı sayılmaz.
+	var cat := await cat_on_floor()
+	block(Vector3(0.5, 0.9, 0.12), Vector3(0, 1.6, -0.54))
+	send("move_forward", true)
+	await wait(0.35)
+	await tap("jump", 0.06)
+	await wait(0.6)
+	check(cat.climb.on, "asılı bir şeyin altında duvara tutunmadı: %s" % cat.global_position)
+	send("move_forward", false)
+
+
+## Duvarın önündeki tezgâha zıplayan kedi tezgâha konar; oradan yeniden zıplayınca duvara tutunur.
+func test_lands_on_a_counter_before_the_wall() -> void:
+	var cat := await cat_on_floor()
+	block(Vector3(2, 0.7, 0.35), Vector3(0, 0.7, -0.95))
+	block(Vector3(2, 3, 0.4), Vector3(0, 3, -1.325))
+	send("move_forward", true)
+	send("jump", true)
+	await wait(0.45)
+	send("jump", false)
+	await wait(0.9)
+	check(not cat.climb.on, "tezgâha konmadan duvara yapıştı: %s" % cat.global_position)
+	between(cat.global_position.y, 0.68, 0.74, "tezgâhın üstü")
+	send("move_forward", false)
+	await wait(0.2)
+	send("move_forward", true)
+	await tap("jump", 0.06)
+	await wait(0.5)
+	check(cat.climb.on, "tezgâhtan duvara tutunamadı: %s" % cat.global_position)
+	send("move_forward", false)

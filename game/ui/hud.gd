@@ -15,6 +15,10 @@ const HINTS: Array[StringName] = [
 const AT_ONCE := 4
 ## Yürüme ipucunun kapanması için gidilen yol (metre).
 const WALKED_ENOUGH := 1.5
+## Tırmanma ipucunun kapanması için tutunduğu yerden bu kadar yükselmesi gerekir; duvara değmek yetmez (metre).
+const CLIMBED_ENOUGH := 0.5
+## Duvardaki kediye hangi tuşun ne yaptığı, duvarda toplam bu kadar kalana kadar yazar (saniye).
+const CLIMB_LESSON := 14.0
 
 ## Yol gösterici; yol ekranın dışındaysa kenarda ok çıkar.
 var guide: Guide
@@ -24,6 +28,9 @@ var _on_gamepad := false
 var _labels := {}
 var _cat: Cat
 var _start := Vector3.ZERO
+## Duvara tutunduğu yükseklik ve duvarda geçirdiği toplam süre.
+var _gripped_at := 0.0
+var _on_wall := 0.0
 
 var tasks := TaskBox.new()
 var talk := Talk.new()
@@ -171,7 +178,7 @@ func watch(cat: Cat) -> void:
 	_cat = cat
 	_start = cat.global_position
 	cat.leaped.connect(done.bind(&"HINT_JUMP"))
-	cat.climb.gripped.connect(done.bind(&"HINT_CLIMB"))
+	cat.climb.gripped.connect(func() -> void: _gripped_at = cat.global_position.y)
 	cat.meowed.connect(done.bind(&"HINT_MEOW"))
 	cat.paws.swatted.connect(func(_body: RigidBody3D) -> void: done(&"HINT_SWAT"))
 	cat.paws.pushed.connect(done.bind(&"HINT_PUSH"))
@@ -195,9 +202,20 @@ func remaining() -> int:
 	return _labels.size()
 
 
-func _process(_delta: float) -> void:
+## Duvardaki kedinin tuşları: yukarı, sıçra, bırak. Öğrendiyse ya da duvarda değilse boş.
+func climb_lesson() -> String:
+	if not _cat.climb.on or _on_wall > CLIMB_LESSON:
+		return ""
+	return "CLIMB_LESSON_PAD" if _on_gamepad else "CLIMB_LESSON"
+
+
+func _process(delta: float) -> void:
 	if _cat == null:
 		return
+	if _cat.climb.on:
+		_on_wall += delta
+		if _cat.global_position.y > _gripped_at + CLIMBED_ENOUGH:
+			done(&"HINT_CLIMB")
 	_way.way = guide.turn() if guide else Vector2.ZERO
 	_reticle.visible = not _cat.paws.reaching
 	var near := _prompt != "" or _cat.reach.is_useful()

@@ -27,6 +27,24 @@ func test_pause_stops_the_game_and_resumes() -> void:
 	tree.paused = false
 
 
+## Tuş listesi uzayınca pencere kenarlardan taşar; iki dilde de, iki sayfada da ekrana sığmalı.
+func test_the_pause_menu_fits_on_the_screen() -> void:
+	var before := TranslationServer.get_locale()
+	await open_house()
+	for locale: String in ["tr", "en"]:
+		TranslationServer.set_locale(locale)
+		for page: StringName in [&"keys", &"settings"]:
+			main.menu.open(page)
+			await tree.process_frame
+			await tree.process_frame
+			var panel: PanelContainer = main.menu.find_children("*", "PanelContainer", true, false)[0]
+			var size := panel.get_combined_minimum_size()
+			check(size.x <= 1230.0 and size.y <= 680.0, "%s, %s sayfası ekrana sığmıyor: %s" % [locale, page, size])
+			main.menu.close()
+	TranslationServer.set_locale(before)
+	tree.paused = false
+
+
 func test_reset_while_carrying() -> void:
 	await open_house()
 	var ball: Item = house.items(&"salon").filter(func(item: Item) -> bool: return item.kind == &"top")[0]

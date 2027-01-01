@@ -293,3 +293,74 @@ func test_models_are_light_and_painted() -> void:
 		check(paints.size() <= int(job[2]), "%s: %d malzeme" % [job[0], paints.size()])
 		for name: String in job[3]:
 			check(names.has(name), "%s: %s düğümü yok" % [job[0], name])
+
+
+# --- Kıyafetleri ---
+
+## Her düğüm adını taşıdığı parçaya takılır; renkler köşelerdedir, modeller hafiftir.
+func test_every_outfit_fits_him() -> void:
+	var findik := Findik.new()
+	findik.follows_save = false
+	world.add_child(findik)
+	await wait(0.1)
+	var ids: Array[StringName] = FindikLook.OUTFITS.keys()
+	check(ids.size() >= 12, "yalnız %d kıyafeti var" % ids.size())
+	for outfit in ids:
+		var model := (load(FindikLook.MODEL % outfit) as PackedScene).instantiate()
+		var triangles := 0
+		var paints := {}
+		for part in model.get_children():
+			check(_part(findik, part.name) != null, "%s: farede %s diye bir parça yok" % [outfit, part.name])
+		for piece: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			for i in piece.mesh.get_surface_count():
+				triangles += (piece.mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+				var paint := piece.mesh.surface_get_material(i) as BaseMaterial3D
+				paints[paint.resource_name] = true
+				check(paint.vertex_color_use_as_albedo, "%s: %s köşe rengini kullanmıyor" % [outfit, paint.resource_name])
+		check(triangles > 1000 and triangles <= 16000, "%s: %d üçgen" % [outfit, triangles])
+		check(paints.size() <= 3, "%s: %d malzeme" % [outfit, paints.size()])
+		model.free()
+
+
+## Giyinince eskisinden hiçbir şey kalmaz; her duruşta hiçbir parça savrulmaz.
+func test_he_changes_clothes_cleanly() -> void:
+	var findik := Findik.new()
+	findik.follows_save = false
+	world.add_child(findik)
+	await wait(0.1)
+	var bare := findik.find_children("*", "", true, false).size()
+	var first := 0
+	for outfit: StringName in FindikLook.OUTFITS.keys() + [FindikLook.first_outfit()]:
+		findik.wear(outfit)
+		equal(findik.outfit, outfit, "giydiği")
+		var now := findik.find_children("*", "", true, false).size()
+		check(now > bare, "%s giyilmedi" % outfit)
+		if first == 0:
+			first = now
+		elif outfit == FindikLook.first_outfit():
+			equal(now, first, "aynı kıyafete dönünce parça sayısı")
+		for pose in Findik.POSES:
+			findik.play(pose)
+			await wait(0.12)
+		for piece: Node3D in findik.find_children("*", "VisualInstance3D", true, false):
+			check(piece.global_transform.is_finite() and piece.global_position.distance_to(findik.global_position) < 0.35, "%s: %s savruldu, %s" % [outfit, piece.name, piece.global_position])
+
+
+## Boya yalnız tüyünü değiştirir; kıyafetin tüylü yerleri aynı kalır.
+func test_dye_colours_only_his_fur() -> void:
+	var findik := Findik.new()
+	findik.follows_save = false
+	world.add_child(findik)
+	await wait(0.1)
+	findik.wear(&"ari")
+	var furs := findik.find_children("*", "MultiMeshInstance3D", true, false)
+	for coat in FindikLook.COATS:
+		findik.dye(coat)
+		var dyed := furs.filter(func(fur: MultiMeshInstance3D) -> bool: return fur.material_override != null)
+		if coat == FindikLook.first_coat():
+			equal(dyed.size(), 0, "kendi renginde boyalı parça")
+			continue
+		check(dyed.size() >= 3, "%s: yalnız %d parçası boyandı" % [coat, dyed.size()])
+		check(dyed.size() < furs.size(), "%s: kıyafetinin tüyü de boyandı" % coat)
+		for fur: MultiMeshInstance3D in dyed:
+			equal((fur.material_override as ShaderMaterial).get_shader_parameter(&"dye"), FindikLook.COATS[coat][1], "%s boyası" % coat)

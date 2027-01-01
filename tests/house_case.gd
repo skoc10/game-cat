@@ -122,3 +122,9 @@ func nine_settles(limit := 30.0) -> void:
 
 func ended(id: StringName) -> bool:
 	return Save.is_done(id)
+
+
+## Görev bitene ya da sayacı bu sayıya varana kadar bekler. Biten görev silindiği için koşulun içine alınmaz.
+func counted(id: StringName, number: int, limit := 5.0) -> bool:
+	return await until(func() -> bool:
+		return ended(id) or story.active.any(func(mission: Mission) -> bool: return mission.id == id and mission.count >= number), limit)

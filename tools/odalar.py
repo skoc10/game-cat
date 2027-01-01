@@ -679,7 +679,8 @@ def yatak(Room):
     for x, y, z, yaw, prop, tint in ((9.05, 1.45, n + 0.013, 0, "tablo_cicek", "pembe"), (w + 0.015, 1.60, -0.10, 90, "kasnak", None), (e - 0.013, 1.40, -0.86, -90, "tablo_manzara", "krem"), (e - 0.013, 1.52, -1.40, -90, "tablo_balik", "gok")):
         r.put(prop, x, y, z, yaw, tint, grip=1)
     r.put("poster_uzay", 7.27, 1.62, s - 0.002, 180, grip=1)
-    r.put("duvar_saati", 9.75, 1.75, s - 0.015, 180, "turkuaz")
+    # Guguklu saat komodinin üstünde: kediye komodinden zıplayınca da duvara tırmanınca da yakındır
+    r.put("guguklu_saat", 9.78, 1.72, s, 180, "nane", name="GugukluSaat")
     # --- Fındık'ın kalpli kapısı: hol kapısının yanında, gardırobun kapaklarından uzakta
     r.put("findik_kapisi", w, 0, -0.30, 90, name="FindikKapisi")
     # --- Nine

@@ -50,6 +50,7 @@ SOUNDS = {
     "nine_horla": "Nine horluyor", "nine_mirilda": "Nine ezgi mırıldanıyor", "nine_adim": "Nine terlik adımı",
     "lokma_konus": "Lokma konuşma hecesi", "lokma_panik": "Lokma telaşlanıyor", "kabarcik": "Kabarcık", "nine_hapsu": "Nine hapşırıyor",
     "findik_konus": "Fındık konuşma hecesi", "findik_sevin": "Fındık seviniyor", "findik_kapi": "Fındık'ın kapısı açılıyor",
+    "guguk": "Guguklu saatin kuşu", "pirpir": "Uğur böceğinin kanadı",
     "mina_konus": "Mina konuşma hecesi", "mina_hmm": "Mina düşünüyor", "mina_sasir": "Mina şaşırıyor", "mina_kizgin": "Mina söyleniyor",
     "mina_gul": "Mina kıkırdıyor", "mina_horla": "Mina horluyor", "mina_mirilda": "Mina ezgi mırıldanıyor", "mina_adim": "Mina terlik adımı",
     "mina_hapsu": "Mina hapşırıyor",
@@ -92,6 +93,9 @@ KAWAII = {"tavsan_bere": "tavşan kulaklı bere", "ayicik_baslik": "ayıcık ba�
 
 # make_findik.py'nin ürettikleri: duvarın içinde yaşayan fare ve duvar dibindeki kapısı
 MOUSE = {"findik": "Fındık", "findik_kapisi": "Fındık'ın kalpli kapısı", "findik_kapagi": "Fındık'ın kapısının kapağı, feneri, paspası ve balonu"}
+# findik_wear.py'nin ürettikleri: kıyafetleri ve dolabının sahnesi
+MOUSE_CLOTHES = {"postaci": "postacı", "pijama": "pijama", "ari": "arıcık", "asci": "aşçıbaşı", "yagmur": "yağmurluk", "cilek": "çilek", "kurbaga": "kurbağa",
+                 "kis": "kar tanesi", "dedektif": "dedektif", "korsan": "korsan", "sihirbaz": "sihirbaz", "super": "süper kahraman"}
 
 # Dosya adında Türkçe harfi eksik kalan sözcükler
 WORDS = dict(pair.split(":") for pair in """
@@ -107,6 +111,7 @@ tabagi:tabağı tahtasi:tahtası tasima:taşıma tezgah:tezgâh tirnak:tırnak&i
 yumurta:yumurta yuvarlak:yuvarlak izi:izi soru:soru&işareti kasalar:kapı&kasaları cephe:evin&dışı bahce:bahçe avize:tavan&lambası fanus:fanus lokma:Lokma
 aci:acı agaci:ağacı asili:asılı baskul:baskül cadir:çadır calisma:çalışma cani:çanı cantasi:çantası cark:çarkı cilek:çilek diregi:direği dizisi:dizisi egik:eğik
 fanusu:fanusu isik:ışık isikli:ışıklı jole:jöle kaktus:kaktüs kazi:kazı koltugu:koltuğu kopru:köprü kucuk:küçük kulaklik:kulaklık kurbaga:kurbağa misir:mısır
+guguk:guguk guguklu:guguklu kusu:kuşu sarkaci:sarkacı ugur:uğur bocegi:böceği kanadi:kanadı
 muzik:müzik pelus:peluş pence:pençe pinari:pınarı salatalik:salatalık sato:şato tavsan:tavşan tavsani:tavşanı tirmalama:tırmalama tuneli:tüneli tusu:tuşu tuylu:tüylü
 yari:yarısı yuvasi:yuvası ufuk:uzaktaki&tepeler&ve&gök
 """.split())
@@ -171,6 +176,9 @@ def row(path, made, sounds):
             paw = " (birinci şahıstaki pati)" if part.endswith("_pati") else ""
             return name, f"Kedi kostümü: {KAWAII[part.removesuffix('_pati')]}{paw}", *ours(name, "make_cat_costumes.py")
         return name, {"pati": "Kedi patisi", "govde": "Kedinin bütün gövdesi"}[stem], *ours(name, {"pati": "make_cat.py", "govde": "make_cat_body.py"}[stem])
+    if name.startswith("house/findik/"):
+        label = "Fındık'ın dolabının sahnesi: makara, iğnelik, düğmeler" if stem == "sahne" else f"Fındık'ın kıyafeti: {MOUSE_CLOTHES[stem]}"
+        return name, label, *ours(name, "findik_wear.py")
     if stem in MOUSE:
         return name, MOUSE[stem], *ours(name, "make_findik.py")
     if folder == "props":

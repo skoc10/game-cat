@@ -10,9 +10,12 @@ signal closed
 signal chosen(id: StringName)
 signal way_requested(id: StringName)
 signal list_requested
+## "Beni giydir": Fındık'ın dolabı açılıyor.
+signal closet_requested
 
 const WIDE := 1096.0
-const PORTRAIT := Vector2(226, 268)
+const PORTRAIT := Vector2(226, 264)
+const DRESS_TALL := 46.0
 const TEXT_WIDE := 566.0
 const PICTURE := Vector2(224, 150)
 const OFFER := Vector2(266, 150)
@@ -21,8 +24,6 @@ const TINT := Color(1.0, 0.80, 0.56)
 const LINE_SIZE := 21
 const HELLO_SIZE := 27
 const HELLO_BUTTON := 300.0
-const LETTERS_PER_SECOND := 46.0
-const SYLLABLE := 0.12
 const HELLO: Array[String] = ["FINDIK_HELLO1", "FINDIK_HELLO2"]
 ## Aynı sözü art arda söylemesin diye sırayla kullanılır.
 const HOWS := 3
@@ -32,16 +33,12 @@ var story: Story
 
 var _root: Control
 var _studio: MissionStudio
-var _stage: SubViewport
-var _camera: Camera3D
-var _lamp: WebSun
-var _findik: Findik
-var _line: Label
+var _stage: FindikStage
+var _line: SpokenLine
+var _dress: Button
 var _body: Control
 var _buttons: HBoxContainer
 var _main: Button
-var _typed := 0.0
-var _syllable := 0.0
 var _hello := -1
 var _said := 0
 var _shown: StringName
@@ -80,9 +77,8 @@ func _build() -> void:
 	var right := Ui.column(10)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	halves.add_child(right)
-	_line = Ui.label("", LINE_SIZE)
-	_line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_line = SpokenLine.new()
+	_line.speaker = _stage.findik
 	_line.custom_minimum_size = Vector2(WIDE - PORTRAIT.x - 72.0, 32.0)
 	right.add_child(_line)
 	_body = Ui.column(6)
@@ -93,9 +89,11 @@ func _build() -> void:
 
 
 func _build_portrait() -> Control:
+	var left := Ui.column(13)
+	left.alignment = BoxContainer.ALIGNMENT_CENTER
 	var box := Control.new()
 	box.custom_minimum_size = PORTRAIT
-	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	left.add_child(box)
 	var frame := PanelContainer.new()
 	frame.add_theme_stylebox_override("panel", UiStyle.box(TINT.lerp(Ui.MILK, 0.45), 30))
 	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
@@ -109,7 +107,7 @@ func _build_portrait() -> Control:
 		UiStyle.sprinkle(back, Color(1.0, 1.0, 1.0, 0.45), 84.0, 10.0))
 	frame.add_child(back)
 	var picture := TextureRect.new()
-	picture.texture = _stage.get_texture()
+	picture.texture = _stage.texture()
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(picture)
@@ -127,25 +125,16 @@ func _build_portrait() -> Control:
 	shape.content_margin_bottom = 3.0
 	tag.add_theme_stylebox_override("normal", shape)
 	UiStyle.pin(box, tag, 1.0, 10.0)
-	return box
+	_dress = UiStyle.button("FINDIK_DRESS", &"hanger", _leave_for_closet, Ui.LILAC.darkened(0.08), PORTRAIT.x, 17)
+	_dress.custom_minimum_size.y = DRESS_TALL
+	left.add_child(_dress)
+	return left
 
 
 func _build_stage() -> void:
-	_stage = ClosetStudio.world(Vector2i(PORTRAIT * 2.0))
+	_stage = FindikStage.new(Vector2i(PORTRAIT * 2.0))
 	add_child(_stage)
-	_findik = Findik.new()
-	# Kamera içeriye -z yönünden bakar.
-	_findik.rotation.y = PI
-	_stage.add_child(_findik)
-	_camera = Camera3D.new()
-	_camera.fov = 18.0
-	_camera.near = 0.02
-	_camera.cull_mask &= ~RoomLight.HOUSE_LAYER
-	_stage.add_child(_camera)
-	_camera.look_at_from_position(Vector3(0.06, 0.12, -0.62), Vector3(0.0, 0.075, 0.0))
-	if RoomLight.is_needed():
-		_lamp = WebSun.over_stage(_stage.get_meta(&"lamp"), AABB(Vector3(-0.3, -0.05, -0.3), Vector3(0.6, 0.6, 0.6)))
-		_stage.add_child(_lamp)
+	_stage.aim(Vector3(0.06, 0.12, -0.62), Vector3(0.0, 0.075, 0.0), 18.0)
 
 
 # --- Açma ve kapama ---
@@ -158,9 +147,7 @@ func open(first := false, on_gamepad := false) -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	show()
-	_stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	if _lamp:
-		_lamp.run(true)
+	_stage.run(true)
 	_hello = 0 if first else -1
 	if first:
 		_greet()
@@ -175,10 +162,8 @@ func close() -> void:
 		return
 	hide()
 	_studio.forget()
-	_findik.talking = false
-	_stage.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	if _lamp:
-		_lamp.run(false)
+	_line.finish()
+	_stage.run(false)
 	get_tree().paused = _was_paused
 	closed.emit()
 
@@ -216,27 +201,8 @@ func _input(event: InputEvent) -> void:
 # --- Konuşma ---
 
 func _say(text: String, font_size := LINE_SIZE) -> void:
-	_line.text = tr(text)
 	_line.add_theme_font_size_override("font_size", font_size)
-	_line.visible_characters = 0
-	_typed = 0.0
-	_syllable = 0.0
-	_findik.talking = true
-
-
-func _process(delta: float) -> void:
-	if not visible or _line.visible_characters < 0:
-		return
-	_typed += delta * LETTERS_PER_SECOND
-	if _typed >= _line.text.length():
-		_line.visible_characters = -1
-		_findik.talking = false
-		return
-	_line.visible_characters = int(_typed)
-	_syllable -= delta
-	if _syllable <= 0.0:
-		_syllable = SYLLABLE * randf_range(0.8, 1.5)
-		Sfx.ui(&"findik_konus", -9.0)
+	_line.say(tr(text))
 
 
 ## Kalıbın sıradaki sözü: "FINDIK_HOW1", "FINDIK_HOW2"...
@@ -250,7 +216,8 @@ func _one_of(line: String, many: int) -> String:
 func _greet() -> void:
 	_shown = &""
 	_say(HELLO[_hello], HELLO_SIZE)
-	_findik.play(&"wave" if _hello == 0 else &"read", 1.6)
+	_stage.findik.play(&"wave" if _hello == 0 else &"read", 1.6)
+	_dress.hide()
 	Ui.clear(_body)
 	Ui.clear(_buttons)
 	var next := _button("FINDIK_NEXT", &"paw", _next_hello, true)
@@ -260,8 +227,8 @@ func _greet() -> void:
 
 ## İlk basış yarım kalan sözü tamamlar.
 func _next_hello() -> void:
-	if _line.visible_characters >= 0 and _typed > 4.0:
-		_typed = INF
+	if _line.is_half_said():
+		_line.finish()
 		return
 	_hello += 1
 	if _hello < HELLO.size():
@@ -278,7 +245,8 @@ func _next_hello() -> void:
 
 func _explain(id: StringName, line := "") -> void:
 	_say(line if line else _one_of("FINDIK_HOW%d", HOWS))
-	_findik.play(&"point" if line else &"read", 1.4)
+	_stage.findik.play(&"point" if line else &"read", 1.4)
+	_dress.show()
 	_write_how(id)
 	Ui.clear(_buttons)
 	_button("MISSIONS_WAY", &"pin", _show_way.bind(id), true)
@@ -328,7 +296,8 @@ func _offer() -> void:
 	var ids := story.offers()
 	var all_done := ids.all(func(id: StringName) -> bool: return Save.is_done(id))
 	_say("FINDIK_FREE" if all_done else _one_of("FINDIK_PICK%d", PICKS))
-	_findik.play(&"think", 1.4)
+	_stage.findik.play(&"think", 1.4)
+	_dress.show()
 	Ui.clear(_body)
 	var row := Ui.row(12)
 	_body.add_child(row)
@@ -394,7 +363,7 @@ func _accept(id: StringName) -> void:
 		close()
 		return
 	_explain(id)
-	_findik.play(&"cheer", 1.2)
+	_stage.findik.play(&"cheer", 1.2)
 	Sfx.ui(&"findik_sevin", -8.0)
 
 
@@ -419,3 +388,8 @@ func _show_way(id: StringName) -> void:
 func _leave_for_list() -> void:
 	close()
 	list_requested.emit()
+
+
+func _leave_for_closet() -> void:
+	close()
+	closet_requested.emit()

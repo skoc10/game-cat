@@ -36,10 +36,10 @@ const OFFERS := 3
 const MINI_EVERY := 4
 
 const CHAPTERS := [
-	{room = &"salon", time = &"sabah", missions = [&"sangir", &"tirmik", &"kutu", &"galeri", &"havuz", &"kucak", &"piyano", &"kadife", &"zirve", &"supurge", &"satranc", &"domino", &"yumak", &"balon", &"vazo", &"balikekran", &"sarkac"], key = &"soba", minis = [&"lav", &"teker", &"miyavoke"]},
-	{room = &"mutfak", time = &"ogle", missions = [&"pasta", &"misir", &"buzdolabi", &"un", &"kurabiye", &"sut", &"hapsu", &"kapak", &"posta", &"smoothie", &"kasik", &"kruvasan", &"recel"], key = &"raf", minis = [&"bowling", &"ninja", &"parkur"]},
-	{room = &"banyo", time = &"ikindi", missions = [&"ordek", &"macun", &"kurutma", &"bugu", &"baskul", &"kopuk", &"camasir", &"gozluk", &"terlik", &"havlu", &"semsiye", &"kagit", &"oje", &"dus"], key = &"lavabo", minis = [&"pist", &"balonpatlat"]},
-	{room = &"yatak", time = &"aksam", missions = [&"tuy", &"yildiz", &"sapka", &"klavye", &"oteki", &"pelus", &"ressam", &"alarm", &"kale", &"dolap", &"muzik", &"bavul", &"battaniye"], key = &"yastik", minis = [&"isik", &"pence", &"trambolin"]},
+	{room = &"salon", time = &"sabah", missions = [&"sangir", &"tirmik", &"kutu", &"bocek", &"galeri", &"havuz", &"kucak", &"piyano", &"kadife", &"zirve", &"supurge", &"satranc", &"domino", &"yumak", &"balon", &"vazo", &"balikekran", &"sarkac"], key = &"soba", minis = [&"lav", &"teker", &"miyavoke"]},
+	{room = &"mutfak", time = &"ogle", missions = [&"pasta", &"misir", &"ziyafet", &"buzdolabi", &"un", &"kurabiye", &"sut", &"hapsu", &"kapak", &"posta", &"smoothie", &"kasik", &"kruvasan", &"recel"], key = &"raf", minis = [&"bowling", &"ninja", &"parkur"]},
+	{room = &"banyo", time = &"ikindi", missions = [&"ordek", &"macun", &"kurutma", &"bugu", &"baskul", &"kopuk", &"camasir", &"gozluk", &"terlik", &"havlu", &"semsiye", &"kagit", &"oje", &"dus"], key = &"lavabo", minis = [&"pist", &"saklambac", &"balonpatlat"]},
+	{room = &"yatak", time = &"aksam", missions = [&"tuy", &"yildiz", &"defile", &"sapka", &"klavye", &"oteki", &"guguk", &"pelus", &"ressam", &"alarm", &"kale", &"dolap", &"muzik", &"bavul", &"battaniye"], key = &"yastik", minis = [&"isik", &"pence", &"trambolin"]},
 	{room = &"gizli", time = &"gece", missions = [], key = &"final", minis = []},
 ]
 
@@ -332,9 +332,9 @@ func _on_completed(mission: Mission) -> void:
 	var before := Closet.progress()
 	Save.finish(mission.id)
 	mission_completed.emit(mission)
-	var gift := CatLook.news(before, Closet.progress())
-	if gift:
-		unlocked.emit(gift)
+	for gift: String in [CatLook.news(before, Closet.progress()), FindikLook.news(before.y, Closet.progress().y)]:
+		if gift:
+			unlocked.emit(gift)
 	mission.end()
 	mission.queue_free()
 	if tracked == mission:

@@ -72,12 +72,16 @@ func test_the_broom_knocks_the_cat_off_the_wall() -> void:
 	_drop()
 
 
-## Duvardayken pati atar; ipucu tırmanınca kapanır.
+## Duvardayken pati atar; hangi tuşun ne yaptığı yazar, ipucu tırmanınca kapanır.
 func test_swatting_while_climbing() -> void:
 	await open_house()
 	check(main.hud._labels.has(&"HINT_CLIMB"), "tırmanma ipucu yok")
 	check(await _grip(WALL + Vector3(-0.4, 0.0, 0.0), WALL + Vector3.UP * 0.3), "duvara tutunamadı")
-	check(not main.hud._labels.has(&"HINT_CLIMB"), "öğrenilen tırmanma ipucu kapanmadı")
+	check(main.hud._labels.has(&"HINT_CLIMB"), "tırmanma ipucu daha yükselmeden kapandı")
+	check(await until(func() -> bool: return main.hud._prompt == "CLIMB_LESSON", 0.5), "duvarda tuşlar yazmıyor: %s" % main.hud._prompt)
+	send("move_forward", true)
+	check(await until(func() -> bool: return not main.hud._labels.has(&"HINT_CLIMB"), 2.0), "öğrenilen tırmanma ipucu kapanmadı")
+	send("move_forward", false)
 	var hits := [0]
 	cat.paws.struck.connect(func(_body: CollisionObject3D, _at: Vector3, _normal: Vector3) -> void: hits[0] += 1)
 	await wait(0.4)

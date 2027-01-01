@@ -28,6 +28,9 @@ var chapter := 0
 var last_mission: StringName
 ## Yapacağı işi fare Fındık'tan öğrendi mi? İlk seferde Lokma onu Fındık'ın kapısına yollar.
 var met_findik := false
+## Fındık'ın kıyafeti ve tüyünün rengi (FindikLook).
+var findik_outfit := FindikLook.first_outfit()
+var findik_coat := FindikLook.first_coat()
 ## Biten görevlerin adları, bitiş sırasıyla.
 var done: Array[StringName] = []
 ## Bulunan düğmeler: "salon/3".
@@ -58,6 +61,8 @@ func wipe() -> void:
 	chapter = 0
 	last_mission = &""
 	met_findik = false
+	findik_outfit = FindikLook.first_outfit()
+	findik_coat = FindikLook.first_coat()
 	done.clear()
 	buttons.clear()
 	records = {}
@@ -115,7 +120,7 @@ func store() -> void:
 	var data := {
 		version = VERSION, cat_name = cat_name, look = look, outfits = outfits, chapter = chapter, done = done.map(func(id: StringName) -> String: return String(id)),
 		buttons = buttons, records = records, stats = stats, opening_seen = opening_seen, finished = finished,
-		last_mission = String(last_mission), met_findik = met_findik,
+		last_mission = String(last_mission), met_findik = met_findik, findik_outfit = String(findik_outfit), findik_coat = String(findik_coat),
 	}
 	if mate_chosen:
 		data.who = String(who)
@@ -150,6 +155,8 @@ func load_game() -> void:
 	chapter = clampi(int(_number(data, "chapter")), 0, 4)
 	last_mission = StringName(str(data.get("last_mission", "")))
 	met_findik = data.get("met_findik") is bool and data.met_findik
+	findik_outfit = FindikLook.known_outfit(data.get("findik_outfit"))
+	findik_coat = FindikLook.known_coat(data.get("findik_coat"))
 	done.clear()
 	for id in _list(data, "done"):
 		done.append(StringName(str(id)))

@@ -158,7 +158,7 @@ func test_the_condition_is_written_under_the_locked_part() -> void:
 	equal(Closet.condition(&"hat", &"tac"), "36 düğme", "tacın koşulu")
 	equal(Closet.condition(&"clothes", &"astronot"), "22 görev", "astronotun koşulu")
 	TranslationServer.set_locale("en")
-	equal(Closet.condition(&"hat", &"civciv"), "1 mission", "civcivin İngilizce koşulu")
+	equal(Closet.condition(&"hat", &"civciv"), "1 task", "civcivin İngilizce koşulu")
 	equal(Closet.condition(&"tail", &"kuyruk_cingiragi"), "1 button", "çıngırağın İngilizce koşulu")
 	equal(Closet.condition(&"hat", &"tac"), "36 buttons", "tacın İngilizce koşulu")
 	TranslationServer.set_locale("tr")

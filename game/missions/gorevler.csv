@@ -439,3 +439,28 @@ N_LULLABY,Bu ninni... Annem söylerdi bana.,This lullaby... My mother used to si
 L_STARS,Vay canına... Fanusumdan da yıldızlar böyle görünür.,Wow... That's how the stars look from my bowl too.
 L_ORDER,"Balık kraker mi? İçinde balık yok, değil mi? DEĞİL Mİ?","Fish crackers? There's no fish in them, right? RIGHT?"
 L_SLUMBER,Pijama partisi ha? Beni neden kimse davet etmedi?,A slumber party? Why didn't anybody invite me?
+M_BOCEK,Uç Uç Böceğim,"Ladybird, Ladybird"
+M_BOCEK_DO,Duvardaki {n} uğur böceğini uçur,Send {n} ladybirds flying
+M_BOCEK_NEW,{n} uğur böceğini uçurma görevi geldi,Send {n} ladybirds flying
+M_BOCEK_HINT,"Duvarlara bak: tombul uğur böcekleri geziyor! Duvara doğru zıpla, tırnakların tutsun, yanlarına tırman. Burnun değince uçarlar.","Look at the walls: chubby ladybirds are out for a stroll! Jump at the wall, let your claws hold on and climb up to them. One touch of your nose and off they fly."
+N_LADYBIRD,"Uç uç böceğim, annen sana terlik pabuç alacak!","Ladybird, ladybird, fly away home!"
+M_ZIYAFET,Fındık'ın Ziyafeti,Hazel's Feast
+M_ZIYAFET_DO,Fındık'a {n} peynir götür,Bring Hazel {n} pieces of cheese
+M_ZIYAFET_NEW,Fındık'a {n} peynir götürme görevi geldi,Bring Hazel {n} pieces of cheese
+M_ZIYAFET_HINT,"Fare kapısının ardından bir karın gurultusu geliyor! Mutfakta üç dilim peynir var. Ağzına al, kalpli kapının önüne götür.",I can hear a tummy rumbling behind that heart door! There are three pieces of cheese in the kitchen. Carry them to the little door in your mouth.
+FEAST_YUM,Nam nam!,Nom nom!
+FEAST_FULL,"Oh, doydum!","Ooh, I'm full!"
+L_CHEESE,"Fareye ziyafet, bana iki tane yem... Adalet nerede?",A feast for the mouse and two flakes for me... Where is the justice?
+M_SAKLAMBAC,Saklambaç,Hide and Squeak
+M_SAKLAMBAC_DO,Saklanan Fındık'ı {n} kere bul,Find Hazel's hiding place {n} times
+M_SAKLAMBAC_NEW,Mini oyun geldi: Saklambaç,Hide and Squeak
+M_SAKLAMBAC_HINT,"Her odada kalpli bir kapı var, Fındık birinin ardında! Yazı ısındığını söylüyorsa doğru yoldasın. Cik cik sesini duyunca pati at!","Every room has a little heart door and Hazel is behind one of them! If the words say you're getting warmer, you're on the right track. Hear a squeak? Swat!"
+M_GUGUK,Guguk!,Cuckoo!
+M_GUGUK_DO,Saatten fırlayan kuşa {n} kere dokun,Tap the clock's cuckoo {n} times
+M_GUGUK_NEW,Guguk kuşuna {n} kere dokunma görevi geldi,Tap the cuckoo {n} times
+M_GUGUK_HINT,"Guguklu saat yatağın yanındaki komodinin üstünde. Komodine çık, bekle... Kuş fırlayınca hemen pati at!","The cuckoo clock hangs above the nightstand by the bed. Hop on the nightstand and wait... The moment the bird pops out, swat!"
+N_CUCKOO,Guguk mu dedi o? Saat kaç oldu ki?,Was that the cuckoo? What time is it?
+M_DEFILE,Fındık'ın Defilesi,Hazel's Fashion Show
+M_DEFILE_DO,Fındık'ın {n} kıyafetini alkışla,Applaud {n} of Hazel's outfits
+M_DEFILE_NEW,Fındık seni defilesine çağırıyor,Hazel invites you to a fashion show
+M_DEFILE_HINT,"Yatak odasındaki kalpli kapının önüne otur, defile başlasın. Alkışlayamazsın, patilerin yumuşak; kalp yanınca miyavla yeter!","Sit in front of the heart door in the bedroom and the show begins. Your paws are too soft to clap, so just meow when the heart lights up!"

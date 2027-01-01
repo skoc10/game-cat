@@ -442,26 +442,44 @@ func gorevler() -> void:
 	main.missions.close()
 
 
-## Perdeye tırmanan kedi; Mina ağzı açık bakıyor.
+## Duvardaki uğur böceğine tırmanan kedi; Mina ağzı açık bakıyor.
 func tirman() -> void:
-	await open(0, &"sabah", {"coat": "sarman", "clothes": "tulum"}, [&"mina", 0])
-	_stand_mate(&"salon", "Look", Vector3(-3.42, 0.0, 1.66), Vector3(-3.0, 0.0, 2.9))
-	await stand(Vector3(-3.05, 0.02, 2.62), Vector3(-3.05, 0.4, 3.4))
-	watch(Vector3(-1.50, 1.16, 0.86), Vector3(-3.02, 1.30, 2.62), 46.0)
+	await open(0, &"sabah", {"coat": "sarman"}, [&"mina", 0])
+	main.story.give(&"bocek")
+	_stand_mate(&"salon", "Look", Vector3(2.62, 0.0, -2.22), Vector3(3.5, 0.0, -1.55))
+	await stand(Vector3(3.10, 0.02, -1.62), Vector3(3.5, 0.3, -1.62))
+	watch(Vector3(1.72, 1.24, 0.02), Vector3(2.98, 1.34, -1.80), 46.0)
 	await go(SETTLE)
 	send("move_forward", true)
+	await go(0.1)
 	send("jump", true)
+	await go(0.06)
+	send("jump", false)
 	for i in 240:
-		if main.cat.global_position.y > 1.30:
+		if main.cat.global_position.y > 1.38:
 			break
 		await process_frame
-	# Zıplama basılı kaldıkça kedi olduğu yerde tutunur.
 	send("move_forward", false)
 	main.cat.camera.rotation.x = deg_to_rad(24.0)
 	main.nine.startle("N_BOO1")
 	await go(0.5)
 	shot("16-tirman")
-	send("jump", false)
+
+
+## Fındık'ın dolabı: makarasının üstünde sihirbaz kılığında, yanında kıyafetlerinin kartları.
+func findik_dolabi() -> void:
+	await open(2, &"sabah", {"coat": "sarman"})
+	main.findik_closet.open()
+	for i in 600:
+		if not main.findik_closet.is_drawing():
+			break
+		await process_frame
+	await go(0.4)
+	main.findik_closet._choose(&"sihirbaz")
+	main.findik_closet._picked_card().grab_focus()
+	await go(1.1)
+	shot("18-findik-dolabi-" + _language)
+	main.findik_closet._finish()
 
 
 ## Kıyafet ekranı: on takımın kartları, üstünde tekboynuz giymiş Mina.

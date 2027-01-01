@@ -70,6 +70,8 @@ audio/gok_2.wav,Gök gürültüsü 2,Proje,OZGUN,,tools/blender/make_more_sounds
 audio/gorev_adim_1.wav,Görev ilerledi 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
 audio/gorev_bitti_1.wav,Görev bitti çıngırağı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
 audio/gorev_yeni_1.wav,Yeni görev pırıltısı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/guguk_1.wav,Guguklu saatin kuşu 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/guguk_2.wav,Guguklu saatin kuşu 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
 audio/hamur_1.wav,Hamura basan pati 1,Proje,OZGUN,,tools/blender/make_toy_sounds.py betiğiyle üretildi
 audio/hamur_2.wav,Hamura basan pati 2,Proje,OZGUN,,tools/blender/make_toy_sounds.py betiğiyle üretildi
 audio/hamur_3.wav,Hamura basan pati 3,Proje,OZGUN,,tools/blender/make_toy_sounds.py betiğiyle üretildi
@@ -223,6 +225,8 @@ audio/pati_vur_2.wav,Pati vuruşu 2,Proje,OZGUN,,tools/blender/make_sounds.py be
 audio/pati_vur_3.wav,Pati vuruşu 3,Proje,OZGUN,,tools/blender/make_sounds.py betiğiyle üretildi
 audio/pence_kapan.wav,Pençe kapanıyor,Proje,OZGUN,,tools/blender/make_toy_sounds.py betiğiyle üretildi
 audio/pence_motor.wav,Pençe motoru,Proje,OZGUN,,tools/blender/make_toy_sounds.py betiğiyle üretildi
+audio/pirpir_1.wav,Uğur böceğinin kanadı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/pirpir_2.wav,Uğur böceğinin kanadı 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
 audio/piyano.wav,Oyuncak piyano,Proje,OZGUN,,tools/blender/make_toy_sounds.py betiğiyle üretildi
 audio/plastik_vur_1.wav,Plastik vuruşu 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
 audio/plastik_vur_2.wav,Plastik vuruşu 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
@@ -391,6 +395,19 @@ house/bahce.glb,Bahçe,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üret
 house/cephe.glb,Evin dışı,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
 house/dugme.glb,Düğme,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
 house/fanus.glb,Fanus,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/findik/ari.glb,Fındık'ın kıyafeti: arıcık,Proje,OZGUN,,tools/blender/findik_wear.py betiğiyle üretildi
+house/findik/asci.glb,Fındık'ın kıyafeti: aşçıbaşı,Proje,OZGUN,,tools/blender/findik_wear.py betiğiyle üretildi
+house/findik/cilek.glb,Fındık'ın kıyafeti: çilek,Proje,OZGUN,,tools/blender/findik_wear.py betiğiyle üretildi
+house/findik/dedektif.glb,Fındık'ın kıyafeti: dedektif,Proje,OZGUN,,tools/blender/findik_wear.py betiğiyle üretildi
+house/findik/kis.glb,Fındık'ın kıyafeti: kar tanesi,Proje,OZGUN,,tools/blender/findik_wear.py betiğiyle üretildi
+house/findik/korsan.glb,Fındık'ın kıyafeti: korsan,Proje,OZGUN,,tools/blender/findik_wear.py betiğiyle üretildi
+house/findik/kurbaga.glb,Fındık'ın kıyafeti: kurbağa,Proje,OZGUN,,tools/blender/findik_wear.py betiğiyle üretildi
+house/findik/pijama.glb,Fındık'ın kıyafeti: pijama,Proje,OZGUN,,tools/blender/findik_wear.py betiğiyle üretildi
+house/findik/postaci.glb,Fındık'ın kıyafeti: postacı,Proje,OZGUN,,tools/blender/findik_wear.py betiğiyle üretildi
+house/findik/sahne.glb,"Fındık'ın dolabının sahnesi: makara, iğnelik, düğmeler",Proje,OZGUN,,tools/blender/findik_wear.py betiğiyle üretildi
+house/findik/sihirbaz.glb,Fındık'ın kıyafeti: sihirbaz,Proje,OZGUN,,tools/blender/findik_wear.py betiğiyle üretildi
+house/findik/super.glb,Fındık'ın kıyafeti: süper kahraman,Proje,OZGUN,,tools/blender/findik_wear.py betiğiyle üretildi
+house/findik/yagmur.glb,Fındık'ın kıyafeti: yağmurluk,Proje,OZGUN,,tools/blender/findik_wear.py betiğiyle üretildi
 house/findik.glb,Fındık,Proje,OZGUN,,tools/blender/make_findik.py betiğiyle üretildi
 house/findik_kapagi.glb,"Fındık'ın kapısının kapağı, feneri, paspası ve balonu",Proje,OZGUN,,tools/blender/make_findik.py betiğiyle üretildi
 house/flama.glb,Flama,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
@@ -514,6 +531,10 @@ props/foto_ipi.glb,Foto ipi,Proje,OZGUN,,tools/blender/make_items.py betiğiyle 
 props/gardirop.glb,Gardırop,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/gozluk.glb,Gözlük,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/gramofon.glb,Gramofon,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/guguk_kapagi.glb,Guguk kapağı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/guguk_kusu.glb,Guguk kuşu,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/guguk_sarkaci.glb,Guguk sarkacı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/guguklu_saat.glb,Guguklu saat,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/hali.glb,Halı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/havlu.glb,Havlu,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/havuc.glb,Havuç,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
@@ -726,6 +747,8 @@ props/tuvalet_kagidi.glb,Tuvalet kâğıdı,Proje,OZGUN,,tools/blender/make_item
 props/tuylu_olta.glb,Tüylü olta,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/tuzluk.glb,Tuzluk,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/tuzluk_parcalar.glb,Tuzluk kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/ugur_bocegi.glb,Uğur böceği,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/ugur_kanadi.glb,Uğur kanadı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/un_cuvali.glb,Un çuvalı,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/vazo_uzun.glb,Vazo uzun,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/vazo_uzun_parcalar.glb,Vazo uzun kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi

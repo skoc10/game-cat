@@ -10,7 +10,8 @@ import random
 from mathutils import Matrix, Vector
 
 from items_cat import TAM, daire, dolgun_cicek, donel_yuz, fiyonkcuk, iki_yuzlu, kabart, kalpcik, kati_elips, kati_hat, katla, kaydir, kubbe, kulakcik, kure_yuzu, orme, orme_acik, pahli, patik, ponpon, sar, seyrelt, surat, yapistir
-from kawaii import YUKARI, birlesik_cizgi, kalp_cizgisi, yildiz_cizgisi, yuvarla
+from items_base import oval, plaka, sisman, yuvar
+from kawaii import YUKARI, birlesik_cizgi, cicek_cizgisi, cilek, kalp_cizgisi, yildiz_cizgisi, yuvarla
 from registry import item, move, turn
 from shapes import curve
 
@@ -622,3 +623,157 @@ def madalya(m):
     for yon in (Matrix(), turn("Z", 180)):
         fiyonkcuk(m, 0.0440, "seker", yon @ move(0, -0.0030, 0.0130), "sut", False)
     m.hull([pul @ Vector((x, y, z)) for x, z in daire(0.0360, 12) for y in (-0.0060, 0.0060)] + [(x, y, 0.0600) for x in (-0.0270, 0.0270) for y in (-0.0025, 0.0025)])
+
+
+# --- Duvardakiler: uğur böceği ve guguklu saat ------------------------------------------------------------------------
+
+def ugur_sirti(orta, yari):
+    """Uğur böceğinin sırtı, tepeden bakılınca: çizimin sağı -X'e, yukarısı başına (-Y) düşer. (x, z) -> (nokta, dışa yön)"""
+    (cx, cy, cz), (a, b, c) = orta, yari
+
+    def yuzey(x, z):
+        share = max(1 - (x / a) ** 2 - (z / b) ** 2, 0.02)
+        spot = Vector((cx - x, cy - z, cz + c * share ** 0.5))
+        return spot, Vector(((spot.x - cx) / a ** 2, (spot.y - cy) / b ** 2, (spot.z - cz) / c ** 2)).normalized()
+    return yuzey
+
+
+@item(malzeme="plastik", kutle=0.01)
+def ugur_bocegi(m):
+    """Tombul uğur böceği, kanat kapakları olmadan (ugur_kanadi). Yere değil duvara basar; yüzü tepeden de görünsün diye yukarı bakar."""
+    m.ball(1.0, (0, 0.006, 0.0125), "goz_siyah", scale=(0.0300, 0.0370, 0.0150), segments=20)
+    m.ball(1.0, (0, 0.006, 0.0150), "goz_siyah", scale=(0.0270, 0.0330, 0.0170), segments=20)
+    for s in (-1, 1):
+        for y, out in ((-0.0140, 14), (0.0070, 0), (0.0270, -18)):
+            m.ball(1.0, (s * 0.0315, y, 0.0050), "goz_siyah", scale=(0.0080, 0.0048, 0.0046), segments=8, matrix=turn("Z", s * out, (s * 0.0315, y, 0)))
+    # Baş: koyu başlığın içinde açık renk yüz
+    bas = move(0, -0.0330, 0.0190) @ turn("X", -46)
+    m.ball(1.0, (0, 0, 0), "goz_siyah", scale=(0.0225, 0.0195, 0.0195), segments=20, matrix=bas)
+    kubbe(m, (0.0186, 0.0060, 0.0158), "vanilya", bas @ move(0, -0.0158, -0.0010), 20, 3)
+    yuz = bas @ move(0, -0.0158, -0.0010)
+    sar(m, lambda: surat(m, 0.0330, move(0, 0, 0.0004), ifade="gulen", yanak="seker"), kure_yuzu((0, 0, 0), (0.0190, 0.0064, 0.0162), yuz), 0.0001)
+    for s in (-1, 1):
+        m.tube(curve([(s * 0.0080, -0.0020, 0.0160), (s * 0.0125, -0.0060, 0.0270), (s * 0.0170, -0.0120, 0.0310)], 3), 0.0013, "goz_siyah", sides=6, matrix=bas)
+        m.ball(0.0040, (s * 0.0176, -0.0128, 0.0316), "seker", segments=10, matrix=bas)
+    kati_elips(m, (0, 0, 0.018), (0.032, 0.046, 0.018), 10)
+
+
+@item(malzeme="plastik", kutle=0.01)
+def ugur_kanadi(m):
+    """Uğur böceğinin +X yanındaki kanat kapağı, kalp benekli. Başlangıç noktası menteşesi: başın arkası, sırtın ortası."""
+    mentese, orta, yari = Vector((0.0015, -0.0190, 0.0330)), (0.0, 0.0085, 0.0070), (0.0345, 0.0385, 0.0330)
+    arka = -mentese
+    yuzey = ugur_sirti(orta, yari)
+
+    def nokta(boyu, eni, icerde):
+        """boyu 0 önde, 1 arkada; eni 0 sırt çizgisinde, 1 kenarda."""
+        a, b = math.pi * (0.06 + 0.94 * boyu), math.pi / 2 * eni
+        k = 1.0 - 0.055 * icerde
+        return Vector((orta[0] + 0.0007 + yari[0] * k * math.sin(a) * math.sin(b), orta[1] - yari[1] * k * math.cos(a), orta[2] + yari[2] * k * math.sin(a) * math.cos(b) - 0.0004 * icerde))
+    en, boy = 9, 16
+    halkalar = []
+    for i in range(boy + 1):
+        dis = [nokta(i / boy, j / en, 0) for j in range(en + 1)]
+        ic = [nokta(i / boy, j / en, 1) for j in range(en, -1, -1)]
+        halkalar.append([p + arka for p in dis + ic])
+    orme(m, halkalar, "renkli", None, True, True)
+    for x, z, size, angle in ((-0.0115, 0.0130, 0.0125, 8), (-0.0205, -0.0060, 0.0125, 14), (-0.0090, -0.0200, 0.0120, -6)):
+        sar(m, lambda: kalpcik(m, size, 0.0009, "goz_siyah", move(x, 0, z) @ turn("Y", angle), 20), lambda u, v: (yuzey(u, v)[0] + arka, yuzey(u, v)[1]), 0.0001)
+    kati_elips(m, (0.015, 0.026, -0.010), (0.012, 0.022, 0.010), 8)
+
+
+SAAT_ONU = -0.1165
+"""Guguklu saatin ön yüzü; kuşun deliği ve kadranı bunun üstündedir."""
+GUGUK_DELIGI = 0.0760
+
+
+@item(malzeme="ahsap", katman="sabit")
+def guguklu_saat(m):
+    """Pasta evi gibi guguklu saat. Sırtı y = 0'da duvara yaslanır; kapağı, kuşu ve sarkacı ayrı modellerdir."""
+    sisman(m, (0.2700, 0.1080, 0.3000), (0, -0.0600, 0.0), "renkli", 0.0420, (0.003, 0.0, 0.003), ara=3, yay=4)
+    # Çatının altındaki üçgen duvar
+    plaka(m, yuvarla([(-0.1240, 0.1000), (0.1240, 0.1000), (0.0, 0.2260)], 0.2, 3), -0.1120, -0.0080, "renkli", yuvarlak=0.0120)
+    # Krema çatı: iki yana inen tombul dilimler, alt kenarında damlalar, üstünde şekerler
+    tepe, uc = Vector((0.0, 0.2450)), Vector((0.1850, 0.0830))
+    egim, boy = math.degrees(math.atan2(tepe.y - uc.y, uc.x)), (uc - tepe).length
+    for s in (-1, 1):
+        yer = move(s * uc.x / 2, 0, (tepe.y + uc.y) / 2) @ turn("Y", s * egim)
+        plaka(m, yuvar(boy + 0.0520, 0.0520, 0.0250, 5), -0.1420 - 0.0004 * s, -0.0020, "seker", yer, yuvarlak=0.0160, kat=3)
+        for k in range(7):
+            x = s * (boy / 2 - 0.0060 - (boy - 0.0220) * k / 6.6)
+            r = 0.0150 if k % 2 else 0.0120
+            m.ball(1.0, (x, -0.1330, -0.0240), "sut", scale=(r, 0.0110, r * (1.45 if k % 2 else 1.05)), segments=10, matrix=yer)
+        for x, z, name, angle in ((-0.0700, 0.0060, "bebek_mavi", 30), (-0.0160, -0.0040, "limonata", -25), (0.0340, 0.0080, "nane", 65), (0.0800, 0.0, "limonata" if s < 0 else "bebek_mavi", 10)):
+            m.tube([(-0.0060, 0, 0), (0.0060, 0, 0)], 0.0030, name, sides=6, matrix=yer @ move(s * x, -0.1432, z) @ turn("Y", angle))
+        dolgun_cicek(m, 0.0260, "limonata" if s < 0 else "bebek_mavi", "sut", move(s * 0.1740, -0.1500, 0.0920) @ turn("Y", s * 12))
+    kalpcik(m, 0.0640, 0.0170, "cilek", move(0, -0.1420, 0.2560), 30)
+    # Kuşun deliği ve çevresindeki halka
+    delik = move(0, SAAT_ONU, GUGUK_DELIGI)
+    kabart(m, oval(0.0470, 0.0470, 30), 0.0010, "kakao", delik, 1, 0.02)
+    m.tube([(0.0500 * math.cos(a), -0.0020, 0.0500 * math.sin(a)) for a in (TAM * k / 32 for k in range(32))], 0.0078, "sut", sides=8, closed=True, matrix=delik)
+    # Papatya kadran: yüzü gülüyor, akrebi yelkovanı burnundan çıkıyor
+    kadran = move(0, SAAT_ONU + 0.0010, -0.0640)
+    kabart(m, cicek_cizgisi(0.1640, 10, 80), 0.0080, "sut", kadran, 2, 0.22)
+    kabart(m, oval(0.0540, 0.0540, 32), 0.0060, "limonata", kadran @ move(0, -0.0074, 0), 2, 0.10)
+    on = kadran @ move(0, -0.0134, 0)
+    surat(m, 0.0800, on @ move(0, 0, -0.0060), ifade="mutlu", yanak="seker", kabarik=0.6)
+    for k in range(4):
+        a = math.pi / 2 * k
+        kalpcik(m, 0.0135, 0.0018, "seker", on @ move(0.0445 * math.sin(a), 0, 0.0445 * math.cos(a)), 14)
+    for angle, length, wide in ((-52, 0.0250, 0.0058), (40, 0.0360, 0.0044)):
+        plaka(m, yuvarla([(-wide / 2, 0.0), (wide / 2, 0.0), (wide * 0.7, length * 0.7), (0, length), (-wide * 0.7, length * 0.7)], 0.3, 2), -0.0012, 0.0008, "seker", on @ move(0, -0.0040, 0.0030) @ turn("Y", angle), yuvarlak=0.0006, kat=1)
+    kalpcik(m, 0.0110, 0.0030, "cilek", on @ move(0, -0.0046, 0.0020), 16)
+    # İki yandan zincirle sarkan çilekler
+    for s, low in ((-1, -0.2550), (1, -0.2250)):
+        zincir = [(s * 0.0800, -0.0600, -0.1420 - 0.0115 * k) for k in range(round((-0.1420 - low - 0.0220) / 0.0115) + 1)]
+        for k, (x, y, z) in enumerate(zincir):
+            m.ball(1.0, (x, y, z), "ordek", scale=(0.0040, 0.0040, 0.0064), segments=8)
+        cilek(m, 0.0460, move(s * 0.0800, -0.0600, low))
+    m.hull_box((0.2760, 0.1150, 0.3100), (0, -0.0575, 0))
+    m.hull_box((0.3600, 0.1440, 0.0900), (0, -0.0730, 0.1250))
+    m.hull_box((0.1700, 0.1440, 0.0900), (0, -0.0730, 0.2150))
+
+
+@item(malzeme="ahsap", kutle=0.02)
+def guguk_kapagi(m):
+    """Kuşun deliğinin kapağı. Başlangıç noktası soldaki menteşesi; kalp biçimli minik penceresi vardır."""
+    plaka(m, oval(0.0470, 0.0470, 32, 0.0470, 0.0), -0.0100, 0.0, "seker", yuvarlak=0.0040, kat=2)
+    kalpcik(m, 0.0400, 0.0040, "sut", move(0.0470, -0.0098, 0.0), 26)
+    for z in (-0.0200, 0.0200):
+        m.ball(1.0, (0.0030, -0.0050, z), "ordek", scale=(0.0046, 0.0050, 0.0080), segments=8)
+    m.ball(0.0050, (0.0850, -0.0120, 0.0), "ordek", segments=10)
+    m.hull_box((0.094, 0.012, 0.094), (0.047, -0.005, 0))
+
+
+@item(malzeme="ahsap", kutle=0.05)
+def guguk_kusu(m):
+    """Saatten çıkan mavi guguk. Başlangıç noktası deliğin ortası; yaylı kolu arkasında, gövdesi önünde (-Y)."""
+    # Yaylı kol; kuş dışarıdayken ucu deliğin içinde kalacak kadar uzundur
+    yay = [(0.0110 * math.cos(a), 0.0720 - 0.0820 * k / 60, 0.0110 * math.sin(a) - 0.0060) for k, a in ((k, TAM * k / 12) for k in range(61))]
+    m.tube(yay, 0.0024, "ordek", sides=6)
+    orta = (0, -0.0330, -0.0020)
+    m.ball(1.0, orta, "bebek_mavi", scale=(0.0330, 0.0310, 0.0320), segments=24)
+    on = kure_yuzu(orta, (0.0330, 0.0310, 0.0320))
+    # Açık renk göbek, yüzün altında
+    sar(m, lambda: kabart(m, oval(0.0200, 0.0165, 24, 0.0, -0.0190), 0.0008, "sut", None, 2, 0.3), on, 0.0)
+    sar(m, lambda: surat(m, 0.0500, move(0, 0, 0.0050), ifade="saskin", yanak="seker"), on, 0.0002)
+    # Açık gaga: ağız "gu!" der
+    for up, size in ((1, 1.0), (-1, 0.78)):
+        m.lathe([(0.0062 * size, 0.0), (0.0048 * size, 0.0060), (0.0016, 0.0115 * size), (0.0, 0.0125 * size)], "turuncu", segments=12,
+                matrix=move(0, -0.0620, 0.0040 + up * 0.0030) @ turn("X", 90 + up * 20))
+    for s in (-1, 1):
+        m.ball(1.0, (s * 0.0350, -0.0290, -0.0040), "lavanta", scale=(0.0062, 0.0150, 0.0125), segments=12, matrix=turn("X", -18, (0, -0.029, -0.004)))
+    # Tepesindeki üç tüy ve fiyongu
+    for x, lean in ((-0.0060, 24), (0.0, 0), (0.0060, -24)):
+        m.ball(1.0, (0, 0, 0.0080), "lavanta", scale=(0.0036, 0.0036, 0.0100), segments=8, matrix=move(x, -0.0300, 0.0270) @ turn("Y", -lean))
+    fiyonkcuk(m, 0.0280, "seker", move(0, -0.0615, -0.0165), kuyruk=False)
+    kati_elips(m, orta, (0.033, 0.031, 0.032), 10)
+
+
+@item(malzeme="ahsap", kutle=0.05)
+def guguk_sarkaci(m):
+    """Guguklu saatin altında sallanan kalp. Başlangıç noktası asıldığı yer."""
+    m.tube([(0, 0, 0.006), (0, 0, -0.1060)], 0.0032, "ordek", sides=8)
+    yastik(m, [(x, z - 0.1280) for x, z in kalp_cizgisi(0.0620, 36)], 0.0240, "cilek", orta=(0.0, -0.1280))
+    surat(m, 0.0400, move(0, -0.0118, -0.1260), ifade="uykulu", yanak="seker")
+    m.hull_box((0.060, 0.024, 0.060), (0, 0, -0.128))

@@ -4,6 +4,7 @@ extends Node3D
 ##
 ## Modeli tools/blender/make_findik.py üretir; oynayan her parça eklem yerinden döner. Duruşlar yalnızca hedefi söyler,
 ## parçalar yaylarla oraya hafifçe taşarak varır. Oyun dururken de oynasın istenirse process_mode'u ALWAYS yapmak yeter.
+## Kıyafetleri ayrı modellerdir (FindikLook): her düğümü, adını taşıdığı parçaya takılır ve onunla birlikte oynar.
 
 const MODEL := "res://assets/house/findik.glb"
 ## "peek" kapının aralığından bakarkenki duruşudur; öbürleri konuşma ekranınındır.
@@ -19,6 +20,11 @@ const EYES := 0.086
 ## Baş gövdeye göre en çok bu kadar döner; gerisini gövde tamamlar.
 const NECK := 1.0
 const NECK_TILT := 0.55
+## Kıyafeti kayıttan değişince giyinenler (Findik.dress)
+const GROUP := &"findik"
+
+
+static var _dyes: Dictionary[StringName, ShaderMaterial] = {}
 
 
 ## Yaylı değer: hedefine hafifçe taşarak varır.
@@ -49,17 +55,43 @@ class Swing:
 		return at.normalized()
 
 
+## Kıyafetin sallanan parçası (ponpon, anten, pelerin): üstünde durduğu parça kımıldayınca geriden gelir.
+class Dangle:
+	var part: Node3D
+	var rest: Transform3D
+	var front := Spring.new(85.0, 5.0)
+	var side := Spring.new(85.0, 5.0)
+
+	func _init(piece: Node3D) -> void:
+		part = piece
+		rest = piece.transform
+
+	func follow(ahead: float, across: float, delta: float) -> void:
+		var turn := Vector3(front.follow(ahead, delta), 0.0, side.follow(across, delta))
+		part.transform = Transform3D(rest.basis * Basis.from_euler(turn), rest.origin)
+
+
+## Kayıttaki kıyafeti giyer. Menülerdeki önizlemede yanlıştır; ne giyeceğini menü söyler.
+var follows_save := true
 ## Konuşurken ağzı ve başı kıpırdar, elleriyle anlatır.
 var talking := false
 ## Yalnızca başı döner, gövdesi yerinde kalır (kapının aralığından bakarken).
 var head_only := false
 var pose: StringName = &"idle"
+## Üstündeki kıyafet ve tüyünün rengi (FindikLook)
+var outfit: StringName
+var coat: StringName
 
 var _model: Node3D
 var _parts := {}
 ## Parçaların modeldeki duruşu
 var _rest := {}
 var _dice := RandomNumberGenerator.new()
+## Gövdenin tüyü (boyanabilir), üstündeki kıyafetin parçaları, onların sallananları ve çırpılan kanatları
+var _furs: Array[MultiMeshInstance3D] = []
+var _worn: Array[Node3D] = []
+var _dangling: Array[Dangle] = []
+var _wings: Array[Dangle] = []
 
 var _time := 0.0
 var _pose_time := 0.0
@@ -127,7 +159,12 @@ func _ready() -> void:
 		_rest[StringName(part.name)] = part.transform
 		part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	for part: MeshInstance3D in _parts.values():
-		_grow_fur(part)
+		var fur := _grow_fur(part)
+		if fur:
+			_furs.append(fur)
+	if follows_save:
+		add_to_group(GROUP)
+		dress()
 	_parts[&"gulus_sag"].hide()
 	_parts[&"gulus_sol"].hide()
 	_strike(pose, 0.0)
@@ -186,6 +223,58 @@ func _settle() -> void:
 	_arm_left.at = _left_arm
 	_yaw.at = _heading
 	_animate(0.0)
+
+
+# --- Kıyafet ---
+
+## Kayıttaki kıyafetini giyer, tüyünü kayıttaki renge boyar.
+func dress() -> void:
+	wear(Save.findik_outfit)
+	dye(Save.findik_coat)
+
+
+func wear(id: StringName) -> void:
+	if id != outfit:
+		outfit = id
+		put_on((load(FindikLook.MODEL % id) as PackedScene).instantiate())
+
+
+## Kıyafetin modelini üstüne geçirir, eskisini çıkarır. Modelin düğümlerinin eklemi, takıldıkları parçanınkiyle aynıdır.
+func put_on(clothes: Node) -> void:
+	for piece in _worn:
+		piece.free()
+	_worn.clear()
+	_dangling.clear()
+	_wings.clear()
+	for piece: Node3D in clothes.get_children():
+		clothes.remove_child(piece)
+		piece.owner = null
+		piece.transform = Transform3D.IDENTITY
+		(_parts[StringName(piece.name)] as Node3D).add_child(piece)
+		piece.name = "Giysi"
+		_worn.append(piece)
+		# Tüyü takılınca altına yeni düğümler girer; sallananlar ondan önce toplanır.
+		var loose := piece.find_children("*", "MeshInstance3D", true, false)
+		_sew(piece)
+		for part: MeshInstance3D in loose:
+			if part.name.begins_with("salla_"):
+				_dangling.append(Dangle.new(part))
+			elif part.name.begins_with("kanat_"):
+				_wings.append(Dangle.new(part))
+			_sew(part)
+	clothes.free()
+
+
+func _sew(piece: MeshInstance3D) -> void:
+	piece.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_grow_fur(piece)
+
+
+## Kahverengi tüyünü boyar; göbeği, yanağı ve kıyafetin ponponu aynı kalır.
+func dye(id: StringName) -> void:
+	coat = id
+	for fur in _furs:
+		fur.material_override = _dyed(id)
 
 
 # --- Canlandırma ---
@@ -390,6 +479,18 @@ func _animate(delta: float) -> void:
 	_tail_tip.follow(_tail.at * 1.5 + 0.18 * sin(_time * 2.3 + 1.0), delta)
 	_place(&"kuyruk", Vector3(0.05 * sin(_time * 1.1), _tail.at, 0.0))
 	_place(&"kuyruk_uc", Vector3(0.0, _tail_tip.at * 0.7, _tail_tip.at * 0.5))
+	_sway_clothes(delta)
+
+
+func _sway_clothes(delta: float) -> void:
+	var ahead := clampf(-0.055 * (_head_nod.speed + _body_lean.speed - _squash.speed), -0.55, 0.55)
+	var across := clampf(-0.060 * (_head_tilt.speed + _body_roll.speed) - 0.030 * (_head_turn.speed + _yaw.speed), -0.55, 0.55)
+	for i in _dangling.size():
+		_dangling[i].follow(ahead + 0.030 * sin(_time * 1.7 + i), across + 0.035 * sin(_time * 1.3 + i * 2.0), delta)
+	# Kanatlar sevinirken hızlı hızlı, durduğu yerde ara sıra çırpılır.
+	var beat := sin(_time * 38.0) * (1.0 if _beam or _hop > 0.0 else smoothstep(0.80, 0.95, sin(_time * 0.9)))
+	for i in _wings.size():
+		_wings[i].part.transform = _wings[i].rest * Transform3D(Basis(Vector3.UP, (0.10 + 0.45 * beat) * (1.0 if i % 2 == 0 else -1.0)), Vector3.ZERO)
 
 
 ## Gösterirken gövdesini, nokta sağ kolunun önünde kalacak kadar çevirir; dinleyene de büsbütün sırtını dönmez.
@@ -446,11 +547,11 @@ func _aim_arm(name: StringName, way: Vector3, long: float) -> void:
 
 # --- Tüy ---
 
-## Parçanın tüylü yüzeyini katman katman çizilen kopyasıyla değiştirir (kedinin patisindeki Fur gibi).
-func _grow_fur(part: MeshInstance3D) -> void:
+## Parçanın tüylü yüzeyini katman katman çizilen kopyasıyla değiştirir (kedinin patisindeki Fur gibi). Tüyü yoksa null.
+func _grow_fur(part: MeshInstance3D) -> MultiMeshInstance3D:
 	var split := _split(part.mesh as ArrayMesh)
 	if split.is_empty():
-		return
+		return null
 	part.mesh = split[0]
 	var fur := MultiMeshInstance3D.new()
 	fur.multimesh = split[1]
@@ -464,6 +565,21 @@ func _grow_fur(part: MeshInstance3D) -> void:
 	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	shade.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	part.add_child(shade)
+	return fur
+
+
+## Tüyün o renkteki malzemesi; kendi renginde modelinki kalır. Aynı renkteki bütün Fındık'lar aynısını kullanır.
+static func _dyed(id: StringName) -> ShaderMaterial:
+	if id == FindikLook.first_coat():
+		return null
+	if not _dyes.has(id):
+		var paint := ShaderMaterial.new()
+		paint.shader = FUR_SHADER
+		paint.set_shader_parameter(&"layers", float(FUR_LAYERS))
+		paint.set_shader_parameter(&"dye", FindikLook.COATS[id][1])
+		paint.set_shader_parameter(&"dyed", 1.0)
+		_dyes[id] = paint
+	return _dyes[id]
 
 
 ## Modeli tüylü yüzeyinden ayırır: [geri kalanı ya da null, tüyün katmanları]. Tüyü yoksa boş. Evdeki bütün Fındık'lar aynı

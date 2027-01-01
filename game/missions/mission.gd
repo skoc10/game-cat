@@ -11,10 +11,10 @@ signal completed(mission: Mission)
 
 ## Yazısında sayı geçen görevlerin sayısı. Daha başlamamış görevin kartı bunu yazar; begin() içindekiyle aynı olmalı.
 const GOALS: Dictionary[StringName, int] = {
-	&"sangir": 5, &"kutu": 4, &"galeri": 5, &"havuz": 3, &"kucak": 20, &"kadife": 3, &"zirve": 3, &"supurge": 8, &"satranc": 8, &"domino": 26, &"yumak": 3, &"balon": 8, &"vazo": 4, &"balikekran": 10, &"lav": 25,
-	&"misir": 10, &"buzdolabi": 4, &"kurabiye": 6, &"hapsu": 3, &"kapak": 5, &"posta": 5, &"kruvasan": 3, &"recel": 30, &"bowling": 6, &"parkur": 12,
-	&"ordek": 5, &"macun": 3, &"kurutma": 5, &"baskul": 3, &"kopuk": 4, &"camasir": 12, &"terlik": 4, &"semsiye": 3, &"oje": 24, &"pist": 2,
-	&"tuy": 3, &"yildiz": 6, &"sapka": 5, &"oteki": 3, &"ressam": 30, &"dolap": 4, &"muzik": 5, &"isik": 8, &"final": 4,
+	&"sangir": 5, &"kutu": 4, &"bocek": 5, &"galeri": 5, &"havuz": 3, &"kucak": 20, &"kadife": 3, &"zirve": 3, &"supurge": 8, &"satranc": 8, &"domino": 26, &"yumak": 3, &"balon": 8, &"vazo": 4, &"balikekran": 10, &"lav": 25,
+	&"misir": 10, &"ziyafet": 3, &"buzdolabi": 4, &"kurabiye": 6, &"hapsu": 3, &"kapak": 5, &"posta": 5, &"kruvasan": 3, &"recel": 30, &"bowling": 6, &"parkur": 12,
+	&"ordek": 5, &"macun": 3, &"kurutma": 5, &"baskul": 3, &"kopuk": 4, &"camasir": 12, &"terlik": 4, &"semsiye": 3, &"oje": 24, &"pist": 2, &"saklambac": 5,
+	&"tuy": 3, &"yildiz": 6, &"defile": 5, &"sapka": 5, &"oteki": 3, &"guguk": 3, &"ressam": 30, &"dolap": 4, &"muzik": 5, &"isik": 8, &"final": 4,
 }
 
 ## Dosyanın adı: sangir, kadife...

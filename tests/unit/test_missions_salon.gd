@@ -162,3 +162,45 @@ func test_soba_key_opens_the_kitchen() -> void:
 	check(house.doors[&"MutfakSalon"].is_open, "salonla mutfak arasındaki geçit açılmadı")
 	equal(house.room_at(house.lokma.global_position), &"mutfak", "Lokma'nın odası")
 	await wait(5.0)
+
+
+## Her böceğin altındaki duvara zıplar, tırmanır; burnu değince böcek uçar.
+func test_bocek_climbs_to_five_ladybirds() -> void:
+	await open_house()
+	var mission: Node = story.give(&"bocek")
+	await wait(0.2)
+	equal(mission._bugs.size(), 5, "duvardaki uğur böceği")
+	for turn in 5:
+		var bug: Ladybird = mission._bugs[0]
+		var out := bug._out
+		var at := bug._middle
+		check(at.y > 1.2, "böcek tırmanmadan alınacak kadar alçakta: %s" % at)
+		await stand(Vector3(at.x, 0.0, at.z) + out * 0.42, at * Vector3(1, 0, 1) + Vector3.UP * 0.3)
+		send("move_forward", true)
+		send("jump", true)
+		var caught := await until(func() -> bool: return bug.is_flying, 6.0)
+		send("jump", false)
+		send("move_forward", false)
+		check(caught, "%d. böceğe tırmanılamadı: kedi %s, böcek %s" % [turn + 1, cat.global_position, at])
+		if not caught:
+			return
+		equal(Save.stats.get("bocek", turn + 1) if ended(&"bocek") else mission.count, turn + 1, "uçan böcek")
+		await tap("sneak", 0.1)
+		await wait(0.6)
+	check(ended(&"bocek"), "beş böcek uçtu ama görev bitmedi")
+	await wait(3.0)
+	check(house.get_children().filter(func(node: Node) -> bool: return node is Ladybird).is_empty(), "uçan böcekler gözden kaybolmadı")
+
+
+func test_bocek_can_be_swatted_too() -> void:
+	await open_house()
+	var mission: Node = story.give(&"bocek")
+	await wait(0.2)
+	var bug: Ladybird = mission._bugs[0]
+	# Zıplayıp tepede pati atan kedi: burnu yetişmez, patisi yetişir.
+	cat.place(Vector3(bug.global_position.x, bug.global_position.y - 0.25, bug.global_position.z) + bug._out * 0.47, -bug._out)
+	aim(bug.global_position)
+	await tap("paw", 0.03)
+	await wait(0.12)
+	equal(mission.count, 1, "patinin değdiği böcek")
+	check(mission.is_halfway(), "yarım kalan böcek avı saklanmıyor")

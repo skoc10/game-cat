@@ -2,10 +2,11 @@ extends TestCase
 ## Eşyalar: hepsi doğru kurulmuş mu, ne zaman kırılır, parçalar ne olur?
 
 const FOLDER := "res://assets/props/"
-## Yerde kendi ekseninde dönebilen yatık eşyalar.
-const LYING: Array[String] = ["havuc", "sise_gemi", "oklava", "limon", "muz", "salatalik", "oyuncak_balik", "semsiye_acik"]
-## Görevlerin havada gösterdiği parçalar; bir yere konmazlar, bu yüzden dik durmaları beklenmez.
-const AIRBORNE: Array[String] = ["balon", "madalya", "yildiz_para", "cilek_yari", "elma_yari", "karpuz_yari", "limon_yari", "portakal_yari"]
+## Yerde kendi ekseninde dönebilen yatık eşyalar ile yuvarlanabilen patlamış mısır.
+const LYING: Array[String] = ["havuc", "sise_gemi", "oklava", "limon", "muz", "salatalik", "oyuncak_balik", "semsiye_acik", "misir"]
+## Görevlerin havada, oyuncakların duvarda gösterdiği parçalar; bir yere konmazlar, bu yüzden dik durmaları beklenmez.
+const AIRBORNE: Array[String] = ["balon", "madalya", "yildiz_para", "cilek_yari", "elma_yari", "karpuz_yari", "limon_yari", "portakal_yari",
+		"ugur_bocegi", "ugur_kanadi", "guguk_kapagi", "guguk_kusu", "guguk_sarkaci"]
 
 
 func _names() -> PackedStringArray:

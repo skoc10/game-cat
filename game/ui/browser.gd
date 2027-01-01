@@ -37,8 +37,8 @@ func _ready() -> void:
 	layer = 50
 	_hint.add_theme_stylebox_override("normal", UiStyle.pill_box(22.0, 6.0))
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_hint.anchor_top = 0.74
-	_hint.anchor_bottom = 0.74
+	_hint.anchor_top = 0.63
+	_hint.anchor_bottom = 0.63
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_hint.hide()

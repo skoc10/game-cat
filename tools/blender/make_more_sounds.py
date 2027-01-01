@@ -1153,6 +1153,32 @@ def mouse_cheer(rng, i):
                  0.13, 2600, accent=[(0, 0.7), (0.08, 1.0), (0.15, 0.7), (0.23, 1.1), (0.44, 0.15)], glide=0.040, tilt=2100)
 
 
+def cuckoo(rng, i):
+    """Guguklu saatin iki minik düdüğü: körük üfler, ikinci nota üç ses aşağıdadır."""
+    out, tune_ = np.zeros(int(0.95 * RATE)), (1.0, 0.985)[i]
+    for at, freq, length in ((0.0, 830.6, 0.24), (0.34, 659.3, 0.42)):
+        t = seconds(length)
+        swell = curve(t, (0, 0), (0.022, 1.0), (length * 0.55, 0.82), (length, 0))
+        # Düdük tam otururken perdesi azıcık yükselir.
+        turn = 2 * np.pi * np.cumsum(freq * tune_ * curve(t, (0, 0.965), (0.05, 1.0), (length, 0.992))) / RATE
+        pipe = np.sin(turn) + 0.22 * np.sin(2 * turn) + 0.10 * np.sin(3 * turn)
+        breath = hiss(rng, length, band(freq * 2.0, 2.2))[:len(t)]
+        put(out, swell * (pipe + 0.10 * breath), at)
+        put(out, knock(rng, 0.05, [(310, 0.5, 0.012), (940, 0.3, 0.007)], contact=0.0008) * 0.35, at)
+    return room(out, 0.22)
+
+
+def wings(rng, i):
+    """Uğur böceğinin havalanışı: kapaklar açılır, kanatlar pır pır eder ve uzaklaşır."""
+    length = 0.62
+    t = seconds(length)
+    beat = 2 * np.pi * np.cumsum(curve(t, (0, 62), (0.18, 96), (length, 118)) * (1.0, 1.08)[i]) / RATE
+    flap = np.clip(np.sin(beat), 0, 1) ** 1.5
+    air = hiss(rng, length, high(900), low(5200))[:len(t)]
+    hum = np.sin(beat * 2) + 0.5 * np.sin(beat * 4) + 0.3 * np.sin(beat * 6)
+    return curve(t, (0, 0), (0.05, 1.0), (0.32, 0.7), (length, 0)) * (air * flap + 0.35 * hum)
+
+
 def mouse_door(rng, i):
     """Kalpli kapak: mandalı "tık" der, minicik menteşesi cikler, üstündeki çıngırak iki kez çınlar."""
     length = 0.95
@@ -1276,6 +1302,8 @@ SOUNDS = {
     "findik_konus": (8, mouse_talk, -20.5, False),
     "findik_sevin": (2, mouse_cheer, -20, False),
     "findik_kapi": (2, mouse_door, -26, False),
+    "guguk": (2, cuckoo, -20, False),
+    "pirpir": (2, wings, -25, False),
     "kabarcik": (3, bubbles, -26, False),
     "yagmur": (1, rain, -25, True),
     "gok": (2, thunder, -21, False),

@@ -91,6 +91,8 @@ var treadmill := 0.0
 var singing := false
 ## Duvara tutunmuşsa hareketi bu yönetir.
 var climb := Climb.new(self)
+## Havada, çünkü zıpladı; bir yerden düşen kedi kendiliğinden duvara tutunmaz.
+var sprung := false
 
 var _air_time := 0.0
 var _jump_buffer := 0.0
@@ -319,6 +321,7 @@ func _physics_process(delta: float) -> void:
 	var wish := _wish_direction()
 	var on_floor := is_on_floor()
 	_air_time = 0.0 if on_floor else _air_time + delta
+	sprung = sprung and not on_floor
 	_jump_buffer = maxf(0.0, _jump_buffer - delta)
 	_meow_wait = maxf(0.0, _meow_wait - delta)
 	if _climb(wish, delta):
@@ -374,6 +377,7 @@ func _jump(delta: float) -> void:
 	if _jump_buffer > 0.0 and _air_time <= COYOTE_TIME and _jump_time < 0.0 and _can_stand():
 		_jump_buffer = 0.0
 		_jump_time = 0.0
+		sprung = true
 		velocity.y = _speed_for_height(leap_height)
 		Sfx.play(&"zipla", global_position)
 		jumped.emit()
@@ -405,12 +409,19 @@ func bounce(speed: float) -> void:
 	_jump_buffer = 0.0
 
 
+## Zıplama tuşuna az önce basıldıysa o basışı alır; bir basış iki kez sayılmaz.
+func take_jump() -> bool:
+	var pressed := _jump_buffer > 0.0
+	_jump_buffer = 0.0
+	return pressed
+
+
 ## Duvardaki kediyi yürütür. Dönüş değeri, bu karede yapılacak başka hareket kalmadığıdır.
 func _climb(wish: Vector3, delta: float) -> bool:
 	if _ledge_time > 0.0 or not climb.holds(wish, delta):
 		return false
 	_jump_time = -1.0
-	if wish.dot(-climb.normal) > 0.3 and not climb.is_swinging():
+	if climb.wants_up(wish) and not climb.is_swinging():
 		_grab_ledge(-climb.normal, delta)
 		if _ledge_time > 0.0:
 			# Üste vardı: ön patileri kenarda, gerisi bildik çekiliş.

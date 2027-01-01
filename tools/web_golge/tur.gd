@@ -153,6 +153,22 @@ func _play_mission(id: StringName) -> void:
 	await _frames(8)
 	_put_in_sun()
 	await _frames(24)
+	match id:
+		&"bocek":
+			mission._send_off(mission._bugs[0])
+			await _frames(70)
+		&"guguk":
+			house.cuckoo.call_out()
+			await _frames(40)
+			house.cuckoo._tap()
+			await _frames(20)
+		&"defile":
+			mission._door.come_out()
+			await _frames(40)
+			mission._ask()
+			await _frames(16)
+			mission._on_meowed()
+			await _frames(16)
 	if is_instance_valid(mission) and not mission.is_done:
 		mission.finish()
 	await _frames(12)
@@ -190,7 +206,9 @@ func _play_closet() -> void:
 func _play_guides() -> void:
 	await _open_house()
 	Save.met_findik = true
+	var clothes := FindikLook.OUTFITS.keys()
 	for room in house.mouse_doors:
+		get_tree().call_group(Findik.GROUP, &"wear", clothes.pop_back())
 		house.greet_findik(room)
 		await _frames(40)
 		_put_in_sun()
@@ -206,6 +224,16 @@ func _play_guides() -> void:
 	main.ask_findik()
 	await _seconds(2.5)
 	main.findik_menu.close()
+	main.findik_closet.open()
+	for outfit in FindikLook.OUTFITS:
+		main.findik_closet._put_on(outfit)
+		main.findik_closet._dye(FindikLook.COATS.keys().pick_random())
+		await _frames(8)
+	while main.findik_closet.is_drawing():
+		await _frames(1)
+	main.findik_closet._visit_cat()
+	await _frames(10)
+	main.closet._finish()
 	for id: StringName in [&"galeri", &"pasta", &"ordek", &"tuy"]:
 		main.show_way(id)
 		await _seconds(1.5)

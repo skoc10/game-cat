@@ -147,3 +147,25 @@ func test_menus_do_not_draw_multimeshes() -> void:
 	for path in _files_in("res://game"):
 		if path.ends_with(".gd"):
 			check(not ".draw_multimesh(" in FileAccess.get_file_as_string(path), "%s 2B'de draw_multimesh kullanıyor" % path)
+
+
+## Tarayıcıda source_color bir renk ekran rengi olarak gelir; ışık hesabına to_light ile girmezse soluk görünür. Mac'te
+## fark etmez, o yüzden gözden kaçar. web_ ile başlayanlar yalnızca tarayıcıda çalışır, rengi ekran renginde işler.
+func test_colors_are_turned_into_light_in_the_browser() -> void:
+	var named := RegEx.create_from_string("uniform\\s+vec[34]\\s+(\\w+)[^;]*:\\s*source_color")
+	var count := 0
+	for path in _files_in("res://game"):
+		if path.get_extension() != "gdshader" or path.get_file().begins_with("web_"):
+			continue
+		var text := FileAccess.get_file_as_string(path)
+		if not "to_paint(" in text:
+			continue
+		for color in named.search_all(text):
+			var uses := RegEx.create_from_string("\\b%s\\b" % color.get_string(1))
+			for line in text.split("\n"):
+				var code := line.get_slice("//", 0).strip_edges()
+				if code.begins_with("uniform") or not uses.search(code):
+					continue
+				count += 1
+				check("to_light(" in code, "%s: %s rengi to_light'sız kullanılıyor: %s" % [path.get_file(), color.get_string(1), code])
+	check(count > 20, "gölgelendiricilerin renkleri okunamadı")

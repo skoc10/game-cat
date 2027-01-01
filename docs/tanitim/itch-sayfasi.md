@@ -38,12 +38,12 @@
 > - Push cups off the table, one centimetre at a time, while looking her straight in the eye.
 > - Explore a big kawaii house where even the stove has a face.
 > - Climb anything your claws can hold: walls, wardrobes, curtains, the cat tree in your very own room. Ball pit, running wheel, trampoline and karaoke stage included.
-> - 61 room missions: rob the fridge, ride the washing machine, order things online by walking on the keyboard.
-> - 11 mini games, from "the floor is lava" to Meowraoke.
+> - 65 room missions: rob the fridge, ride the washing machine, order things online by walking on the keyboard.
+> - 12 mini games, from "the floor is lava" to Meowraoke.
 > - Knock on the tiny doors in the walls. Hazel the mouse hands out missions, explains how to do them and shows you where to go.
 > - Your wrist watch keeps track. It buzzes. It beeps. It has bad ideas.
 > - Make her angry and she grabs her broom. Curl up in her lap and all is forgiven.
-> - Dress up with 118 pieces: coats, eyes, hats, collars, costumes, glasses, wings, tail ribbons and boots.
+> - Dress up with 118 pieces: coats, eyes, hats, collars, costumes, glasses, wings, tail ribbons and boots. Hazel has a tiny wardrobe too, and a fashion show to go with it.
 > - The game secretly photographs your crimes. You will see them again.
 >
 > **Good to know**
@@ -60,7 +60,7 @@
 > | Walk / run | WASD / Shift | Left stick / press it |
 > | Look | Mouse | Right stick |
 > | Jump (hold: higher) | Space | A |
-> | Climb | Hold Space, move with WASD | Hold A, move with left stick |
+> | Climb | Jump at a wall, move with WASD, let go with C | Jump at a wall, move with left stick, let go with B |
 > | Swat (hold: reach and push) | Left click or Q | RT |
 > | Grab with your mouth (hold: throw) | Right click or E | LT |
 > | Meow | F | X |
@@ -96,12 +96,12 @@
 > - Fincanı, gözünün içine baka baka, santim santim masadan itiyorsun.
 > - Sobasının bile yüzü olan koca bir kawaii evi geziyorsun.
 > - Tırnağının tutunduğu her yere tırmanıyorsun: duvara, dolaba, perdeye, kendi odandaki kedi ağacına. Top havuzu, koşu tekeri, trambolin ve karaoke sahnesi de var.
-> - 61 oda görevi: buzdolabını soy, çamaşır makinesine bin, klavyenin üstünde gezip internetten alışveriş yap.
-> - Yer Lav'dan Miyavoke'ye 11 mini oyun.
+> - 65 oda görevi: buzdolabını soy, çamaşır makinesine bin, klavyenin üstünde gezip internetten alışveriş yap.
+> - Yer Lav'dan Miyavoke'ye 12 mini oyun.
 > - Duvarlardaki minik kapılara pati at: fare Fındık görev veriyor, nasıl yapılacağını anlatıyor, yerini gösteriyor.
 > - Görevlerin kol saatinde duruyor. Saat titriyor, "dıt" diyor ve hep kötü fikirler veriyor.
 > - Kızdırırsan süpürgesini kapıyor. Kucağına kıvrılırsan her şey affediliyor.
-> - 118 parçayla süsleniyorsun: tüy, göz, şapka, tasma, kostüm, gözlük, kanat, kuyruk fiyongu ve pati ayakkabısı.
+> - 118 parçayla süsleniyorsun: tüy, göz, şapka, tasma, kostüm, gözlük, kanat, kuyruk fiyongu ve pati ayakkabısı. Fındık'ın da minicik bir dolabı, üstüne bir de defilesi var.
 > - Oyun, suç üstü fotoğraflarını gizlice çekiyor. Onları yeniden göreceksin.
 >
 > **Bilmekte yarar var**
@@ -118,7 +118,7 @@
 > | Yürü / koş | WASD / Shift | Sol çubuk / üstüne bas |
 > | Bak | Fare | Sağ çubuk |
 > | Zıpla (basılı tut: yükseğe) | Boşluk | A |
-> | Tırman | Boşluk basılı, WASD ile gez | A basılı, sol çubukla gez |
+> | Tırman | Duvara zıpla, WASD ile gez, C ile bırak | Duvara zıpla, sol çubukla gez, B ile bırak |
 > | Pati at (basılı tut: uzan ve it) | Sol tık ya da Q | RT |
 > | Ağzınla tut (basılı tut: fırlat) | Sağ tık ya da E | LT |
 > | Miyavla | F | X |

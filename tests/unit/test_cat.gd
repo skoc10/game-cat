@@ -54,9 +54,11 @@ func test_hop_and_leap_heights() -> void:
 	between(await _peak(cat, 0.6), cat.leap_height - 0.04, cat.leap_height + 0.04, "basılı tut-zıpla yüksekliği")
 
 
-## Kedi engele doğru yürürken zıplar; sonunda üstünde mi?
-func _gets_onto(height: float, hold: float) -> bool:
+## Kedi engele doğru yürürken zıplar; sonunda üstünde mi? only_leaping: yan yüzüne tutunup tırmandıysa sayılmaz.
+func _gets_onto(height: float, hold: float, only_leaping := true) -> bool:
 	var cat := await cat_on_floor()
+	var climbed := [false]
+	cat.climb.gripped.connect(func() -> void: climbed[0] = true)
 	block(Vector3(1.6, height, 1.6), Vector3(0, height, -1.25))
 	send("move_forward", true)
 	await wait(0.12)
@@ -66,7 +68,7 @@ func _gets_onto(height: float, hold: float) -> bool:
 			send("jump", false)
 		await tree.physics_frame
 		if i > 20 and cat.is_on_floor() and cat.global_position.y > height - 0.02:
-			return true
+			return not (only_leaping and climbed[0])
 	return false
 
 

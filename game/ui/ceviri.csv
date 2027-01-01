@@ -287,3 +287,14 @@ KIYAFET_BAHCE,Bahçıvan,Gardener
 KIYAFET_PASTACI,Pastacı,Baker
 KIYAFET_KAR_NINE,Kar Nine,Snowy Nana
 KIYAFET_GECE,İyi Geceler,Good Night
+SEEK_COLD,Buz gibi... Fındık çok uzakta!,Freezing... Hazel is far away!
+SEEK_COOL,Serin... Aramaya devam!,Chilly... Keep looking!
+SEEK_WARM,Isınıyorsun! Çok yakında.,Getting warmer! Very close.
+SEEK_HOT,Yanıyorsun! Hemen şurada!,Boiling hot! Right over there!
+SEEK_WRONG,Burada yok!,Not here!
+SEEK_FOUND,Buldun!,Found you!
+SHOW_DRESSING,"Fındık giyiniyor, az bekle...","Hazel is getting dressed, wait a moment..."
+SHOW_ENTER,Karşınızda: {what}!,Introducing: {what}!
+SHOW_MEOW,Beğendin mi? Miyavla!,Do you like it? Meow!
+SHOW_BRAVO,Bravo!,Bravo!
+SHOW_MISSED,Beğenmedin mi? Bir daha çıkıyor!,Didn't like it? Hazel tries again!

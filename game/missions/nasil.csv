@@ -206,8 +206,8 @@ HOW_KEY_BITE,sağ tık,right click
 HOW_PAD_BITE,LT,LT
 HOW_KEY_JUMP,Boşluk,Space
 HOW_PAD_JUMP,A,A
-HOW_KEY_CLIMB,Boşluk: basılı tut,Space: hold
-HOW_PAD_CLIMB,A: basılı tut,A: hold
+HOW_KEY_CLIMB,"Boşluk, sonra W","Space, then W"
+HOW_PAD_CLIMB,"A, sonra sol çubuk","A, then left stick"
 HOW_KEY_SNEAK,C,C
 HOW_PAD_SNEAK,B,B
 HOW_KEY_MEOW,F,F
@@ -222,7 +222,7 @@ MISSIONS_RESUME,Sürdür,Carry on
 MISSIONS_AGAIN,Bir daha yap,Do it again
 MISSIONS_PLAY,Oyna,Play
 MISSIONS_WAY,Yerini göster,Show me where
-MISSIONS_ON,Oyuna dön,Back to the game
+MISSIONS_ON,Oyuna dön,Keep playing
 MISSIONS_NOW,Şu anki görevin,Your current task
 MISSIONS_NOW_SHORT,Şimdi,Now
 MISSIONS_STARTED_SHORT,Yarım,Half done
@@ -258,14 +258,31 @@ FINDIK_MORE,Başka göster,Show others
 FINDIK_ALL,Bütün görevler,All tasks
 FINDIK_OK,Anladım!,Got it!
 FINDIK_BACK,Göreve dön,Back to my task
-HINT_CLIMB,Tırman: duvarın dibinde Boşluk'u basılı tut,Climb: hold Space against a wall
-HINT_CLIMB_PAD,Tırman: duvarın dibinde A'yı basılı tut,Climb: hold A against a wall
+HINT_CLIMB,"Duvara tırman: duvara koş, Boşluk'a bas","Climb a wall: run at it, press Space"
+HINT_CLIMB_PAD,"Duvara tırman: duvara koş, A'ya bas","Climb a wall: run at it, press A"
+CLIMB_LESSON,W: yukarı  ·  S: aşağı  ·  Boşluk: sıçra  ·  C: bırak,W: up  ·  S: down  ·  Space: hop  ·  C: let go
+CLIMB_LESSON_PAD,Sol çubuk: gez  ·  A: sıçra  ·  B: bırak,Left stick: move  ·  A: hop  ·  B: let go
 CTRL_CLIMB,"Duvara, dolaba, perdeye tırman","Climb walls, cabinets, curtains"
-KEY_CLIMB,Boşluk basılı; W A S D ile gez,Hold Space; move with W A S D
-PAD_CLIMB,A basılı; sol çubukla gez,Hold A; move with left stick
+KEY_CLIMB,Boşluk; W A S D; bırak: C,Space; W A S D; let go: C
+PAD_CLIMB,A; sol çubuk; bırak: B,A; left stick; let go: B
 CTRL_MISSIONS,Görevler,Tasks
 KEY_MISSIONS,G,G
 PAD_MISSIONS,Yön tuşu yukarı,D-pad up
-CTRL_FINDIK,"Fındık'ı çağır: nasıl yapılır, nerede?",Call Hazel: how and where?
+CTRL_FINDIK,"Fındık'ı çağır: nasıl, nerede?",Call Hazel: how and where?
 KEY_FINDIK,H,H
 PAD_FINDIK,Yön tuşu aşağı,D-pad down
+M_BOCEK_1,"Salonun duvarlarına bak, gezen uğur böceklerini bul.",Look for ladybirds strolling on the living room walls.
+M_BOCEK_2,"Altındaki duvara zıpla: tırnakların tutar, yukarı tırman. {climb}","Jump at the wall below one: your claws hold on, climb up. {climb}"
+M_BOCEK_3,"Burnunla ya da patinle dokun, uçup gitsin! {paw}",Touch it with your nose or your paw and off it flies! {paw}
+M_ZIYAFET_1,"Mutfaktaki peynirleri bul: yerde, alçak dolapta, tezgâhta.","Find the cheese in the kitchen: on the floor, on the low cabinet, on the worktop."
+M_ZIYAFET_2,Birini ağzına al. {bite},Pick one up in your mouth. {bite}
+M_ZIYAFET_3,"Fındık'ın kalpli kapısının önüne götür, gerisi onda!",Carry it to Hazel's heart door in the kitchen. Hazel does the rest!
+M_SAKLAMBAC_1,"Banyodaki altın yıldıza dokun, Fındık saklanmaya koşsun.",Touch the golden star in the bathroom: Hazel runs off to hide.
+M_SAKLAMBAC_2,Alttaki yazıya bak: kalpli kapısına yaklaştıkça ısınırsın.,Watch the words below: you get warmer near the right heart door.
+M_SAKLAMBAC_3,Cik cik sesi gelen kapıya pati at. {paw},Swat the door that is squeaking. {paw}
+M_GUGUK_1,"Yatak odasında, komodinin üstündeki guguklu saati bul.",Find the cuckoo clock above the nightstand in the bedroom.
+M_GUGUK_2,"Komodine çık ya da duvara tırman, kuşu bekle. {climb}",Hop on the nightstand or climb the wall and wait for the bird. {climb}
+M_GUGUK_3,"Kuş fırlayınca, içeri kaçmadan pati at. {paw}","When it pops out, swat it before it slips back in. {paw}"
+M_DEFILE_1,Yatak odasındaki kalpli kapının önüne otur.,Sit in front of the heart door in the bedroom.
+M_DEFILE_2,Fındık her seferinde başka kıyafetle çıkar ve poz verir.,Hazel comes out in a new outfit each time and strikes a pose.
+M_DEFILE_3,Başının üstünde kalp yanınca miyavla: bu senin alkışın! {meow},"When a heart lights up over Hazel, meow: that's your applause! {meow}"

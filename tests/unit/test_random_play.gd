@@ -48,7 +48,7 @@ func _play(number: int) -> void:
 	cat.mouth.grabbed.connect(func(_item: Item) -> void: count.touch += 1)
 	nine.state_changed.connect(func(state: StringName) -> void: count.angry += int(state == Nine.ANGRY))
 	nine.caught.connect(func(_who: Cat) -> void: count.caught += 1)
-	for screen: CanvasLayer in [main.findik_menu, main.missions]:
+	for screen: CanvasLayer in [main.findik_menu, main.missions, main.findik_closet]:
 		screen.visibility_changed.connect(func() -> void: count.menu += int(screen.visible))
 	var rooms: Array[StringName] = [&"kedi", &"salon", &"mutfak", &"hol", &"banyo", &"yatak"]
 
@@ -121,12 +121,12 @@ func _play(number: int) -> void:
 
 ## Açık menüde rastgele bir düğmeye basar ya da menüyü kapatır.
 func _press_something(rng: RandomNumberGenerator, closing: float) -> void:
-	for screen: CanvasLayer in [main.findik_menu, main.missions]:
+	for screen: CanvasLayer in [main.findik_menu, main.missions, main.findik_closet]:
 		if not screen.visible:
 			continue
 		var buttons := screen.find_children("*", "Button", true, false).filter(func(one: Button) -> bool: return one.is_visible_in_tree() and not one.disabled)
 		if buttons.is_empty() or rng.randf() < closing:
-			screen.close()
+			screen.call(&"close" if screen.has_method(&"close") else &"_finish")
 		else:
 			(buttons[rng.randi() % buttons.size()] as Button).pressed.emit()
 

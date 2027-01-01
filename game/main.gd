@@ -23,6 +23,7 @@ const FAREWELL_SECONDS := 4.0
 @onready var menu: PauseMenu = $PauseMenu
 @onready var title: TitleMenu = $TitleMenu
 @onready var closet: ClosetMenu = $ClosetMenu
+@onready var findik_closet: FindikCloset = $FindikCloset
 @onready var missions: MissionsMenu = $MissionsMenu
 @onready var findik_menu: FindikMenu = $FindikMenu
 @onready var who_menu: WhoMenu = $WhoMenu
@@ -43,6 +44,8 @@ var _prompted := ""
 static var _begin_new := false
 ## Ev arkadaşı seçilince ne olacağı: açılış sahnesi, kayıttan devam ya da ana menü.
 var _after_mate: Callable = show_title
+## Dolap Fındık'la konuşurken açıldı; kapanınca konuşma sürer.
+var _dressing_findik := false
 
 
 func _ready() -> void:
@@ -118,15 +121,14 @@ func _connect_menus() -> void:
 		screen.way_requested.connect(show_way)
 		screen.visibility_changed.connect(func() -> void: sharpness.blurred = screen.visible)
 	findik_menu.list_requested.connect(open_missions)
+	findik_menu.closet_requested.connect(_dress_findik)
 	findik_menu.closed.connect(_leave_findik)
 	closet.look_changed.connect(cat.wear)
-	closet.visibility_changed.connect(func() -> void: sharpness.blurred = closet.visible)
-	closet.closed.connect(func() -> void:
-		if playing:
-			hud.show()
-			grab_mouse()
-		else:
-			title.open())
+	closet.findik_requested.connect(findik_closet.open)
+	findik_closet.cat_requested.connect(closet.open)
+	for screen: CanvasLayer in [closet, findik_closet]:
+		screen.closed.connect(_leave_closet)
+		screen.visibility_changed.connect(func() -> void: sharpness.blurred = screen.visible)
 	title.continue_requested.connect(_continue)
 	title.new_requested.connect(_new_game)
 	title.closet_requested.connect(open_closet)
@@ -287,6 +289,24 @@ func open_closet() -> void:
 	closet.open()
 
 
+## Konuşurken "Beni giydir" denince.
+func _dress_findik() -> void:
+	hud.hide()
+	_dressing_findik = true
+	findik_closet.open()
+
+
+## İki dolabın hangisinden çıkılırsa çıkılsın açıldığı yere dönülür: konuşmaya, oyuna ya da ana menüye.
+func _leave_closet() -> void:
+	if _dressing_findik:
+		_dressing_findik = false
+		ask_findik()
+	elif playing:
+		_back_to_game()
+	else:
+		title.open()
+
+
 ## Bütün görevlerin dizildiği ekran.
 func open_missions() -> void:
 	if not _can_open():
@@ -402,13 +422,15 @@ func _physics_process(delta: float) -> void:
 		Save.count(&"seconds", delta)
 
 
-## Dolaba ya da Fındık'ın kapısına yaklaşınca ne yapılacağı yazar.
+## Dolaba ya da Fındık'ın kapısına yaklaşınca, duvara tutununca ne yapılacağı yazar.
 func _prompt() -> void:
 	_prompted = ""
 	if not playing:
 		return
 	if _is_paw_busy():
 		pass
+	elif cat.climb.on:
+		_prompted = hud.climb_lesson()
 	elif _is_facing(house.fixture(&"salon", "KediDolabi").global_position + Vector3.UP * 0.3, CLOSET_NEAR):
 		_prompted = "CLOSET_PROMPT"
 	elif not _is_seeing_off(house.room_at(cat.global_position)) and _is_facing(house.findik_at(house.room_at(cat.global_position)), FINDIK_NEAR):

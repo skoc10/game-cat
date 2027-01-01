@@ -1,8 +1,8 @@
 # Kediyi İçeri Almayın: Oyun Planı
 
-1 Ocak 2027 · 7. taslak · İngilizce adı: *Don't Let the Cat In*
+1 Ocak 2027 · 8. taslak · İngilizce adı: *Don't Let the Cat In*
 
-**Durum:** Yeni sürüm (1.1.0) yayında: [skoc10.github.io/game-cat](https://skoc10.github.io/game-cat/). Görevleri artık duvarda yaşayan fare Fındık veriyor, seçtiğin görev bitene kadar ekranda kalıyor, kedi her yere tırmanıyor. Ayrıntısı [bölüm 11'de](#11-durum).
+**Durum:** 1.2.0 yayında: [skoc10.github.io/game-cat](https://skoc10.github.io/game-cat/). Kedi artık duvara tek zıplayışla tutunuyor, Fındık'ın kendi dolabı var, beş yeni görev geldi. Ayrıntısı [bölüm 11'de](#11-durum).
 
 > Meraklı bir kedisin. Şeker renkli kocaman bir evi birbirine katıyor, kapısında "KEDİ GİREMEZ" yazan odada ne saklandığını bulmaya çalışıyorsun.
 
@@ -28,7 +28,8 @@
 | Görev saati | Görev gelince saat titrer ve "dıt" der; görev önce saatte, sonra ekranın üstünde küçük bir kutuda çıkar |
 | Görev veren | Duvardaki fare Fındık: her odada kalpli küçük bir kapısı var, görevi verir, nasıl yapılacağını anlatır, yerini gösterir |
 | Görevin süresi | Yok: seçilen görev yapılana ya da menüden değiştirilene kadar ekranda kalır |
-| Tırmanma | Kedi duvara, dolaba, perdeye, direğe; tırnağının tutunduğu her yere tırmanır |
+| Tırmanma | Kedi duvara, dolaba, perdeye, direğe; tırnağının tutunduğu her yere tırmanır. Tek zıplayış yeter, tuş basılı tutulmaz |
+| Fındık'ın dolabı | Fındık da giyinir: kendi kıyafetleri, tüy renkleri ve menüsü var |
 | App Store | Hedef hem iPhone ve iPad hem Mac; yeni ekranlar dokunmaya uygun çiziliyor |
 | Gelir | Tamamen ücretsiz: reklam yok, satın alma yok |
 
@@ -95,7 +96,7 @@ Finalden sonra ev serbest oyuna açık kalır.
 | Bak | Fare | Sağ çubuk |
 | Sinsice yürü | C | B |
 | Zıpla (basılı tut: yükseğe) | Boşluk | A |
-| Duvara, dolaba, perdeye tırman | Boşluk basılı; WASD ile gez | A basılı; sol çubukla gez |
+| Duvara, dolaba, perdeye tırman | Duvara doğru zıpla; WASD ile gez, C ile bırak | Duvara doğru zıpla; sol çubukla gez, B ile bırak |
 | Pati at, tırmala | Sol tık ya da Q | RT |
 | Patiyi uzat ve it | Sol tık ya da Q basılı + fare | RT basılı + sağ çubuk |
 | Ağzınla tut / bırak | Sağ tık ya da E | LT |
@@ -146,8 +147,10 @@ Tatlı, dalgın ve unutkan. Aşağıdakiler Mina için de geçerli. Yaramazlığ
 Evin duvarlarında yaşayan, fındık şapkalı minik bir fare. Yedi mekânın hepsinde duvar dibinde pembe çatılı, kalpli küçük bir kapısı vardır. Yaklaşınca kapıyı aralayıp bakar, pati atınca dışarı çıkar. Uzaktaysan H'ye basman ya da köşedeki yüzüne tıklaman yeter.
 
 - **Görev verir:** Elinde görev yoksa üç tane önerir, beğenmezsen başkalarını getirir.
-- **Nasıl yapılacağını anlatır:** 73 görevin hepsi kısa adımlarla yazılı; basılacak tuş klavyeye ya da gamepad'e göre değişir.
+- **Nasıl yapılacağını anlatır:** 78 görevin hepsi kısa adımlarla yazılı; basılacak tuş klavyeye ya da gamepad'e göre değişir.
 - **Yerini gösterir:** Aranan şeyin üstünde bir işaret belirir, yere oraya giden pati izleri dizilir. Hedef arkanda ya da tepende kalırsa ekranın kenarındaki ok ne yana bakacağını söyler.
+- **Oyunlara katılır:** Peyniri ağzından alıp yer, evin kapılarının ardına saklanır, kıyafetleriyle defileye çıkar.
+- **Giyinir:** Konuşma ekranındaki "Beni giydir!" düğmesi kendi dolabını açar.
 
 ### Görevler ekranı
 
@@ -157,7 +160,16 @@ Seçtiğin görevin süresi yoktur. Yarım bırakıp başka göreve geçersen sa
 
 ### Tırmanma
 
-Zıplama tuşunu basılı tutup bir yüzeye değen kedi oraya tutunur, yön tuşlarıyla gezer, bırakınca atlar. Duvarlar, kapılar, dolaplar, perdeler, kedi ağacının direkleri hep tutar; yolun üstüne raf ya da sepet çıkarsa kedi kenarından dolanıp tepesine geçer. Tırnak izleri geride kalır. Nine süpürgeyle dürterse düşersin.
+Duvara doğru bir kez zıplaman yeter: kedi tırnaklarını geçirir ve sen bırakana kadar orada durur, hiçbir tuşu basılı tutman gerekmez.
+
+| Tuş | Duvardaki kedi |
+|---|---|
+| W / S | Yukarı çıkar / aşağı iner |
+| A / D | Yana gider, direğin çevresinde döner |
+| Boşluk | Yukarı sıçrar; arkana bakıyorsan baktığın yere, karşı duvara bile atlar |
+| C | Bırakır |
+
+Duvarlar, kapılar, dolaplar, perdeler, kedi ağacının direkleri hep tutar; yolun üstüne raf ya da sepet çıkarsa kedi kenarından dolanıp tepesine geçer. Tezgâha ya da rafa zıplarsan duvara yapışmaz, oraya konar. Tırnak izleri geride kalır. Nine süpürgeyle dürterse düşersin.
 
 ### Lokma
 
@@ -183,13 +195,25 @@ Kalan 45 parçanın 33'ü düğme buldukça, 12'si görev bitirdikçe açılır;
 
 Birbirinin içinden geçecek parçalar birlikte takılmaz (pelerinle kanat, dinozorla kuyruk süsü): yenisini takınca eskisi çıkar, ekranda söylenir. Beğendiğin üç takımı kaydedip tek tıkla geri giyebilirsin. "Rastgele" yalnızca açık parçalardan seçer.
 
+### Fındık'ın dolabı
+
+Fındık'ın konuşma ekranından ya da kedinin dolabındaki "Fındık" sekmesinden açılır. Fındık makaranın üstünde durur; giydirdikçe döner, poz verir, yeni kıyafeti için bir şey söyler. Parmağınla ya da fareyle sürükleyince döner.
+
+| Kıyafet | Nasıl açılır |
+|---|---|
+| Postacı, Pijama, Arıcık, Aşçıbaşı, Yağmurluk, Çilek | Baştan açık |
+| Kurbağa, Kar Tanesi | 2 ve 6 görev |
+| Dedektif, Korsan, Sihirbaz, Süper Fındık | 10, 15, 19 ve 24 görev |
+
+Sekiz tüy rengi var: Fındık, Kar, Duman, Kakao, Bal, Şeker, Leylak, Gök. Seçtiğin kıyafetle evin bütün kapılarından öyle çıkar.
+
 ## 5. Ev ve görevler
 
 ![Evin kat planı](ev-plani.svg)
 
-Ev yaklaşık 20 × 11 metre; ilk sürümdekinin iki katına yakın. İçinde 167 parça mobilya ve kedi eşyası, 485 hareketli eşya var. Kedi geçitleri ve duvardaki yuvarlak delik kovalamacada köşeye sıkışmayı önler. Pencerelerden gülen güneş, gökkuşağı, mantar evcikler, gece de uyuyan ay görünür.
+Ev yaklaşık 20 × 11 metre; ilk sürümdekinin iki katına yakın. İçinde 168 parça mobilya ve kedi eşyası, 484 hareketli eşya var. Kedi geçitleri ve duvardaki yuvarlak delik kovalamacada köşeye sıkışmayı önler. Pencerelerden gülen güneş, gökkuşağı, mantar evcikler, gece de uyuyan ay görünür.
 
-Toplam **61 oda görevi, 11 mini oyun ve bir final** var (ilk sürümde 33 ve 4). Hedef süre 4-5 saat; gerçek süreyi senin denemen gösterecek.
+Toplam **65 oda görevi, 12 mini oyun ve bir final** var (ilk sürümde 33 ve 4). Hedef süre 4-5 saat; gerçek süreyi senin denemen gösterecek.
 
 ### Kedi odası
 
@@ -200,21 +224,22 @@ Salona kemerli bir geçitle bağlı, baştan açık yeni oda. Kedi ağacı, tava
 1. **Şangır Şungur:** Beş eşya kır.
 2. **Kazı Kazan:** Dev panoyu tırnaklarınla kazı, altındaki resmi çıkar.
 3. **Sığarsam Otururum:** Dört kutunun içine girip otur.
-4. **Çarpık Galeri:** Duvardaki tabloları yamult.
-5. **Top Havuzu Şampiyonu:** Kedi ağacının tepesinden havuza atla.
-6. **Kucak Nöbeti** *(gönül alma)*: Örgü ören Nine'nin kucağında mırla.
-7. **Pati Konçertosu:** Kedi piyanosunun çaldığını patinle tekrarla.
-8. **Kadife İmza:** Üç koltuğun üçüne de tırnak izi bırak.
-9. **Üç Çan Zirvesi:** Raflardan ve köprüden geçip tavanın yanındaki çanları çal.
-10. **Toz Tavşanı Avı:** Robot süpürgeye bin, kaçan toz tavşanlarını topla.
-11. **Şah ve Mat:** Nine hamlesini düşünürken satranç taşlarını tek tek yere it.
-12. **Domino Yılanı:** Evin içinde kıvrılan domino sırasını tek patide devir.
-13. **Yumak Felaketi:** Örgü yumağını üç sandalyeye dola.
-14. **Pat Pat Balon:** Süzülen balonları patlat.
-15. **Vazo Dominosu:** Raftaki vazoları art arda devir.
-16. **Ekrandaki Balık:** Televizyondan geçen balıkları yakala; Lokma akrabalarını tanır.
-17. **Sarkaç Sörfü:** Sarkacı yakala, ayaklı saati durdur.
-18. **Soba Üstü** *(anahtar)*: Nine uyuklarken sobanın üstündeki saatin arkasından anahtarı al.
+4. **Uç Uç Böceğim:** Duvarda gezen beş uğur böceğine tırman; burnun değince kanatlarını açıp uçarlar.
+5. **Çarpık Galeri:** Duvardaki tabloları yamult.
+6. **Top Havuzu Şampiyonu:** Kedi ağacının tepesinden havuza atla.
+7. **Kucak Nöbeti** *(gönül alma)*: Örgü ören Nine'nin kucağında mırla.
+8. **Pati Konçertosu:** Kedi piyanosunun çaldığını patinle tekrarla.
+9. **Kadife İmza:** Üç koltuğun üçüne de tırnak izi bırak.
+10. **Üç Çan Zirvesi:** Raflardan ve köprüden geçip tavanın yanındaki çanları çal.
+11. **Toz Tavşanı Avı:** Robot süpürgeye bin, kaçan toz tavşanlarını topla.
+12. **Şah ve Mat:** Nine hamlesini düşünürken satranç taşlarını tek tek yere it.
+13. **Domino Yılanı:** Evin içinde kıvrılan domino sırasını tek patide devir.
+14. **Yumak Felaketi:** Örgü yumağını üç sandalyeye dola.
+15. **Pat Pat Balon:** Süzülen balonları patlat.
+16. **Vazo Dominosu:** Raftaki vazoları art arda devir.
+17. **Ekrandaki Balık:** Televizyondan geçen balıkları yakala; Lokma akrabalarını tanır.
+18. **Sarkaç Sörfü:** Sarkacı yakala, ayaklı saati durdur.
+19. **Soba Üstü** *(anahtar)*: Nine uyuklarken sobanın üstündeki saatin arkasından anahtarı al.
 
 *Mini oyunlar:* **Yer Lav** (yere değmeden dolaş), **Sonsuz Koşu** (koşu tekerinde salatalıkların üstünden atla), **Miyavoke** (sahneye çık, ritme göre miyavla).
 
@@ -222,18 +247,19 @@ Salona kemerli bir geçitle bağlı, baştan açık yeni oda. Kedi ağacı, tava
 
 1. **Pasta Müfettişi:** Soğumaya bırakılan iki pastadan da birer ısırık al.
 2. **Mısır Yağmuru:** Makineyi çalıştır, uçuşan mısırları havada kap.
-3. **Buzdolabı Soygunu:** Kapı kapanmadan içindekileri dışarı at.
-4. **Un Hayaleti:** Un çuvalını devir, bembeyaz ol ve Nine'yi korkut.
-5. **Patili Kurabiye:** Tepsideki hamurlara patini bas.
-6. **Süt Şelalesi:** Süt sürahisini masadan aşağıdaki kâseye devir.
-7. **Hapşu Fırtınası:** Karabiberle Nine'yi hapşırt.
-8. **Kapak Orkestrası:** Askıdaki tavaların hepsini hızla yere indir.
-9. **Havada Posta:** Tavşan kulaklı kutudan süzülen mektupları yere değmeden yakala.
-10. **Kedi Smoothie'si:** Blendere üç meyve at, kapaksız çalıştır.
-11. **Kaşık Servisi** *(gönül alma)*: Nine'nin düşürdüğü tahta kaşığı ona geri götür.
-12. **Kruvasan Kaçakçılığı:** Üç kruvasanı Nine'ye görünmeden salondaki minderine taşı.
-13. **Reçel İzi:** Reçele basıp temiz zemine pati izleri bırak.
-14. **En Üst Raf** *(anahtar)*: Raflara tırmanıp içinde anahtar olan kavanozu aşağı it.
+3. **Fındık'ın Ziyafeti:** Üç peyniri ağzında Fındık'ın kapısına taşı; kokuyu alınca çıkar, üç ısırıkta bitirir.
+4. **Buzdolabı Soygunu:** Kapı kapanmadan içindekileri dışarı at.
+5. **Un Hayaleti:** Un çuvalını devir, bembeyaz ol ve Nine'yi korkut.
+6. **Patili Kurabiye:** Tepsideki hamurlara patini bas.
+7. **Süt Şelalesi:** Süt sürahisini masadan aşağıdaki kâseye devir.
+8. **Hapşu Fırtınası:** Karabiberle Nine'yi hapşırt.
+9. **Kapak Orkestrası:** Askıdaki tavaların hepsini hızla yere indir.
+10. **Havada Posta:** Tavşan kulaklı kutudan süzülen mektupları yere değmeden yakala.
+11. **Kedi Smoothie'si:** Blendere üç meyve at, kapaksız çalıştır.
+12. **Kaşık Servisi** *(gönül alma)*: Nine'nin düşürdüğü tahta kaşığı ona geri götür.
+13. **Kruvasan Kaçakçılığı:** Üç kruvasanı Nine'ye görünmeden salondaki minderine taşı.
+14. **Reçel İzi:** Reçele basıp temiz zemine pati izleri bırak.
+15. **En Üst Raf** *(anahtar)*: Raflara tırmanıp içinde anahtar olan kavanozu aşağı it.
 
 *Mini oyunlar:* **Elma Bowlingi** (holdeki lobutları devir), **Pati Ninjası** (havadaki meyveleri kes, acı bibere dokunma), **Kedi Parkuru** (bütün evi dolaşan bayrak yarışı).
 
@@ -255,24 +281,26 @@ Salona kemerli bir geçitle bağlı, baştan açık yeni oda. Kedi ağacı, tava
 14. **Soğuk Duş:** Nine küveti silerken suyu aç.
 15. **Lavabo Asansörü** *(anahtar)*: Gidere düşen anahtarı, lavaboyu doldurarak yüzeye çıkar.
 
-*Mini oyunlar:* **Sabun Pisti** (sabunlu zeminde en uzağa kay), **Köpük Partisi** (balina makinesinin balonlarını patlat).
+*Mini oyunlar:* **Sabun Pisti** (sabunlu zeminde en uzağa kay), **Saklambaç** (Fındık evdeki kalpli kapılardan birinin ardına saklanır; ısındıkça yazı söyler, cik sesi yol gösterir), **Köpük Partisi** (balina makinesinin balonlarını patlat).
 
 ### Yatak odası
 
 1. **Tüy Fırtınası:** Yastıkları parçala, odayı tüye boğ.
 2. **Yıldızlara Zıpla:** Yatakta zıplaya zıplaya yıldızları yak.
-3. **Şapka Defilesi:** Odadaki beş şapkayı sırayla tak.
-4. **İnternetten Alışveriş:** Klavyenin üstünde dolaş, gelen kargoyu aç.
-5. **Öteki Kedi:** Aynadaki yansımana meydan oku.
-6. **Yedinci Peluş:** Peluşların arasında donakal; Nine peluşlarını saymaya geliyor.
-7. **Büyük Ressam:** Tuvale üç renkle pati izi bas, tablon duvara asılsın.
-8. **Alarm Sabotajı:** Çalar saati yatağın altına sakla ve çalmasını bekle.
-9. **Pijama Partisi:** Üç peluşu çadıra taşı, sonra sen de gir.
-10. **Dolap Dağcısı:** Dolabın tepesine çık, oradaki kutuları aşağı it.
-11. **Eski Ninni:** Müzik kutusunu kur.
-12. **Bavul Pususu:** Bavula saklan, Nine yaklaşınca fırla.
-13. **Battaniye** *(gönül alma)*: Üşüyen Nine'nin üstünü ört.
-14. **Yastık Altı** *(anahtar)*: Uyuyan Nine'yi uyandırmadan yastığının altındaki anahtarı al.
+3. **Fındık'ın Defilesi:** Fındık beş kıyafetle sahneye çıkar; başının üstünde kalp yanınca miyavla, alkışlamış olursun.
+4. **Şapka Defilesi:** Odadaki beş şapkayı sırayla tak.
+5. **İnternetten Alışveriş:** Klavyenin üstünde dolaş, gelen kargoyu aç.
+6. **Öteki Kedi:** Aynadaki yansımana meydan oku.
+7. **Guguk!:** Duvardaki saatten fırlayan guguk kuşuna, içeri kaçmadan pati at.
+8. **Yedinci Peluş:** Peluşların arasında donakal; Nine peluşlarını saymaya geliyor.
+9. **Büyük Ressam:** Tuvale üç renkle pati izi bas, tablon duvara asılsın.
+10. **Alarm Sabotajı:** Çalar saati yatağın altına sakla ve çalmasını bekle.
+11. **Pijama Partisi:** Üç peluşu çadıra taşı, sonra sen de gir.
+12. **Dolap Dağcısı:** Dolabın tepesine çık, oradaki kutuları aşağı it.
+13. **Eski Ninni:** Müzik kutusunu kur.
+14. **Bavul Pususu:** Bavula saklan, Nine yaklaşınca fırla.
+15. **Battaniye** *(gönül alma)*: Üşüyen Nine'nin üstünü ört.
+16. **Yastık Altı** *(anahtar)*: Uyuyan Nine'yi uyandırmadan yastığının altındaki anahtarı al.
 
 *Mini oyunlar:* **Işık Avı** (aynadan yansıyan lekeyi yakala), **Oyuncak Kapmaca** (holdeki kıskaçlı makine), **Zıp Zıp Yıldız** (trambolinde yıldız topla).
 
@@ -303,7 +331,7 @@ Salona kemerli bir geçitle bağlı, baştan açık yeni oda. Kedi ağacı, tava
 - **Temel:** Godot 4.7.2, GDScript, Forward+ görüntüleme, Jolt fizik.
 - **Tek olay akışı:** Her yaramazlık tek bir olay üretir: ne oldu, nerede, ne kadar gürültülü. Görevler, Nine'nin kulakları, siniri ve fotoğraf sistemi aynı olayı dinler.
 - **Odalar veri dosyası:** Mobilya ve eşyaların yeri `tools/odalar.py` içinde, evin ölçüleri `tools/blender/house_plan.py` içinde yazar; sahneleri ve kat planını betikler kurar.
-- **Otomatik testler:** 344 test her görevi baştan sona oynar; ev arkadaşının tepkilerini, kaydı, menüleri ve gamepad'i de dener. Hepsi bir kez Nine ile, bir kez Mina ile koşar. Rastgele tuşlara basan bir oyuncu ayrıca çökme arar.
+- **Otomatik testler:** 374 test her görevi baştan sona oynar; ev arkadaşının tepkilerini, kaydı, menüleri ve gamepad'i de dener. Hepsi bir kez Nine ile, bir kez Mina ile koşar. Rastgele tuşlara basan bir oyuncu ayrıca çökme arar.
 - **Görüntü denetimi:** Sekiz sabit açıdan oda resimleri kayıtlı. Bir değişiklik görüntüyü bozarsa betik gösterir.
 - **Kare hızı:** Bu Mac'te bütün odalarda ve kovalamacada saniyede 60 kare. Oyun, ekran kartına göre kaliteyi kendi seçer. Bilgisayar ısınıp yavaşlarsa ya da ağır bir uygulama araya girerse 3B görüntüyü kademe kademe küçültür, sonra geri büyütür.
 - **Kayıt:** Oyun kendiliğinden kaydeder. Dosya bozulursa silinmez, `.bozuk` uzantısıyla kenara konur ve oyun yine açılır. Tarayıcıda kayıt o tarayıcıda durur.
@@ -318,7 +346,7 @@ Tarayıcıdaki çizim motoru seken ışığı, yumuşak güneş gölgesini ve k�
 - Tarayıcı bilgisayardaki yazı tiplerine ulaşamıyor. Başlıklar ve düğmeler için oyunun kendi yuvarlak yazı tipi üretildi; iki sürümde de aynı.
 - Aynı sahneler iki sürümde çekilip yan yana kondu; odalar, tüyler, aynalar ve kıyafetler aynı görünüyor. Küçük farklar: fırın ve televizyon camı biraz daha yeşil, yıldızlar hafif yeşilimsi, eşyaların yere değdiği yerdeki gölge biraz daha açık.
 - İlk açılışta ekran kartı yaklaşık 550 küçük programı hazırlıyor. Sayfa buna oyuncu fareyi ilk kımıldattığında başlıyor, oyun inerken sürdürüyor. Yoksa oyun açılırken donar, sonra da her yeni şeyde takılır.
-- İndirilenleri sayfa saklıyor, 105 MB yalnızca ilk açılışta iniyor. İndirme yarıda koparsa sayfa söylüyor; yeniden denenince yalnızca eksik dosya iniyor.
+- İndirilenleri sayfa saklıyor, 108 MB yalnızca ilk açılışta iniyor. İndirme yarıda koparsa sayfa söylüyor; yeniden denenince yalnızca eksik dosya iniyor.
 
 | Ölçüm (M3 Pro) | Chrome | Safari'nin motoru |
 |---|---|---|
@@ -371,7 +399,8 @@ game-cat/
 | 7. Yayın | Tarayıcı sürümü, itch.io metni, tanıtım videosu, jenerik | Tarayıcıda **yayında**; itch.io dosyaları hazır, karar senin |
 | 8. Kawaii ev | Büyük ve kawaii ev, kedi odası, Mina, 28 yeni görev, 7 yeni mini oyun, yeni kıyafetler | Bitti, **yayında** |
 | 9. Fındık ve tırmanma | Görev veren fare, görevler ekranı, adım adım anlatım, yer gösterme, tırmanma, Nine ile Mina'ya 12 yeni takım | Bitti, **yayında** |
-| 10. App Store | Dokunmatik kontroller, iPhone ve iPad sürümü, mağaza sayfası | Başlamadı |
+| 10. Duvarlar ve Fındık'ın dolabı | Tek zıplayışla duvara tutunma, Fındık'a 12 kıyafet ve 8 tüy rengi, beş yeni görev, guguklu saat | Bitti, **yayında** |
+| 11. App Store | Dokunmatik kontroller, iPhone ve iPad sürümü, mağaza sayfası | Başlamadı |
 
 **Sırada:** Sen oynarsın, notlarını yazarsın, ben düzeltirim. Sonra App Store.
 
@@ -399,7 +428,8 @@ Sıra önemli değil; dokunmatik kontrollere üyelikten önce de başlanabilir v
 | Oyun tek bir Mac'te denendi (M3 Pro) | Zayıf Mac'ler için düşük ayar var ama gerçek cihazda denenmedi |
 | Tarayıcı sürümü Windows'ta ve Firefox'ta denenmedi | Chrome'da ve Safari'nin motorunda baştan denendi; biri sorun bildirirse bakarız |
 | Safari, yedi gün uğranmayan sitenin kaydını silebiliyor | Sayfa bunu Safari'de yazıyor; uzun ara verecek oyuncu için Chrome ya da Mac sürümü daha güvenli |
-| Çok kişi oynarsa GitHub'ın aylık sınırı dolar | Sayfa için önerilen üst sınır ayda 100 GB, yani yaklaşık 950 ilk açılış; dolarsa itch.io'ya taşınır |
+| Çok kişi oynarsa GitHub'ın aylık sınırı dolar | Sayfa için önerilen üst sınır ayda 100 GB, yani yaklaşık 900 ilk açılış; dolarsa itch.io'ya taşınır |
+| Tarayıcının oyun dosyası 98 MB'a ulaştı, GitHub 100 MB'tan büyüğünü almıyor | Bir sonraki büyük eklemeden önce dosya ikiye bölünecek, sayfa parçaları kendi birleştirecek |
 | Gerçek gamepad ile denenmedi | Tuşlar yazılımla denendi; gamepad'in varsa bir kez dene |
 | Oyun *I Am Cat*'in kopyası sayılır | Bölüm 2'deki ayrım, özgün isim ve görevler, lisans kaydı |
 | Yere yakın birinci şahıs kamera mide bulandırır | Görüş açısı ayarı, kapatılabilir kamera sallantısı |
@@ -422,36 +452,36 @@ Sıra önemli değil; dokunmatik kontrollere üyelikten önce de başlanabilir v
 
 ## 11. Durum
 
-**Yeni sürüm yayında (1 Ocak 2027, sürüm 1.1.0)**
+**Yayında (1 Ocak 2027, sürüm 1.2.0)**
 
 | İş | Sonuç |
 |---|---|
-| Görevler | 61 oda görevi, 11 mini oyun, final; seçtiğin görev bitene ya da sen değiştirene kadar ekranda kalıyor |
-| Fındık | Yedi mekânın duvarında kapısı var; görev veriyor, nasıl yapılacağını adım adım anlatıyor, yerini gösteriyor |
+| Tırmanma | Kedi duvara tek zıplayışla tutunuyor ve sen bırakana kadar kalıyor; yedi mekânda denenen 79 açık duvar yerinin hepsinde tutundu. Yatağın altı gibi üstü kapalı yerde tutunmuyor |
+| Fındık'ın dolabı | 12 kıyafet, 8 tüy rengi; konuşma ekranından ve kedinin dolabından açılıyor |
+| Yeni görevler | Uç Uç Böceğim, Fındık'ın Ziyafeti, Guguk!, Fındık'ın Defilesi ve mini oyun Saklambaç |
+| Bütün görevler | 65 oda görevi, 12 mini oyun, final |
 | Görevler ekranı | Bütün görevler resimli kartlarla, oda oda; oradan seçilip değiştiriliyor |
-| Tırmanma | Duvarlar, dolaplar, perdeler, kedi ağacı; zıplama basılı tutulunca |
 | Karakterler | Pamuk Nine ve Mina (onar takım), Lokma, Fındık ve 118 parçalık dolabıyla kedi |
-| Ses | 296 ses, 8 müzik |
+| Ses | 300 ses, 8 müzik |
 | Hız | Bu Mac'te bütün odalarda saniyede 60 kare |
-| Otomatik testler | 344 test hem Nine hem Mina ile geçiyor |
-| Tarayıcı sürümü | 1.1.0, [skoc10.github.io/game-cat](https://skoc10.github.io/game-cat/) adresinde |
-| Tanıtım | Ekran görüntülerine Fındık, görevler ekranı ve tırmanma eklendi; **tanıtım videosu hâlâ ilk evi gösteriyor** ([tanitim](tanitim/itch-sayfasi.md)) |
+| Otomatik testler | 374 test hem Nine hem Mina ile geçiyor |
+| Tarayıcı sürümü | 1.2.0 **yayında**: [skoc10.github.io/game-cat](https://skoc10.github.io/game-cat/) |
+| Tanıtım | Ekran görüntüleri yenilendi: duvara tırmanma, Fındık'ın dolabı, görevler ekranı, yatak odası; **tanıtım videosu hâlâ ilk evi gösteriyor** ([tanitim](tanitim/itch-sayfasi.md)) |
 
 **Senden beklediklerim**
 
-1. Tarayıcıda oyna ya da `build/mac/Kediyi İçeri Almayın.app` dosyasına çift tıkla. Eski kaydın durur; Fındık'la tanışmayı baştan görmek için **Yeni oyun**'a bas.
+1. Oyunu [sayfasında](https://skoc10.github.io/game-cat/) aç: kaldığın yerden sürer, yeni görevler listene eklenir. Mac uygulaması (`build/mac/Kediyi İçeri Almayın.app`) da 1.2.0, ama kendi kaydını tutar.
 2. Oynarken şunlara bak:
-   - Fındık'ın anlattıkları yetti mi? Takıldığın bir görev kaldı mı, hangisi?
-   - Pati izleri seni doğru yere götürdü mü?
-   - Tırmanma kolay mı? Kedinin tutunmasını isteyip de tutunamadığı bir yer var mı?
-   - Yeni takımlardan hangisi en güzeli, hangisi olmamış?
+   - Duvara tırmanmak şimdi istediğin gibi mi? Kedi istemediğin bir yere yapışıyor mu?
+   - Fındık'ın kıyafetlerinden hangisi en tatlısı, hangisi olmamış?
+   - Yeni görevlerden hangisi eğlenceli, hangisi kolay ya da zor?
    - Kameradan miden bulanıyor mu?
-3. Kulağına güveniyorum: Fındık'ın sesi ve kapısının sesi.
+3. Kulağına güveniyorum: guguk kuşunun ve uğur böceğinin kanadının sesi.
 4. Gamepad'in varsa bir kez onunla da oyna.
 
 **Eski sürümlere dönmek istersen**
 
-Bir önceki sayfa (1.0.0) bu bilgisayardaki `yayin-1.0.0` dalında, ilk evin sayfası `yayin-0.9.0` dalında, ilk evin kodu `surum-0.9.0` dalında durur. "Önceki sürüme dön" demen yeter, aynı adrese geri koyarım.
+Şimdiki sayfa (1.2.0) bu bilgisayardaki `yayin-1.2.0` dalında, ondan öncekiler `yayin-1.1.0`, `yayin-1.0.0` ve `yayin-0.9.0` dallarında, ilk evin kodu `surum-0.9.0` dalında durur. "Önceki sürüme dön" demen yeter, aynı adrese geri koyarım.
 
 Sayfayı bütünüyle kapatmak için `tools/web_yayin.sh kaldir` komutu var; Mac sürümüne dokunmaz. Aynı iş GitHub'da Settings → Pages → Unpublish site ile de yapılır.
 

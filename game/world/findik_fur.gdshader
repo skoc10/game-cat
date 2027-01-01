@@ -3,7 +3,8 @@ render_mode cull_back, specular_disabled, diffuse_lambert_wrap;
 
 // Fındık'ın peluş gibi kısa tüyü. Kedinin patisindeki gibi (game/player/fur.gdshader) aynı yüzey, her biri biraz daha
 // dışarıda duran ince katmanlar halinde çizilir; her katmanda yalnızca o boya ulaşan kılların noktaları kalır.
-// Rengi ve kıl boyu köşelerden gelir (tools/blender/make_findik.py): COLOR.rgb renk, COLOR.a boy payı.
+// Rengi ve kıl boyu köşelerden gelir (tools/blender/make_findik.py): COLOR.rgb renk, COLOR.a boy payı, UV.x boyanabilen
+// pay: kahverengi tüy dye rengine boyanır, krem göbek, pembe yanak ve kıyafetlerin ponponu olduğu gibi kalır.
 
 #include "res://game/world/room_light.gdshaderinc"
 
@@ -12,6 +13,12 @@ uniform float layers = 9.0;
 uniform float fur_length = 0.0030;
 /** Metre başına kıl sayısı */
 uniform float density = 1500.0;
+/** Tüyün rengi (game/world/findik_look.gd); dyed sıfırken modelin kendi kahverengisi görünür. */
+uniform vec3 dye : source_color = vec3(1.0);
+uniform float dyed = 0.0;
+
+// Köşelerdeki kahverenginin (0.80, 0.565, 0.41) doğrusal parlaklığı: açığı ve koyusu yeni renkte de korunur.
+const float BROWN = 1.0224;
 
 // Kılların ızgarası yüzeyin eksenleriyle çakışırsa yuvarlak yerlerde halka halka iz bırakır; ızgara eğik tutulur.
 const mat3 TILT = mat3(vec3(0.00, 0.80, 0.60), vec3(-0.80, 0.36, -0.48), vec3(-0.60, -0.48, 0.64));
@@ -48,7 +55,8 @@ void fragment() {
 			discard;
 		}
 	}
-	vec3 color = COLOR.rgb * (0.93 + 0.14 * random.y);
+	float shade = mix(1.0, dot(COLOR.rgb, vec3(1.0)) / BROWN, 0.75);
+	vec3 color = mix(COLOR.rgb, min(to_light(dye) * shade, 1.0), UV.x * dyed) * (0.93 + 0.14 * random.y);
 	vec3 through = color * 0.24;
 	// Dibi gölgeli, ucu aydınlık: yumuşaklığı bu verir.
 	color *= mix(mix(1.0, 0.70, clamp(grown * 2.0, 0.0, 1.0)), 1.10, shell);

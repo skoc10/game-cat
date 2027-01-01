@@ -9,11 +9,15 @@ const STILL := preload("res://game/world/still.gd")
 const SCRATCH := preload("res://game/missions/salon/tirmik.gd")
 ## Kazı kazan panosunun folyosu; modelde yoktur, görev başlayınca takılır.
 const FOIL := "folyo"
-## Görevin eşyası: modeli, rengi, dönüşü (derece). Sonrakiler yanına konan parçalardır: [model, yer, dönüş, renk].
+## Kendi betiği olanlar. Fındık: [MOUSE, yer, dönüş, kıyafet, duruş]; uğur böceği: [BUG, yer, dönüş].
+const MOUSE := "fındık"
+const BUG := "uğur böceği"
+## Görevin eşyası: modeli (yoksa boş), rengi, dönüşü (derece). Sonrakiler yanına konan parçalardır: [model, yer, dönüş, renk].
 const ART: Dictionary[StringName, Array] = {
 	&"sangir": ["props/vazo_yuvarlak", Color(0.96, 0.62, 0.70), 0.0, ["props/vazo_yuvarlak_parcalar", Vector3(0.20, 0.0, -0.10), 0.0, Color(0.96, 0.62, 0.70)]],
 	&"tirmik": ["props/kazi_kazan", Color(1.0, 0.72, 0.80), 0.0, [FOIL, Vector3.ZERO, 0.0, Color.WHITE]],
 	&"kutu": ["props/karton_orta", Color(0.90, 0.72, 0.52), 28.0],
+	&"bocek": ["", Color.WHITE, 0.0, [BUG, Vector3(-0.030, 0.0, 0.05), 34.0], [BUG, Vector3(0.065, 0.0, -0.09), -28.0]],
 	&"galeri": ["props/tablo_manzara", Color(1.0, 0.80, 0.86), -14.0],
 	&"havuz": ["props/top_havuzu", Color(0.62, 0.86, 0.95), 20.0],
 	&"kucak": ["props/orgu", Color(0.96, 0.56, 0.66), 20.0],
@@ -34,6 +38,7 @@ const ART: Dictionary[StringName, Array] = {
 	&"miyavoke": ["props/mikrofon", Color(1.0, 0.62, 0.76), 10.0],
 	&"pasta": ["props/pasta", Color(0.90, 0.66, 0.40), 25.0],
 	&"misir": ["props/misir_makinesi", Color(0.96, 0.42, 0.44), 22.0],
+	&"ziyafet": ["props/peynir", Color(1.0, 0.80, 0.34), 30.0, [MOUSE, Vector3(-0.035, 0.0, -0.105), 12.0, &"asci", &"cheer"]],
 	&"buzdolabi": ["props/buzdolabi", Color(0.98, 0.78, 0.86), 24.0],
 	&"un": ["props/un_cuvali", Color(0.98, 0.94, 0.86), 15.0],
 	&"kurabiye": ["props/kurabiye_kedi", Color(0.90, 0.68, 0.42), 0.0],
@@ -65,12 +70,15 @@ const ART: Dictionary[StringName, Array] = {
 	&"dus": ["props/kuvet", Color(0.98, 0.94, 0.98), 28.0],
 	&"lavabo": ["house/anahtar", Color(0.28, 0.58, 0.82), 30.0],
 	&"pist": ["props/sabun", Color(0.98, 0.72, 0.84), 25.0],
+	&"saklambac": ["props/findik_kapisi", Color(1.0, 0.72, 0.80), 12.0, [MOUSE, Vector3(0.060, 0.0, 0.16), -14.0, &"dedektif", &"think"]],
 	&"balonpatlat": ["props/balon_makinesi", Color(0.56, 0.78, 0.98), 20.0],
 	&"tuy": ["props/yastik", Color(0.98, 0.70, 0.80), 20.0],
 	&"yildiz": ["props/yildiz_para", Color(1.0, 0.84, 0.40), 12.0],
+	&"defile": ["", Color.WHITE, 0.0, [MOUSE, Vector3(0.0, 0.0, 0.05), 8.0, &"super", &"cheer"], [MOUSE, Vector3(-0.135, 0.0, -0.03), 26.0, &"cilek", &"wave"], [MOUSE, Vector3(0.135, 0.0, -0.03), -20.0, &"korsan", &"point"]],
 	&"sapka": ["props/sapka", Color(0.98, 0.62, 0.52), 15.0],
 	&"klavye": ["props/laptop", Color(0.80, 0.84, 0.96), 20.0],
 	&"oteki": ["props/makyaj_masasi", Color(1.0, 0.78, 0.86), 18.0],
+	&"guguk": ["props/guguklu_saat", Color(0.66, 0.90, 0.79), 16.0],
 	&"pelus": ["props/pelus_tavsan", Color(0.98, 0.72, 0.80), 10.0],
 	&"ressam": ["props/boya_kabi", Color(0.98, 0.42, 0.60), 0.0, ["props/boya_kabi", Vector3(0.20, 0.0, 0.0), 0.0, Color(0.30, 0.68, 0.94)], ["props/boya_kabi", Vector3(-0.20, 0.0, 0.0), 0.0, Color(1.0, 0.76, 0.22)]],
 	&"alarm": ["props/calar_saat", Color(0.96, 0.42, 0.48), 12.0],
@@ -223,12 +231,32 @@ func _shoot(next: Array) -> void:
 
 
 func _show(art: Array) -> void:
-	_put(art[0], Vector3.ZERO, art[2], art[1])
+	if art[0]:
+		_put(art[0], Vector3.ZERO, art[2], art[1])
 	for piece: Array in art.slice(3):
-		if piece[0] == FOIL:
-			_put_foil()
-		else:
-			_put(piece[0], piece[1], piece[2], piece[3])
+		match piece[0]:
+			FOIL:
+				_put_foil()
+			MOUSE:
+				_stand.add_child(_posing(piece[3], piece[4]))
+				_turn(_stand.get_child(-1), piece[1], piece[2])
+			BUG:
+				var bug := Ladybird.new()
+				bug.process_mode = Node.PROCESS_MODE_DISABLED
+				_stand.add_child(bug)
+				_turn(bug, piece[1], piece[2])
+			_:
+				_put(piece[0], piece[1], piece[2], piece[3])
+
+
+## Kıpırdamadan duran Fındık; duruşu ağaca girmeden söylenir ki oraya yavaş yavaş varmasın.
+func _posing(outfit: StringName, pose: StringName) -> Findik:
+	var findik := Findik.new()
+	findik.follows_save = false
+	findik.process_mode = Node.PROCESS_MODE_DISABLED
+	findik.pose = pose
+	findik.ready.connect(findik.wear.bind(outfit))
+	return findik
 
 
 ## Birkaç yerinden kazınmış folyo.
@@ -260,6 +288,10 @@ func _put(model: String, at: Vector3, yaw: float, tint: Color) -> void:
 	_stand.add_child(piece)
 	piece.show_model(load("res://assets/%s.glb" % model), tint)
 	_dull(piece)
+	_turn(piece, at, yaw)
+
+
+func _turn(piece: Node3D, at: Vector3, yaw: float) -> void:
 	piece.transform = Transform3D(Basis(Vector3.UP, PI + deg_to_rad(yaw)), at.rotated(Vector3.UP, PI))
 
 
@@ -279,7 +311,9 @@ func _dull(piece: Node3D) -> void:
 func _frame(down: float) -> void:
 	var points: PackedVector3Array = []
 	for mesh: MeshInstance3D in _stand.find_children("*", "MeshInstance3D", true, false):
-		var place := (mesh.get_parent() as Node3D).transform * mesh.transform
+		if mesh.mesh == null or not mesh.is_visible_in_tree():
+			continue
+		var place := mesh.global_transform
 		for i in 8:
 			points.append(place * mesh.mesh.get_aabb().get_endpoint(i))
 	if points.is_empty():

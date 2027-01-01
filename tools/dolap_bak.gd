@@ -1,10 +1,12 @@
 extends SceneTree
-## Kıyafet dolabının ekranına bakmak için: dolabı oyunsuz açar, sırayla verilen işleri yapar, resmini çeker.
+## Kıyafet dolabının ekranına bakmak için: kedinin ya da Fındık'ın dolabını oyunsuz açar, sırayla verilen işleri yapar,
+## resmini çeker.
 ##
 ## Kullanım: godot --path . --windowed --resolution 64x64 --script res://tools/dolap_bak.gd -- <iş> ...
 ##   dugme:5  gorev:3        ilerleme (bulunan düğme, biten görev)
 ##   ac  ac:hat  ad          dolabı açar; "ad" açılıştaki ad ekranıdır
 ##   bolum:neck  sec:hat.tac bölüm değiştirir, parça seçer
+##   findik  kiyafet:ari  tuy:seker   Fındık'ın dolabını açar; kıyafetini, tüyünün rengini seçer
 ##   rastgele  yer:0  sakla:0  kaydir:300  odak:3 (kart)  bekle:40 (kare)  boy:1280x800  dil:en  isim:Pamuk
 ##   fare:900x300            farenin ekrandaki yeri (kedi ona bakar); tikla:900x300 basar
 ##   resim:/tam/yol.png
@@ -15,6 +17,7 @@ const FOLDER := "user://dolap_bak"
 var _view: SubViewport
 ## Türü yazılmadı: yazılsa oyun betikleri Settings hazır olmadan derlenir ve bozuk kalır.
 var _closet: Variant
+var _closets: Array = []
 var _save: Node
 
 
@@ -35,8 +38,10 @@ func _run() -> void:
 	_view.size_2d_override_stretch = true
 	_size(Vector2i(1280, 720))
 	root.add_child(_view)
-	_closet = load("res://game/ui/closet_menu.gd").new()
-	_view.add_child(_closet)
+	for one: String in ["closet_menu", "findik_closet"]:
+		_closets.append(load("res://game/ui/%s.gd" % one).new())
+		_view.add_child(_closets.back())
+	_closet = _closets[0]
 	for job in OS.get_cmdline_user_args():
 		await _do(job.get_slice(":", 0), job.substr(job.find(":") + 1) if job.contains(":") else "")
 	# Denemelik kayıt oyuncunun klasöründe kalmaz.
@@ -61,6 +66,13 @@ func _do(what: String, value: String) -> void:
 			_closet.open(StringName(value) if value else &"coat")
 		"ad":
 			_closet.open_for_naming()
+		"findik":
+			_closet = _closets[1]
+			_closet.open()
+		"kiyafet":
+			_closet._choose(StringName(value))
+		"tuy":
+			_closet._dye(StringName(value))
 		"bolum":
 			_closet._show_tab(StringName(value))
 		"sec":
@@ -98,7 +110,7 @@ func _do(what: String, value: String) -> void:
 			print("RESIM ", value)
 		"resim":
 			await _frames(12)
-			while _closet.is_drawing():
+			while _closets.any(func(one: Variant) -> bool: return one.is_drawing()):
 				await _frames(1)
 			await _frames(50)
 			print("RESIM ", value, " ", error_string(_view.get_texture().get_image().save_png(value)))

@@ -48,6 +48,7 @@ var scale_: WeighScale
 var bed: SpringBed
 var laptop: Laptop
 var music_box: MusicBox
+var cuckoo: Cuckoo
 var claw: ClawMachine
 var bells: Array[Bell] = []
 var toys: Array[Toy] = []
@@ -135,6 +136,7 @@ func _furnish() -> void:
 	bed = _set_up(SpringBed.new(), &"yatak", "Yatak")
 	laptop = _set_up(Laptop.new(), &"yatak", "Laptop")
 	music_box = _set_up(MusicBox.new(), &"yatak", "MuzikKutusu")
+	cuckoo = _set_up(Cuckoo.new(), &"yatak", "GugukluSaat")
 	claw = _set_up(ClawMachine.new(), &"hol", "PenceMakinesi")
 	for i in 3:
 		bells.append(_set_up(Bell.new(), &"kedi", "Canlar/Can%d" % (i + 1)))

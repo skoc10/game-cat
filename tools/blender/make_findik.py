@@ -1,13 +1,14 @@
 """Fındık'ı ve duvar dibindeki kalpli kapısını üretir.
 
-findik          Duvarın içinde yaşayan, postacı çantalı, fındık çotanağından şapkalı küçük fare.
+findik          Duvarın içinde yaşayan, elinde görev defteri olan küçük fare. Kıyafetleri ayrı modellerdir: findik_wear.py.
 findik_kapisi   Evinin duvara yaslanan cephesi: odaların sahnelerine konan sabit eşya (Fixture).
 findik_kapagi   O cephenin oynayan parçaları: kapak, fener, paspas ve ünlem balonu. Eşyalar tek parça alındığı için
                 (tools/item_import.gd) ayrı modeldedir; game/world/mouse_door.gd ikisini üst üste kurar.
 
 Fındık'ın gövdesi kedininki gibi uzaklık alanından çıkarılır (make_cat_body.py): biçimler yumuşakça kaynaşır, ek yeri
 görünmez. Renkler köşelere boyanır; krem göbek kahverengiye, pembe yanak kreme yumuşakça karışır. Tek malzemede çok renk
-olduğu için bütün fare altı, kapısı altı malzemeyle çizilir. Köşe renginin saydamlık kanalı tüyün boyudur
+olduğu için bütün fare altı, kapısı altı malzemeyle çizilir. Köşe renginin saydamlık kanalı tüyün boyudur; doku
+koordinatının x'i tüyün boyanabilen payıdır: kahverengi tüy oyunda başka renge boyanır, krem göbek ve pembe yanak kalır
 (game/world/findik_fur.gdshader).
 
 Her oynar parça ayrı düğümdür ve başlangıç noktası eklemindedir; canlandırma game/world/findik.gd içindedir.
@@ -130,15 +131,15 @@ HERE = Frame((0, 0, 0))
 
 
 # --- Parçalar ---
-# Bir parça: köşeler (cm), üçgenler, normaller, renk (sRGB + tüyün boyu) ve malzeme.
+# Bir parça: köşeler (cm), üçgenler, normaller, renk (sRGB + tüyün boyu + boyanabilen pay) ve malzeme.
 
 def part(verts, faces, normals, color, material):
     count = len(verts)
     color = np.asarray(color, float)
     if color.ndim == 1:
         color = np.tile(color, (count, 1))
-    if color.shape[1] == 3:
-        color = np.concatenate([color, np.zeros((count, 1))], axis=1)
+    if color.shape[1] < 5:
+        color = np.concatenate([color, np.zeros((count, 5 - color.shape[1]))], axis=1)
     return {"verts": np.asarray(verts, float), "faces": np.asarray(faces, int), "normals": normals, "color": color, "material": material}
 
 
@@ -353,7 +354,7 @@ def fur_color(verts, normals, head):
     rise = (z - (8.6 if head else 3.0)) / (2.9 if head else 2.6)
     color = mix(FUR[None], FUR_LIGHT[None], (0.55 * smoothstep(0.2, -0.9, rise))[:, None])
     color = mix(color, FUR_DARK[None], (0.42 * smoothstep(0.35, 1.0, rise))[:, None])
-    length = np.full(len(verts), 0.8)
+    length, plain = np.full(len(verts), 0.8), np.ones(len(verts))
     if head:
         # Yüzün altı krem: burun, yanaklar ve gözlerin altı
         front = smoothstep(1.1, -0.4, y)
@@ -365,6 +366,7 @@ def fur_color(verts, normals, head):
         color = mix(color, CREAM[None], cream[:, None])
         blush = np.exp(-(((x - 2.78) / 0.78) ** 2 + ((z - 7.32) / 0.58) ** 2)) * front
         color = mix(color, BLUSH[None], (0.80 * blush)[:, None])
+        plain = (1.0 - cream) * (1.0 - 0.80 * blush)
         eye = np.min([one.shell(verts) for one in EYES.values()], axis=0)
         length *= mix(0.22, 1.0, smoothstep(0.02, 0.75, eye))
         muzzle = np.hypot(np.hypot(x / 1.35, (z - 7.35) / 1.15), (y + 3.3) / 1.5)
@@ -377,7 +379,8 @@ def fur_color(verts, normals, head):
         chest = 1.0 - np.hypot(x / 1.25, (z - 5.0) / 1.45)
         cream = smoothstep(-0.10, 0.18, np.maximum(belly, chest)) * smoothstep(0.35, -0.55, y)
         color = mix(color, CREAM[None], cream[:, None])
-    return np.concatenate([color, np.clip(length, 0, 1)[:, None]], axis=1)
+        plain = 1.0 - cream
+    return np.concatenate([color, np.clip(length, 0, 1)[:, None], plain[:, None]], axis=1)
 
 
 def shaded(made, solid, near=0.9, strength=0.42):
@@ -488,7 +491,7 @@ def eye_part(eye):
     return made
 
 
-LID = np.append(mix(FUR, FUR_LIGHT, 0.15), 0.30)
+LID = np.append(mix(FUR, FUR_LIGHT, 0.15), (0.30, 1.0))
 
 
 def lid_part(eye):
@@ -607,7 +610,7 @@ def ear_part(ear):
     # Dibinde krem tutamlar varmış gibi açılır.
     low = smoothstep(-0.2, -1.3, verts[:, 2] - ear.MIDDLE)
     color = mix(color, CREAM[None], (0.60 * inner * low)[:, None])
-    return part(ear.frame.out(verts), faces, ear.frame.way(normals), np.concatenate([color, (0.60 * (1 - 0.9 * inner))[:, None]], axis=1), "findik_tuy")
+    return part(ear.frame.out(verts), faces, ear.frame.way(normals), np.concatenate([color, (0.60 * (1 - 0.9 * inner))[:, None], (1 - inner)[:, None]], axis=1), "findik_tuy")
 
 
 # --- Kollar, bacaklar, kuyruk ---
@@ -624,9 +627,8 @@ def arm_part(tag):
     sleeve.chain([top, elbow, wrist], [0.68, 0.58, 0.47], 0.3)
 
     def color(verts, normals):
-        made = np.tile(FUR, (len(verts), 1))
-        made = mix(made, CREAM[None], (0.55 * smoothstep(-1.35, -2.15, verts[:, 2] - top[2]))[:, None])
-        return np.concatenate([made, np.full((len(verts), 1), 0.55)], axis=1)
+        pale = 0.55 * smoothstep(-1.35, -2.15, verts[:, 2] - top[2])
+        return np.concatenate([mix(FUR[None], CREAM[None], pale[:, None]), np.full((len(verts), 1), 0.55), 1.0 - pale[:, None]], axis=1)
     made = [grown(sleeve, top + (-1.0, -1.0, -2.8), top + (1.0, 1.0, 1.0), 0.055, 270, color, "findik_tuy", rounds=4)]
 
     palm = top + (side * 0.02, -0.18, -ARM)
@@ -672,188 +674,7 @@ def tail_parts():
     return [first], [last], path[cut]
 
 
-# --- Giysiler ---
-
-HAT = Frame((0.42, -0.05, 11.20), spin((0, 1, 0), 9) @ spin((1, 0, 0), 2))
-SCALP = egg(HEAD, (3.55, 3.05, 2.85))
-LEAVES = 7
-NUT = np.array((0.0, 0.0, 0.98))
-"""Fındığın ortası, şapkanın kendi eksenlerinde."""
-
-
-def husk(x, y, z):
-    """Çotanak: fındığı saran, ağzı tırtıklı kâse ve başa yatan, uçları kalkık, parçalı yapraklar."""
-    over = SCALP(x, y, z) / CM
-    x, y, z = (v / CM for v in HAT.into(x, y, z))
-    a = np.arctan2(y, x)
-    # Kâse fındığın yüzeyini izler; ağzı sivri dişlidir.
-    nut = (np.sqrt((x / 1.06) ** 2 + (y / 1.06) ** 2 + ((z - NUT[2]) / 1.04) ** 2) - 1.0) * 1.05
-    teeth = NUT[2] - 0.34 + 0.52 * (1.0 - np.abs(2.0 * np.mod(a * 6 / (2 * math.pi) + 0.2, 1.0) - 1.0)) ** 1.2 + 0.08 * np.sin(a * 2 + 1)
-    flare = 0.10 + 0.16 * smoothstep(-0.55, 0.10, z - NUT[2])
-    total = smax(np.abs(nut - flare) - 0.075, (z - teeth) * 0.75, 0.07)
-    total = cat.smin(total, egg((0, 0, 0.02), (1.05, 1.05, 0.36))(x * CM, y * CM, z * CM) / CM, 0.18)
-    far = np.hypot(x, y)
-    for k in range(LEAVES):
-        for turn, size, wide in ((0.0, 2.95 + 0.14 * math.sin(k * 2.6), 0.50), (0.27, 2.34 + 0.12 * math.cos(k * 1.9), 0.40), (-0.27, 2.28 + 0.12 * math.sin(k * 3.1), 0.40)):
-            b = 2 * math.pi * (k + 0.10 * math.sin(k * 2.3)) / LEAVES - 0.35 + turn
-            along, across = x * math.cos(b) + y * math.sin(b), -x * math.sin(b) + y * math.cos(b)
-            r = np.clip(along / size, 0.0, 1.0)
-            lift = 0.13 + 0.34 * smoothstep(0.55, 1.0, r) * (1.0 + 0.4 * math.sin(k * 1.7 + turn * 9)) + 0.06 * np.exp(-(across / 0.09) ** 2)
-            half = wide * (1.0 - r) ** 0.72 * (0.85 + 0.5 * r)
-            edge = np.maximum(np.maximum(np.abs(across) - half, along - size), 0.45 - along)
-            leaf = np.where(far < 3.4, smax(np.abs(over - lift) - 0.080, edge * 0.75, 0.09), 1.0)
-            total = cat.smin(total, leaf, 0.09)
-    return total * CM
-
-
-def hat_parts():
-    def color(verts, normals):
-        q = (verts - HAT.at) @ HAT.axes
-        r = np.hypot(q[:, 0], q[:, 1])
-        green = mix(tone("yaprak")[None] * (0.90, 0.98, 0.90), tone("yaprak_acik")[None], smoothstep(1.0, 2.3, r)[:, None])
-        green = mix(green, np.array((0.90, 0.94, 0.58))[None], (0.60 * smoothstep(1.9, 2.8, r))[:, None])
-        green = mix(green, tone("yaprak_acik")[None], (0.65 * smoothstep(0.35, 1.1, q[:, 2]))[:, None])
-        # Yaprakların altı koyu kalır.
-        under = smoothstep(0.16, 0.02, SCALP(*(verts * CM).T) / CM)
-        return green * (1.0 - 0.25 * under * (r > 1.0))[:, None]
-    made = [grown(husk, HAT.at - (3.4, 3.4, 3.2), HAT.at + (3.4, 3.4, 1.9), 0.050, 1000, color, "findik_ten", rounds=2,
-                  hidden=lambda x, y, z: SCALP(x, y, z) + 0.02 * CM)]
-    # Fındığın kendisi: tombul, ucu hafif sivri; ince boyuna çizgiler, tepesinde açık bir leke
-    outline = curve([(0.80, -0.62), (1.00, -0.12), (0.98, 0.32), (0.72, 0.76), (0.34, 1.00), (0.12, 1.10), (0.0, 1.13)], 2)
-    verts, faces = cat.turned([(max(0.0, r), z) for r, z in outline], 20)
-    z = verts[:, 2]
-    shell = mix(np.array((0.575, 0.325, 0.185))[None], np.array((0.625, 0.365, 0.215))[None], (np.arange(len(verts)) % 2)[:, None] * np.ones((1, 1)))
-    shell = mix(shell, np.array((0.93, 0.76, 0.55))[None], (0.85 * smoothstep(0.90, 1.08, z))[:, None])
-    shell = mix(shell, np.array((0.74, 0.47, 0.29))[None], (0.55 * smoothstep(0.35, 0.90, z))[:, None])
-    normals = cat.vertex_normals(verts, faces)
-    if (normals * verts).sum() < 0:
-        faces, normals = faces[:, ::-1], -normals
-    # Tepede üst üste binen köşelerin normali yukarı bakar.
-    normals[np.hypot(verts[:, 0], verts[:, 1]) < 0.02] = (0, 0, 1)
-    seat = Frame(HAT.out(NUT), HAT.axes)
-    made.append(part(seat.out(verts), faces, seat.way(normals), shell, "findik_cila"))
-    return made
-
-
-SCARF = np.array((0.52, 0.74, 0.96))
-SCARF_PALE = np.array((1.00, 0.97, 0.92))
-
-
-def scarf_parts():
-    """Kalın örgü atkı: boyna dolanan halka, düğüm ve göğse inen iki uç."""
-    count, sides, made = 30, 9, []
-    angles = np.arange(count) * 2 * math.pi / count
-    ways = np.stack([np.sin(angles), -np.cos(angles), np.zeros(count)], axis=1)
-    path = np.array((0, 0.02, 5.52)) + ways * (1.92, 1.86, 0) + np.stack([np.zeros(count), np.zeros(count), 0.16 * np.sin(angles + 0.7) - 0.16 * np.cos(angles)], axis=1)
-    verts, faces, normals = cat.hoop(path, ways, cat.oval(0.52, 0.58, 2.3, sides))
-    # Örgü dilimleri: yol boyunca hafif boğumlar
-    turn = np.repeat(np.arange(count), sides)
-    middle = np.repeat(path, sides, axis=0)
-    verts = middle + (verts - middle) * (1.0 - 0.09 * (turn % 2))[:, None]
-    ring = part(verts, faces, normals, SCARF, "findik_kumas")
-    made.append(crisp(ring, (np.arange(len(faces)) // (sides * 2) // 4) % 3 == 0, [SCARF, SCARF_PALE]))
-    knot = np.array((-0.72, -2.06, 5.06))
-    made.append(grown(Blend(egg(knot, (0.60, 0.48, 0.58))), knot - 0.9, knot + 0.9, 0.06, 110, SCARF * 0.97, "findik_kumas", rounds=2))
-    for slant, size, wide in ((-0.20, 2.10, 0.52), (0.30, 1.50, 0.48)):
-        rows, across = 8, 4
-        points = []
-        for r in range(rows + 1):
-            t = r / rows
-            for c in range(across + 1):
-                u = c / across * 2 - 1
-                points.append((knot[0] + slant * size * t + u * wide * (0.78 + 0.30 * t), 0, knot[2] - 0.15 - size * t))
-        spots, normals = on_skin(TRUNK, points, (0, 1, 0), 5.0, 0.20 if slant < 0 else 0.13)
-        n = across + 1
-        flat = np.tile(np.linspace(-1, 1, n), rows + 1)
-        front = spots + normals * (0.15 * np.sqrt(np.clip(1.0 - flat ** 2 * 0.8, 0, 1)))[:, None]
-        faces = []
-        for r in range(rows):
-            for c in range(across):
-                a = r * n + c
-                faces += [(a, a + 1, a + n + 1), (a, a + n + 1, a + n)]
-        total = len(front)
-        faces += [tuple(total + i for i in f[::-1]) for f in faces]
-        border = [c for c in range(n)] + [r * n + across for r in range(1, rows + 1)] + [rows * n + c for c in range(across - 1, -1, -1)] + [r * n for r in range(rows - 1, 0, -1)]
-        # Ucun üstünde açık renkli bir kuşak
-        pale = [r in (rows - 2, rows - 3) for r in range(rows) for _ in range(across * 2)] * 2
-        for a, b in zip(border, border[1:] + border[:1]):
-            faces += [(b, a, total + a), (b, total + a, total + b)]
-            pale += [min(a, b) // n in (rows - 2, rows - 3)] * 2
-        verts, faces = np.concatenate([front, spots - normals * 0.10]), np.array(faces)
-        shown = cat.vertex_normals(verts, faces)
-        if (shown[:total] * normals).sum() < 0:
-            faces, shown = faces[:, ::-1], -shown
-        made.append(crisp(part(verts, faces, shown, SCARF, "findik_kumas"), pale, [SCARF, SCARF_PALE]))
-        # Püsküller
-        for c in range(4):
-            u = (c + 0.5) / 4 * 2 - 1
-            top = np.array((knot[0] + slant * size + u * wide * 1.0, 0, knot[2] - 0.15 - size))
-            line, _ = on_skin(TRUNK, [top + (u * 0.10 * k, 0, 0.06 - 0.17 * k) for k in range(4)], (0, 1, 0), 5.0, 0.24 if slant < 0 else 0.17)
-            made.append(cord(line, np.array((0.085, 0.115, 0.11, 0.06)), SCARF_PALE, "findik_kumas", 4, (False, True)))
-    return made
-
-
-BAG = np.array((0.985, 0.80, 0.42))
-BAG_DARK = np.array((0.90, 0.62, 0.30))
-
-
-def soft_scarf():
-    """Atkı; başın altında, düğümün çevresinde ve kıvrımlarında hafif gölgeyle."""
-    solid = Blend(TRUNK, SKULL, egg((-0.72, -2.06, 5.06), (0.60, 0.48, 0.58)))
-    return [shaded(one, solid, 0.6, 0.30) for one in scarf_parts()]
-
-
-def bag_parts():
-    """Postacı çantası: sol omuzdan sağ kalçaya inen askı, kalp tokalı kapak, içinden taşan mektup."""
-    made = []
-    normal = unit(np.array((-0.86, -0.62, 0.0)))
-    # Askı: gövdeyi eğik bir düzlemde dolanır.
-    top, low = np.array((1.35, 0.0, 5.55)), np.array((-2.35, -0.85, 2.35))
-    center = np.array((0.0, 0.15, 3.9))
-    along = unit(top - low)
-    front = unit(np.array((0, -1.0, 0)) - along * -along[1])
-    count = 30
-    angles = np.arange(count) * 2 * math.pi / count
-    rays = np.outer(np.cos(angles), along) + np.outer(np.sin(angles), front)
-    spots, ways = [], []
-    for ray in rays:
-        point, n = on_skin(TRUNK, [center], -ray, 6.0, 0.10)
-        spots.append(point[0])
-        ways.append(n[0])
-    spots, ways = np.array(spots), np.array(ways)
-    band = cat.hoop(spots, ways, cat.oval(0.075, 0.21, 3.0, 6))
-    made.append(part(*band, BAG_DARK, "findik_kumas"))
-
-    spot, out = on_skin(TRUNK, [(0, 0, 2.45)], -normal, 7.0, 0.42)
-    out = unit(out[0] * (1, 1, 0.2))
-    right = unit(np.cross(-out, (0, 0, 1.0)))
-    place = Frame(spot[0], np.stack([right, -out, np.cross(right, -out)], axis=1))
-
-    def pouch(x, y, z):
-        x, y, z = place.into(x, y, z)
-        # Dibi bolca, ağzı dar
-        wide = 1.0 + 0.10 * np.clip(-z / CM, -1, 1)
-        return cat.box(x / wide, y, z, np.array((1.12, 0.40, 0.86)) * CM, 0.36 * CM)
-
-    def flap(x, y, z):
-        x, y, z = place.into(x, y, z)
-        drop = np.sqrt(np.clip(1.0 - (x / CM / 1.32) ** 2, 0, 1))
-        low = (0.30 - 0.62 * drop) * CM
-        shell = np.abs(cat.box(x, y, z, np.array((1.20, 0.48, 0.94)) * CM, 0.40 * CM)) - 0.07 * CM
-        shell = smax(shell, low - z, 0.06 * CM)
-        return smax(shell, y - 0.30 * CM, 0.05 * CM)
-
-    corners = place.out(np.array([(sx * 1.5, sy * 0.8, sz * 1.25) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]))
-    made.append(grown(pouch, corners.min(axis=0), corners.max(axis=0), 0.055, 220, BAG, "findik_kumas", rounds=3))
-    made.append(grown(flap, corners.min(axis=0), corners.max(axis=0), 0.050, 320, mix(BAG, BAG_DARK, 0.45), "findik_kumas", rounds=3))
-    seal = Frame(place.out((0, -0.50, -0.26)), place.axes)
-    made.append(pillow(np.array(kalp_cizgisi(0.62, 22)), 0.16, seal, BLUSH * (0.98, 0.80, 0.86), "findik_cila", 2))
-    # Mektup: çantanın arkasından başını uzatır, kalp mühürlü
-    letter = Frame(place.out((0.22, 0.02, 1.02)), place.axes @ spin((0, 1, 0), -13))
-    made.append(slab((0.78, 0.065, 0.58), 0.055, letter, (1.0, 0.985, 0.95), "findik_kumas", 1))
-    made.append(pillow(np.array(kalp_cizgisi(0.40, 16)), 0.07, Frame(letter.out((0, -0.06, 0.16)), letter.axes), BLUSH * (0.98, 0.72, 0.80), "findik_cila", 2))
-    return made
-
+# --- Görev defteri ---
 
 def book_parts(palm):
     """Görev defteri: pembe kapağında kalp, krem sayfalar, sayfaların üstünde işaretli satırlar.
@@ -877,11 +698,10 @@ def book_parts(palm):
 def build():
     """ad -> (üst düğüm, eklem yeri cm, eksenler, parçalar)"""
     ears = [EARS[tag] for tag in SIDES]
-    everything = Blend(TRUNK, SKULL, husk, *ears)
+    everything = Blend(TRUNK, SKULL, *ears)
     nodes = {"govde": (None, (0, 0, 0), None, [shaded(grown(TRUNK, (-3.4, -3.0, 0.1), (3.4, 3.2, 7.2), 0.075, 1050, lambda v, n: fur_color(v, n, False), "findik_tuy",
-                                                           hidden=lambda x, y, z: SKULL(x, y, z) + 0.25 * CM), everything)]
-                       + soft_scarf() + bag_parts())}
-    face = [shaded(head_part(), everything)] + smile_part() + teeth_part() + hat_parts()
+                                                           hidden=lambda x, y, z: SKULL(x, y, z) + 0.25 * CM), everything)])}
+    face = [shaded(head_part(), everything)] + smile_part() + teeth_part()
     for eye in EYES.values():
         face += eye_part(eye)
     nodes["bas"] = ("govde", (0, 0.10, 6.35), None, face)
@@ -930,6 +750,12 @@ def to_object(name, at, axes, parts):
     light = np.where(color[:, :3] <= 0.04045, color[:, :3] / 12.92, ((np.maximum(color[:, :3], 0) + 0.055) / 1.055) ** 2.4)
     layer.data.foreach_set("color", np.concatenate([np.clip(light, 0, 1), color[:, 3:4]], axis=1).astype(np.float32).ravel())
     mesh.color_attributes.active_color_index = mesh.color_attributes.render_color_index = 0
+    if color[:, 4].any():
+        corners = np.empty(len(mesh.loops), dtype=np.int32)
+        mesh.loops.foreach_get("vertex_index", corners)
+        flat = np.zeros((len(corners), 2), dtype=np.float32)
+        flat[:, 0] = color[corners, 4]
+        mesh.uv_layers.new(name="boya").data.foreach_set("uv", flat.ravel())
     mesh.normals_split_custom_set_from_vertices(unit(normals).tolist())
     made = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(made)

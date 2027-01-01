@@ -35,7 +35,6 @@
 [ext_resource type="PackedScene" path="res://assets/props/tablo_manzara.glb" id="tablo_manzara"]
 [ext_resource type="PackedScene" path="res://assets/props/tablo_balik.glb" id="tablo_balik"]
 [ext_resource type="PackedScene" path="res://assets/props/poster_uzay.glb" id="poster_uzay"]
-[ext_resource type="PackedScene" path="res://assets/props/duvar_saati.glb" id="duvar_saati"]
 
 [node name="Items" type="Node3D"]
 
@@ -237,7 +236,3 @@ grip = 1
 [node name="PosterUzay1" parent="." instance=ExtResource("poster_uzay")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.27, 1.62, 2.928)
 grip = 1
-
-[node name="DuvarSaati1" parent="." instance=ExtResource("duvar_saati")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.75, 1.75, 2.915)
-tint = Color(0.49, 0.82, 0.83, 1)

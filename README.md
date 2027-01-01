@@ -4,25 +4,26 @@
 
 Meraklı bir kedinin gözünden oynanan, tamamen ücretsiz bir yaramazlık oyunu. Şeker renkli, kawaii bir evi odadan odaya birbirine katıyor, "KEDİ GİREMEZ" yazan kapının ardında ne olduğunu bulmaya çalışıyorsun.
 
-**[Tarayıcıda oyna](https://skoc10.github.io/game-cat/)** · Bilgisayar, klavye ve fare ister; ilk açılışta 105 MB indirir.
+**[Tarayıcıda oyna](https://skoc10.github.io/game-cat/)** · Bilgisayar, klavye ve fare ister; ilk açılışta 108 MB indirir.
 
-- Yedi mekân, 61 oda görevi, 11 mini oyun ve bir final
+- Yedi mekân, 65 oda görevi, 12 mini oyun ve bir final
 - Görevleri duvarda yaşayan fare Fındık verir: nasıl yapılacağını adım adım anlatır, aranan şeyin yerini gösterir
 - Seçtiğin görev, sen yapana ya da değiştirene kadar ekranda kalır; bütün görevler tek ekranda dizilidir
-- Kedi her yere tırmanır: duvara, dolaba, perdeye, kedi ağacına
+- Kedi her yere tırmanır: duvara, dolaba, perdeye, kedi ağacına; bir kez zıplaman yeter, tırnakları tutar
 - Ev arkadaşını sen seçersin: dalgın Pamuk Nine ya da 15 yaşındaki neşeli Mina; ikisinin de onar kawaii takımı var
 - Kediye özel bir oda: tırmalama direği, tırmanma rafları, asma köprü, top havuzu, koşu tekeri, trambolin, karaoke sahnesi
 - Yeni görev kol saatine düşer: titrer, "dıt" der, sonra ekranın üstünde belirir
 - 118 parçalık kıyafet dolabı: tüy, göz rengi, şapka, boyunluk, kıyafet, gözlük, sırt, kuyruk, pati
+- Fındık'ın da dolabı var: 12 kıyafet, 8 tüy rengi
 - Türkçe ve İngilizce; klavye ve fare, dokunmatik yüzey ya da gamepad
 - Reklam yok, satın alma yok
 
 | | |
 |---|---|
-| ![Turuncu kedi, evinin kapısına çıkan fare Fındık'la konuşuyor](docs/tanitim/ekran/14-findik.jpg) | ![Kedi perdeye tırmanmış, Mina'nın eli ağzında](docs/tanitim/ekran/16-tirman.jpg) |
-| ![Bütün görevlerin resimli kartlarla dizildiği ekran](docs/tanitim/ekran/15-gorevler-tr.jpg) | ![Mina tekboynuz takımıyla, altında on takımın kartları](docs/tanitim/ekran/17-takimlar-tr.jpg) |
+| ![Turuncu kedi, evinin kapısına çıkan fare Fındık'la konuşuyor](docs/tanitim/ekran/14-findik.jpg) | ![Turuncu kedi duvardaki uğur böceğine tırmanıyor, Mina'nın elleri yanaklarında](docs/tanitim/ekran/16-tirman.jpg) |
+| ![Fındık'ın dolabı: fare makaranın üstünde sihirbaz kılığında, yanında on iki kıyafetin kartları](docs/tanitim/ekran/18-findik-dolabi-tr.jpg) | ![Bütün görevlerin resimli kartlarla dizildiği ekran](docs/tanitim/ekran/15-gorevler-tr.jpg) |
 
-Şimdiki sürüm 1.1.0. Evin ilk hâli `surum-0.9.0` dalında duruyor. Ayrıntılar [oyun planında](docs/oyun-plani.md), tanıtım videosu ve itch.io metni [docs/tanitim](docs/tanitim/) klasöründe.
+Şimdiki sürüm 1.2.0. Evin ilk hâli `surum-0.9.0` dalında duruyor. Ayrıntılar [oyun planında](docs/oyun-plani.md), tanıtım videosu ve itch.io metni [docs/tanitim](docs/tanitim/) klasöründe.
 
 ## Çalıştırma
 

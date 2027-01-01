@@ -2,8 +2,8 @@ keys,tr,en
 CLOSET_BACK,Sırt,Back
 CLOSET_TAIL,Kuyruk,Tail
 CLOSET_PAWS,Pati,Paws
-CLOSET_MISSIONS,{n} görev,{n} missions
-CLOSET_MISSIONS_ONE,{n} görev,{n} mission
+CLOSET_MISSIONS,{n} görev,{n} tasks
+CLOSET_MISSIONS_ONE,{n} görev,{n} task
 CLOSET_PRICE_ONE,{n} düğme,{n} button
 CLOSET_LOCKED,Kilitli! Açmak için: {what},Locked! To open: {what}
 CLOSET_SWAPPED,{what} çıktı; ikisi birlikte takılmıyor,{what} came off; they don't go together
@@ -88,3 +88,45 @@ KOSTUM_PEMBE_PATIK,Tavşanlı patik,Bunny slippers
 KOSTUM_AY_YILDIZ_CORAP,Ay yıldızlı çorap,Moon and star socks
 KOSTUM_YAGMUR_BOTU,Ördekli yağmur botu,Ducky rain boots
 KOSTUM_ELDIVEN,Örgü eldiven,Knitted mittens
+CLOSET_CAT,Kedi,Cat
+FINDIK_CLOSET_TITLE,Fındık'ın dolabı,Hazel's outfits
+FINDIK_CLOSET_COAT,Tüyünün rengi,Fur colour
+FINDIK_CLOSET_HELLO,Hangisini giysem? Sen seç!,What should I wear? You pick!
+FINDIK_CLOSET_LOCKED,Bunu daha dikiyorum! {what} sonra hazır.,Still sewing this one! {what} to go.
+FINDIK_CLOSET_COAT1,Yeni tüyüm nasıl?,How do you like my new fur?
+FINDIK_CLOSET_COAT2,Kabarık kabarık oldum!,I'm so fluffy now!
+FINDIK_CLOSET_COAT3,Aynaya bakmaya doyamıyorum.,I can't stop looking in the mirror.
+FINDIK_CLOSET_NEW,Fındık'a yeni kıyafet: {what},New outfit for Hazel: {what}
+FINDIK_DRESS,Beni giydir!,Dress me up!
+FINDIK_POSTACI,Postacı,Mail mouse
+FINDIK_POSTACI_SAY,Postacı Fındık! Mektup yok ama yaramazlık çok.,"Mail mouse! No letters today, just mischief."
+FINDIK_PIJAMA,Pijama,Pyjamas
+FINDIK_PIJAMA_SAY,Esneee... Beş dakika daha uyusam?,Yaaawn... Five more minutes?
+FINDIK_ARI,Arıcık,Bumblebee
+FINDIK_ARI_SAY,"Bızzz! Balı ben yemedim, yemin ederim.","Bzzz! I did not eat the honey, I swear."
+FINDIK_ASCI,Aşçıbaşı,Chef
+FINDIK_ASCI_SAY,Bugünün yemeği: peynirli peynir!,Today's special: cheese with cheese!
+FINDIK_YAGMUR,Yağmurluk,Raincoat
+FINDIK_YAGMUR_SAY,"Yağsın yağmur, ben hazırım! Şıp şıp!","Let it rain, I'm ready! Splish splash!"
+FINDIK_CILEK,Çilek,Strawberry
+FINDIK_CILEK_SAY,"Beni sakın ısırma, gerçek çilek değilim!","Don't bite me, I'm not a real strawberry!"
+FINDIK_KURBAGA,Kurbağa,Froggy
+FINDIK_KURBAGA_SAY,"Vırak! Dur... Ben fareydim, değil mi?","Ribbit! Wait... I'm a mouse, right?"
+FINDIK_KIS,Kar tanesi,Snowflake
+FINDIK_KIS_SAY,Brrr! Ponponum bile üşüdü.,Brrr! Even my pompom is cold.
+FINDIK_DEDEKTIF,Dedektif,Detective
+FINDIK_DEDEKTIF_SAY,Hımm... Pati izleri! Suçlu bence sensin.,Hmm... Paw prints! I think it was you.
+FINDIK_KORSAN,Korsan,Pirate
+FINDIK_KORSAN_SAY,Yelkenler açılsın! Peynir adasına!,Hoist the sails! To Cheese Island!
+FINDIK_SIHIRBAZ,Sihirbaz,Wizard
+FINDIK_SIHIRBAZ_SAY,Abrakadabra! Patates peynir olsun!,"Abracadabra! Potato, turn into cheese!"
+FINDIK_SUPER,Süper Fındık,Super Hazel
+FINDIK_SUPER_SAY,Uçamıyorum ama çok hızlı koşarım!,"I can't fly, but I run really fast!"
+FINDIK_TUY_FINDIK,Fındık,Hazel
+FINDIK_TUY_KAR,Kar,Snow
+FINDIK_TUY_DUMAN,Duman,Smoke
+FINDIK_TUY_KAKAO,Kakao,Cocoa
+FINDIK_TUY_BAL,Bal,Honey
+FINDIK_TUY_SEKER,Şeker,Candy
+FINDIK_TUY_LEYLAK,Leylak,Lilac
+FINDIK_TUY_GOK,Gök,Sky

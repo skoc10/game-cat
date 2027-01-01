@@ -55,6 +55,8 @@ var alert := false:
 			_wake()
 ## Dışarıdayken gözünü kediden ayırmaz. Kapalıyken nereye bakacağını çağıran söyler (findik.look_to).
 var follows_cat := true
+## Kapıyı şu an yöneten görev (direct). Varken Fındık kediyi görünce kendiliğinden bakmaz.
+var _director: Node
 
 var _cat: Node3D
 var _area := Rect2()
@@ -147,11 +149,11 @@ func watch(cat: Node3D) -> void:
 
 
 ## Kapağı aralayıp başını uzatır. Kedi yakında değilse az sonra kendiliğinden girer.
-func peek() -> void:
+func peek(seconds := 3.0) -> void:
 	if state != State.HOME:
 		return
 	state = State.PEEKING
-	_linger = 3.0
+	_linger = seconds
 	_open(-9.0)
 	findik.head_only = true
 	findik.play(&"peek")
@@ -187,6 +189,36 @@ func go_home() -> void:
 		_go([inside])
 
 
+## Görev kapının yönetimini ister. Başka bir görevdeyse olmaz: saklambaç sürerken defile başlamasın.
+func direct(mission: Node) -> bool:
+	if is_directed() and _director != mission:
+		return false
+	_director = mission
+	return true
+
+
+## Görev işini bitirdi; biten görev silinince de kapı kendiliğinden boşa çıkar.
+func undirect(mission: Node) -> void:
+	if is_directed() and _director == mission:
+		_director = null
+
+
+func is_directed() -> bool:
+	return is_instance_valid(_director)
+
+
+## Dışarı çıktı, hoplamayı bitirdi, paspasta duruyor.
+func is_standing() -> bool:
+	return state == State.OUT and _hops.is_empty()
+
+
+## Arkasında biri kıkırdıyormuş gibi kapak titrer, fener sallanır.
+func rattle() -> void:
+	_swing.speed += 1.5
+	_sway.speed += 4.0
+	_wake()
+
+
 # --- Kediyi gözlemek ---
 
 func _look_around() -> void:
@@ -199,10 +231,10 @@ func _look_around() -> void:
 	var far := at.distance_to(global_position) if _here else INF
 	match state:
 		State.HOME:
-			if far < NEAR and _rest <= 0.0 and not findik.visible:
+			if far < NEAR and _rest <= 0.0 and not findik.visible and not is_directed():
 				peek()
 		State.PEEKING:
-			_linger = 0.6 if far < AWAY else _linger - TICK
+			_linger = 0.6 if far < AWAY and not is_directed() else _linger - TICK
 			if _linger <= 0.0:
 				go_home()
 		State.OUT:

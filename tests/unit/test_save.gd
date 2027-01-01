@@ -24,6 +24,8 @@ func test_everything_comes_back() -> void:
 	Save.who = &"mina"
 	Save.outfit = 3
 	Save.mate_chosen = true
+	Save.findik_outfit = &"cilek"
+	Save.findik_coat = &"bal"
 	Save.chapter = 2
 	Save.count(&"broken", 47)
 	Save.finish(&"sangir")
@@ -34,6 +36,7 @@ func test_everything_comes_back() -> void:
 	equal(Save.cat_name, "Şşş \"Tırmık\"", "ad")
 	equal(Save.look, {"coat": "sarman"}, "kıyafet")
 	equal([Save.who, Save.outfit], [&"mina", 3], "ev arkadaşı ve kıyafeti")
+	equal([Save.findik_outfit, Save.findik_coat], [&"cilek", &"bal"], "Fındık'ın kıyafeti ve tüyü")
 	equal(Save.chapter, 2, "bölüm")
 	equal(Save.done, [&"sangir"] as Array[StringName], "biten görevler")
 	equal(Save.buttons, ["salon/3"] as Array[String], "düğmeler")
@@ -52,6 +55,16 @@ func test_saves_without_a_mate_belong_to_nine() -> void:
 		_write(pair[0])
 		Save.load_game()
 		equal([Save.who, Save.outfit], pair[1], "%s kaydındaki ev arkadaşı" % pair[0])
+	Save.wipe()
+
+
+## Fındık'ın kıyafeti olmayan eski kayıtlarda ve bozuk değerlerde ilk kıyafetiyle durur.
+func test_findik_is_never_undressed() -> void:
+	for text: String in ["{\"chapter\": 1}", "{\"findik_outfit\": \"palto\", \"findik_coat\": 7}", "{\"findik_outfit\": null, \"findik_coat\": [\"bal\"]}"]:
+		Save.wipe()
+		_write(text)
+		Save.load_game()
+		equal([Save.findik_outfit, Save.findik_coat], [FindikLook.first_outfit(), FindikLook.first_coat()], "%s kaydındaki Fındık" % text)
 	Save.wipe()
 
 

@@ -263,3 +263,80 @@ func test_trambolin_collects_stars() -> void:
 	_let_go()
 	print("         trambolin: %s puan" % (mission.points if is_instance_valid(mission) else Save.records))
 	check(ended(&"trambolin"), "puan: %s" % (mission.points if is_instance_valid(mission) else -1))
+
+
+func test_guguk_taps_the_bird_three_times() -> void:
+	await open_house(ROOMS)
+	var mission: Node = story.give(&"guguk")
+	var clock := house.cuckoo
+	# Komodinin üstünde bekler.
+	var stand_at := near(&"yatak", "Komodin2", Vector3(0.10, 0.525, -0.06))
+	for turn in 3:
+		await stand(stand_at, clock.bird_at())
+		check(await until(clock.is_out, 6.0), "%d. kez beklenen kuş çıkmadı" % (turn + 1))
+		await wait(0.25)
+		await tap("jump", 0.1)
+		await until(func() -> bool: return clock.bird_at().distance_to(cat.eye_position()) < 0.62, 0.5)
+		aim(clock.bird_at())
+		await tap("paw", 0.05)
+		await wait(0.3)
+		if ended(&"guguk"):
+			break
+		equal(mission.count, turn + 1, "kuşa dokunuş: kedi %s, kuş %s" % [cat.eye_position(), clock.bird_at()])
+		await until(func() -> bool: return not clock.is_out(), 3.0)
+	check(ended(&"guguk"), "kuşa üç kez dokunuldu ama görev bitmedi")
+	check(not clock.shy, "görev bitti ama saat hâlâ çekingen")
+
+
+## Görev yokken saate vurunca kuş bir kere bakar, sonra içeri girip kapağını kapatır.
+func test_the_cuckoo_answers_a_swat() -> void:
+	await open_house(ROOMS)
+	var clock := house.cuckoo
+	cat.place(near(&"yatak", "Komodin2", Vector3(0.10, 0.53, -0.06)), Vector3.BACK)
+	await wait(0.3)
+	check(not clock._bird.visible, "kuş çağrılmadan dışarıda")
+	clock.base.take_swat(clock.base.center(), Vector3.FORWARD, Vector3.BACK)
+	await wait(0.6)
+	check(clock.is_out() and clock._bird.visible, "saate vuruldu ama kuş çıkmadı")
+	between(clock._slide.at, 0.7, 1.4, "kuşun uzandığı yer")
+	between(clock._leaf.rotation.y, -2.5, -1.5, "kapağın açıklığı")
+	check(await until(func() -> bool: return not clock._bird.visible, 5.0), "kuş içeri girmedi")
+	await wait(1.0)
+	between(clock._leaf.rotation.y, -0.1, 0.01, "kapanan kapak")
+
+
+func test_defile_claps_for_five_outfits() -> void:
+	await open_house(ROOMS)
+	var mission: Node = story.give(&"defile")
+	var door := house.mouse_doors[&"yatak"] as MouseDoor
+	var findik := door.findik
+	var own := findik.outfit
+	var heart: Sprite3D = mission._heart
+	equal(mission._outfits.size(), 5, "defiledeki kıyafet")
+	check(not own in mission._outfits, "üstündeki kıyafetle sahneye çıkıyor")
+	await wait(1.5)
+	check(not findik.visible, "seyirci gelmeden defile başladı")
+	await stand(door.to_global(Vector3(0.0, 0.0, 0.95)), door.to_global(Vector3(0.0, 0.1, 0.1)))
+	var seen: Array[StringName] = []
+	# İlk kıyafette geç kalır: küser, aynı kıyafetle yeniden çıkar.
+	check(await until(func() -> bool: return heart.visible, 8.0), "kalp yanmadı")
+	var first := findik.outfit
+	check(await until(func() -> bool: return not heart.visible, 6.0), "kalp hiç sönmedi")
+	equal(mission.count, 0, "miyavlamadan alkışlanan kıyafet")
+	for turn in 5:
+		check(await until(func() -> bool: return heart.visible, 10.0), "%d. kıyafette kalp yanmadı" % (turn + 1))
+		if turn == 0:
+			equal(findik.outfit, first, "küsünce aynı kıyafetle çıkmadı")
+		seen.append(findik.outfit)
+		check(findik.visible and door.is_standing(), "kalp yanarken Fındık sahnede değil")
+		await wait(0.4)
+		await tap("meow", 0.05)
+		await wait(0.2)
+		check(not is_instance_valid(heart) or not heart.visible, "miyavlayınca kalp sönmedi")
+		check(await counted(&"defile", turn + 1), "%d. alkış sayılmadı" % (turn + 1))
+	check(ended(&"defile"), "beş kıyafet alkışlandı ama görev bitmedi")
+	for outfit in seen:
+		equal(seen.count(outfit), 1, "%s iki kez çıktı" % outfit)
+	await wait(2.5)
+	equal(findik.outfit, own, "defileden sonra üstündeki kıyafet")
+	check(not findik.visible and not door.is_directed() and door.follows_cat, "defile bitti ama kapı eski hâline dönmedi")

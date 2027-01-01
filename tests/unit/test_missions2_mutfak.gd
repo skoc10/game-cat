@@ -187,3 +187,36 @@ func test_parkur_flags_stand_on_solid_places() -> void:
 			await wait(0.2)
 	check(ended(&"parkur"), "on iki bayrak alındı ama görev bitmedi")
 	between(1000.0 - Save.records.get(&"parkur", 0.0), 1.0, 30.0, "süre")
+
+
+func test_ziyafet_feeds_findik_three_times() -> void:
+	await open_house([&"mutfak"])
+	var mission: Node = story.give(&"ziyafet")
+	var door := house.mouse_doors[&"mutfak"] as MouseDoor
+	await wait(0.6)
+	for cheese: Item in mission._cheeses:
+		check(cheese.carriable, "peynir ağza alınamıyor")
+		between(cheese.linear_velocity.length(), 0.0, 0.1, "peynirin yerinde durması (%s)" % cheese.center())
+	var heights: Array = mission._cheeses.map(func(cheese: Item) -> float: return cheese.center().y)
+	check(heights[0] < 0.1 and heights[1] > 0.45 and heights[2] > 0.88, "yerde, alçak dolapta, tezgâhta durması gereken peynirler: %s" % [heights])
+	equal(door.state, MouseDoor.State.HOME, "peynir gelmeden kapı")
+	for turn in 3:
+		# Sonuncusu görevin değil, mutfağın kendi peyniridir; Fındık onu da yer.
+		var cheese: Item = mission._cheeses.filter(func(one: Variant) -> bool: return is_instance_valid(one))[0] if turn < 2 else house.item("mutfak/Peynir2")
+		cat.place(door.to_global(Vector3(0.1, 0.02, 1.9)), -door.global_basis.z)
+		await take(cheese)
+		check(mission.has_paws(), "peynir ağızdayken atılan pati konuşma açar")
+		equal(mission.where().size(), 1, "peynir ağızdayken gidilecek yer")
+		await walk_to(door.to_global(Vector3(0.0, 0.0, 0.50)), 4.0)
+		check(door.state == MouseDoor.State.OUT, "Fındık peynirin kokusuna çıkmadı")
+		check(await until(func() -> bool: return cat.mouth.item == null, 3.0), "Fındık %d. peyniri almadı" % (turn + 1))
+		check(mission._busy > 0.0, "peynir ağızdan düştü ama Fındık yemiyor")
+		check(await counted(&"ziyafet", turn + 1), "%d. peynir bitmedi" % (turn + 1))
+	check(ended(&"ziyafet"), "üç peynir yendi ama görev bitmedi")
+	await wait(1.5)
+	equal(door.state, MouseDoor.State.HOME, "doyan Fındık evine girmedi")
+	check(house.get_children().filter(func(node: Node) -> bool: return node is Item and node.kind == &"peynir").is_empty(), "ortada peynir kaldı")
+	check(house.item("mutfak/Peynir2") == null, "yenen peynir hâlâ duruyor")
+	# Kedi mutfaktan çıkınca masaya yenisi konur.
+	cat.place(Vector3(-1.0, 0.02, 0.5))
+	check(await until(func() -> bool: return house.item("mutfak/Peynir2") != null, 20.0), "masadaki peynir yerine gelmedi")
