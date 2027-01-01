@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://assets/props/neon_kedi.glb" id="neon_kedi"]
 [ext_resource type="PackedScene" path="res://assets/house/flama.glb" id="flama"]
 [ext_resource type="PackedScene" path="res://assets/house/isik_dizisi.glb" id="isik_dizisi"]
+[ext_resource type="PackedScene" path="res://assets/props/findik_kapisi.glb" id="findik_kapisi"]
 [ext_resource type="PackedScene" path="res://assets/house/perde_kapali.glb" id="perde_kapali"]
 [ext_resource type="PackedScene" path="res://assets/house/avize_ay.glb" id="avize_ay"]
 [ext_resource type="Script" path="res://game/world/spot.gd" id="spot"]
@@ -77,6 +78,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.05, 2.44, -7.89)
 [node name="IsikDizisi15" parent="Decor" instance=ExtResource("isik_dizisi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 2.44, -7.89)
 
+[node name="FindikKapisi" parent="." instance=ExtResource("findik_kapisi")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.95, 0, -5.32)
+
 [node name="Lokma" type="Marker3D" parent="Marks"]
 transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, 7.32, 0.5, -7.64)
 
@@ -86,7 +90,7 @@ script = ExtResource("spot")
 action = &"idle"
 seat_height = 0
 
-[node name="Curtain18" parent="Decor" instance=ExtResource("perde_kapali")]
+[node name="Curtain19" parent="Decor" instance=ExtResource("perde_kapali")]
 transform = Transform3D(0.98, 0, 0, 0, 0.9, 0, 0, 0, 1, 8.4, 2.25, -7.835)
 script = ExtResource("tinted")
 tint = Color(0.76, 0.58, 0.82, 1)

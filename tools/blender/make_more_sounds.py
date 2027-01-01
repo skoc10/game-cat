@@ -1,9 +1,9 @@
-"""Oyunun kalan ses efektlerini üretir: saat ve görev sesleri, ev eşyaları, kedi, Pamuk Nine ve Lokma.
+"""Oyunun kalan ses efektlerini üretir: saat ve görev sesleri, ev eşyaları, kedi, Pamuk Nine, Lokma ve Fındık.
 
 Hiçbiri kayıt değildir, hepsi burada hesaplanır:
 - Çarpma, tıkırtı ve ziller: kısa bir itki, cismin titreşim kiplerinden (frekans, güç, sönme) geçirilir.
 - Hışırtı, su ve nefes: rengi zamanla değişen gürültü.
-- Nine, Lokma ve ördek: gırtlak titreşimi, ağız boşluğunun biçimlendiricilerinden (formant) geçirilir.
+- Nine, Lokma, Fındık ve ördek: gırtlak titreşimi, ağız boşluğunun biçimlendiricilerinden (formant) geçirilir.
 - Döngüler: bütün işlemler daireseldir, sondan taşan ses başa eklenir; bu yüzden ek yeri yoktur. Dosyaya döngü
   noktası da yazılır, Godot bunları kendiliğinden döngü olarak açar.
 
@@ -1112,6 +1112,62 @@ def bubbles(rng, i):
     return underwater(out, 0.14)
 
 
+# --- Fındık ----------------------------------------------------------------------------------------------------------
+
+MOUSE = {"tract": 1.46, "tremor": 0.0, "wander": 0.008, "tilt": 2600, "noise_floor": 0.13}
+
+
+def mouse(rng, sounds, pitch, wet=0.08, top=3900, **options):
+    """Duvardaki fare: ağzı küçücük, sesi incecik ama yumuşak. Tizleri kısılır ki "cik cik" kulak tırmalamasın."""
+    return room(apply(speak(rng, sounds, pitch, **{**MOUSE, **options}), high(330), low(top, 0.62)), wet)
+
+
+def mouse_talk(rng, i):
+    """Anlamsız heceler; oyun bunları art arda çalıp cümle kurar. Hepsi yukarı kıvrılır: Fındık hep heveslidir."""
+    sounds, pitch = (
+        ([("p", 0.018), ("i", 0.072)], [(0, 560), (0.05, 640), (0.10, 660)]),
+        ([("m", 0.030), ("i", 0.070)], [(0, 540), (0.06, 600), (0.11, 676)]),
+        ([("n", 0.028), ("u", 0.074)], [(0, 610), (0.05, 590), (0.11, 540)]),
+        ([("t", 0.018), ("o", 0.076)], [(0, 600), (0.05, 628), (0.10, 566)]),
+        ([("y", 0.030), ("a", 0.074)], [(0, 530), (0.06, 616), (0.11, 600)]),
+        ([("l", 0.028), ("ü", 0.072)], [(0, 588), (0.05, 560), (0.105, 640)]),
+        ([("p", 0.018), ("e", 0.052), ("y", 0.034)], [(0, 640), (0.05, 612), (0.11, 548)]),
+        ([("m", 0.028), ("ı", 0.050), ("n", 0.036)], [(0, 552), (0.05, 584), (0.12, 648)]),
+    )[i]
+    return mouse(rng, sounds, pitch, 0.06, glide=0.036, tail=0.032)
+
+
+def mouse_cheer(rng, i):
+    """Sevinç: birincisi hoplaya hoplaya "hi-hi-hiii!", ikincisi "yu-huu!"."""
+    if i == 0:
+        sounds, pitch, accent, at = [], [], [], 0.0
+        for span, top, power in ((0.062, 600, 0.8), (0.064, 660, 0.9), (0.200, 740, 1.0)):
+            sounds += [("h", 0.044), ("i", span)]
+            begin, end = at + 0.044, at + 0.044 + span
+            pitch += [(at + 0.02, top * 0.88), (begin + 0.6 * span, top), (end, top * (0.90 if span < 0.1 else 0.84))]
+            accent += [(at, 0.6 * power), (begin + 0.018, power)]
+            at = end
+        return mouse(rng, sounds, pitch, 0.13, 2300, accent=accent + [(at, 0.15)], glide=0.034, tilt=1900, noise_floor=0.10)
+    return mouse(rng, [("y", 0.036), ("u", 0.090), ("h", 0.046), ("u", 0.270)],
+                 [(0, 520), (0.10, 590), (0.17, 640), (0.27, 748), (0.44, 590)],
+                 0.13, 2600, accent=[(0, 0.7), (0.08, 1.0), (0.15, 0.7), (0.23, 1.1), (0.44, 0.15)], glide=0.040, tilt=2100)
+
+
+def mouse_door(rng, i):
+    """Kalpli kapak: mandalı "tık" der, minicik menteşesi cikler, üstündeki çıngırak iki kez çınlar."""
+    length = 0.95
+    out = 0.50 * knock(rng, length, [(freq * 1.9, power, decay * 0.6) for freq, power, decay in LATCH]
+                       + grain(rng, 1400, 6000, 12, 0.2, 0.005), contact=0.0004, snap=0.12)
+    rate, notes = (([(0.03, 150), (0.16, 300), (0.30, 240)], (88, 93)), ([(0.03, 260), (0.14, 190), (0.30, 330)], (91, 86)))[i]
+    hinge = [(1150, 0.8, 0.007), (1720, 1.0, 0.006), (2350, 0.6, 0.004), (3100, 0.25, 0.003)]
+    out += 0.10 * creak(rng, length, rate, [(0.03, 0), (0.09, 0.8), (0.18, 0.4), (0.24, 0.6), (0.32, 0)], vary(rng, hinge))
+    # Çıngırak küçüktür: keçeli tokmak, çabuk sönen iki nota
+    for at, note, power in ((0.10, notes[0], 0.34), (0.215, notes[1], 0.26)):
+        bell = chime(rng, note, length - at, 0.0012)
+        put(out, power * bell * np.exp(-seconds(len(bell) / RATE) / 0.22), at)
+    return room(apply(out, low(5200, 0.65)), 0.16)
+
+
 def rain(rng, i):
     """Verandanın saçağına ve taşlara yağan yağmur; arada oluktan iri damlalar düşer."""
     length = 6.0
@@ -1217,6 +1273,9 @@ SOUNDS = {
     "nine_adim": (4, slippers, -29, False),
     "lokma_konus": (8, fish_talk, -21, False),
     "lokma_panik": (2, fish_panic, -20, False),
+    "findik_konus": (8, mouse_talk, -20.5, False),
+    "findik_sevin": (2, mouse_cheer, -20, False),
+    "findik_kapi": (2, mouse_door, -26, False),
     "kabarcik": (3, bubbles, -26, False),
     "yagmur": (1, rain, -25, True),
     "gok": (2, thunder, -21, False),

@@ -89,6 +89,11 @@ func fit(owner_fixture: Node3D, handle: AABB, spout: Vector3) -> void:
 	_draw()
 
 
+## Musluğun kolu, dünyada.
+func handle_at() -> Vector3:
+	return _handle.global_transform * (_handle.get_child(0) as Node3D).position
+
+
 func turn(on: bool) -> void:
 	if is_on == on:
 		return

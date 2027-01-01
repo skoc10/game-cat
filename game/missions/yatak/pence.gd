@@ -87,3 +87,7 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return _machine.base.global_position + Vector3.UP * 0.95
+
+
+func where() -> Array[Vector3]:
+	return [] if _machine.is_played else [focus()]

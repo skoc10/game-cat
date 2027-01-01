@@ -18,7 +18,6 @@ var _task: Label
 var _score: Label
 var _bar: ProgressBar
 var _clock: Label
-var _pages: Label
 var _back: ColorRect
 var _model: Node3D
 var _buzz := 0.0
@@ -45,7 +44,7 @@ func _ready() -> void:
 	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Titrerken saatle birlikte oynar; ayrı dursaydı camın altında kalıp kararırdı.
 	_model.add_child(quad)
-	show_mission(null, 0, 0)
+	show_mission(null)
 
 
 func set_strap(color: Color) -> void:
@@ -63,8 +62,6 @@ func _build_screen() -> void:
 	_back.size = SCREEN
 	_view.add_child(_back)
 	_clock = _label(Vector2(14, 6), 26, Color(Ui.INK, 0.7), 160)
-	_pages = _label(Vector2(150, 6), 26, Color(Ui.INK, 0.7), 136)
-	_pages.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_title = _label(Vector2(12, 38), 27, Ui.ROSE.lerp(Ui.INK, 0.30), 276)
 	_task = _label(Vector2(12, 72), 31, Ui.INK, 276)
 	_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -93,8 +90,8 @@ func _label(at: Vector2, size: int, color: Color, wide: float) -> Label:
 	return label
 
 
-## Ekranda bu görev yazar; index ve total kaçıncı görev olduğudur.
-func show_mission(mission: Mission, index: int, total: int) -> void:
+## Ekranda bu görev yazar.
+func show_mission(mission: Mission) -> void:
 	_title.text = mission.title() if mission else ""
 	_task.text = mission.task() if mission else tr("TASK_NONE")
 	_score.text = mission.score() if mission else ""
@@ -104,7 +101,6 @@ func show_mission(mission: Mission, index: int, total: int) -> void:
 	_bar.size.x = 284.0 - from
 	_bar.visible = mission != null and mission.goal > 1 and _bar.size.x > 50.0
 	_bar.value = 100.0 * mission.count / mission.goal if mission else 0.0
-	_pages.text = "%d/%d" % [index + 1, total] if total > 1 else ""
 	_redraw()
 
 

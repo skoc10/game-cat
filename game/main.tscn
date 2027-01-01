@@ -17,6 +17,9 @@
 [ext_resource type="Script" path="res://game/ui/closet_menu.gd" id="closet"]
 [ext_resource type="Script" path="res://game/ui/credits.gd" id="credits"]
 [ext_resource type="Script" path="res://game/ui/who_menu.gd" id="who"]
+[ext_resource type="Script" path="res://game/world/guide.gd" id="guide"]
+[ext_resource type="Script" path="res://game/ui/missions_menu.gd" id="missions"]
+[ext_resource type="Script" path="res://game/ui/findik_menu.gd" id="findik"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("main_script")
@@ -46,6 +49,9 @@ script = ExtResource("narrator")
 [node name="Gadgets" type="Node" parent="."]
 script = ExtResource("gadgets")
 
+[node name="Guide" type="Node3D" parent="."]
+script = ExtResource("guide")
+
 [node name="Opening" type="CanvasLayer" parent="."]
 script = ExtResource("opening")
 
@@ -65,3 +71,9 @@ script = ExtResource("credits")
 
 [node name="ClosetMenu" type="CanvasLayer" parent="."]
 script = ExtResource("closet")
+
+[node name="MissionsMenu" type="CanvasLayer" parent="."]
+script = ExtResource("missions")
+
+[node name="FindikMenu" type="CanvasLayer" parent="."]
+script = ExtResource("findik")

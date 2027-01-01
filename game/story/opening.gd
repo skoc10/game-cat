@@ -211,6 +211,11 @@ func _on_struck(body: CollisionObject3D, at: Vector3, _normal: Vector3) -> void:
 
 
 func _process(delta: float) -> void:
+	if not visible:
+		return
+	var keys := "_PAD" if hud.is_on_gamepad() else ""
+	_hint.text = "OPEN_HINT" + keys
+	_skip.text = "CREDIT_SKIP" + keys
 	if _step == 2 and _cover.color.a < 0.05:
 		_wait -= delta
 		if _wait <= 0.0:

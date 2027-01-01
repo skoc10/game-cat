@@ -60,3 +60,7 @@ func _place() -> Vector3:
 
 func focus() -> Vector3:
 	return _place() + Vector3.UP * 0.25
+
+
+func where() -> Array[Vector3]:
+	return [focus()] if carries([BLANKET]) else spots([BLANKET])

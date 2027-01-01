@@ -54,3 +54,10 @@ func _on_step(_speed: float) -> void:
 
 func focus() -> Vector3:
 	return cat.global_position
+
+
+## Kavanoz, sonra birikinti; patisi reçelliyse yalnızca yürümesi gerekir.
+func where() -> Array[Vector3]:
+	if _sticky > 0:
+		return []
+	return [_puddle.global_position + Vector3.UP * 0.05] if is_instance_valid(_puddle) else spots([JAR])

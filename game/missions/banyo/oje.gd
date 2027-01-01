@@ -81,3 +81,18 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return cat.global_position
+
+
+## Patisi boyalıysa yalnızca yürümesi gerekir; değilse izi eksik renkler.
+func where() -> Array[Vector3]:
+	if _wet > 0 and _prints[_color] < EACH:
+		return []
+	var found: Array[Vector3] = []
+	for i in COLORS.size():
+		if _prints[i] >= EACH:
+			continue
+		if _puddles.has(i):
+			found.append(_puddles[i] + Vector3.UP * 0.05)
+		elif is_instance_valid(_bottles[i]):
+			found.append(_bottles[i].center())
+	return found

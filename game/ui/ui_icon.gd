@@ -4,6 +4,9 @@ extends Control
 ##
 ## Hepsi yumuşak köşeli çokgenlerden oluşur; önce koyu kenarları, sonra içleri boyanır. Resim dosyası gerekmez, her
 ## boyda keskin durur. Ölçüler -1 ile 1 arasındadır, +y aşağıdır.
+##
+## Bir resmin bütün çokgenleri tek ağda birleşir ve saklanır: menüler yüzlerce resim gösterir, her parçayı her karede ayrı
+## ayrı çizmek tarayıcıyı ve telefonu yorar.
 
 const INK := Color(0.42, 0.25, 0.33)
 const PINK := Color(1.0, 0.62, 0.73)
@@ -11,7 +14,11 @@ const MILK := Color(1.0, 0.985, 0.97)
 const GOLD := Color(1.0, 0.80, 0.38)
 const LILAC := Color(0.78, 0.70, 0.98)
 
+## Kenarlar pürüzsüz dursun diye dışarı doğru saydamlaşan ince geçiş (piksel); ince çizgide enine göre daralır.
+const FEATHER := 1.25
+
 static var _textures: Dictionary[String, Texture2D] = {}
+static var _meshes: Dictionary[String, ArrayMesh] = {}
 
 var kind: StringName = &"heart":
 	set(value):
@@ -61,37 +68,109 @@ static func _svg(what: StringName, size: float, color: Color) -> String:
 
 
 ## Resmi verilen yere çizer; canvas'ın _draw'ı içinden çağrılır. Kenar çizgisi olmayan sade biçim için ink saydam verilir.
-static func paint(canvas: CanvasItem, what: StringName, center: Vector2, radius: float, color := PINK, ink := INK) -> void:
-	for layer: Array in _layers(what, color):
-		var outlined: bool = layer[0]
-		var parts: Array = layer[1]
-		if outlined and ink.a > 0.0:
-			for part: Array in parts:
-				_stroke(canvas, part[0], center, radius, ink)
-		for part: Array in parts:
-			_fill(canvas, part[0], center, radius, part[1])
+## fade bütün resmin saydamlığıdır.
+static func paint(canvas: CanvasItem, what: StringName, center: Vector2, radius: float, color := PINK, ink := INK, fade := 1.0) -> void:
+	# Yeri daha belli olmamış simge.
+	if radius <= 0.0:
+		return
+	# Ağlar tam sayı boylarda saklanır, aradaki boylar küçültülerek çizilir.
+	var place := Transform2D(0.0, Vector2.ONE * radius / ceilf(radius), 0.0, center)
+	canvas.draw_mesh(_mesh(what, ceilf(radius), color, ink), null, place, Color(1.0, 1.0, 1.0, fade))
 
 
-static func _stroke(canvas: CanvasItem, shape: PackedVector2Array, center: Vector2, radius: float, ink: Color) -> void:
+## Sade biçimlerden bir desen: kaç tane olursa olsun tek çizim. places her biçimin yerleridir.
+##
+## draw_multimesh burada kullanılmaz: tarayıcı sürümünün çizim motoru ondan sonra bazı 3B eşyaları çizmiyor (Godot 4.7).
+static func scatter(canvas: CanvasItem, places: Dictionary[StringName, PackedVector2Array], radius: float, color: Color) -> void:
+	var points := PackedVector2Array()
+	var colors := PackedColorArray()
+	for what in places:
+		var one := _cut(_layers(what, color), radius, Color.TRANSPARENT)
+		for at in places[what]:
+			points.append_array(Transform2D(0.0, at) * (one[0] as PackedVector2Array))
+			colors.append_array(one[1])
+	_paint_own(canvas, points, colors)
+
+
+## Verilen [çokgen, renk] parçalarını sırayla, tek çizimde boyar.
+static func paint_shapes(canvas: CanvasItem, parts: Array) -> void:
+	var made := _cut([[false, parts]], 1.0, Color.TRANSPARENT)
+	_paint_own(canvas, made[0], made[1])
+
+
+## Bir kez kurulan, yalnız bu canvas'a ait ağ. Çizim komutu ağı ayakta tutmaz, canvas tutar.
+static func _paint_own(canvas: CanvasItem, points: PackedVector2Array, colors: PackedColorArray) -> void:
+	if points.is_empty():
+		return
+	var made := _weld(points, colors)
+	canvas.set_meta(&"painted", made)
+	canvas.draw_mesh(made, null)
+
+
+static func _mesh(what: StringName, radius: float, color: Color, ink: Color) -> ArrayMesh:
+	var key := "%s %d %s %s" % [what, roundi(radius), color.to_html(), ink.to_html()]
+	if not _meshes.has(key):
+		var made := _cut(_layers(what, color), radius, ink)
+		_meshes[key] = _weld(made[0], made[1])
+	return _meshes[key]
+
+
+static func _weld(points: PackedVector2Array, colors: PackedColorArray) -> ArrayMesh:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_COLOR] = colors
+	var made := ArrayMesh.new()
+	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return made
+
+
+## Katmanları üçgenlere böler: kenarlı katmanda önce bütün parçaların genişletilmiş koyu hâli, sonra içleri.
+## [köşeler, renkleri]; her üç köşe bir üçgendir.
+static func _cut(layers: Array, radius: float, ink: Color) -> Array:
+	var points := PackedVector2Array()
+	var colors := PackedColorArray()
+	for layer: Array in layers:
+		if layer[0] and ink.a > 0.0:
+			for part: Array in layer[1]:
+				points.append_array(_triangles(part[0], radius, maxf(radius * 0.20, 1.5), ink, colors))
+		for part: Array in layer[1]:
+			points.append_array(_triangles(part[0], radius, 1.0, part[1], colors))
+	return [points, colors]
+
+
+## Bir çokgenin üçgenleri; renkleri colors'a eklenir. Çokgen, çevresinde width kalınlığında bir çizgi varmış gibi genişler.
+static func _triangles(shape: PackedVector2Array, radius: float, width: float, color: Color, colors: PackedColorArray) -> PackedVector2Array:
 	var line: PackedVector2Array = []
 	for point in shape:
-		# Üst üste binen noktalar çizgide diken çıkarır.
-		if line.is_empty() or line[-1].distance_to(center + point * radius) > radius * 0.02:
-			line.append(center + point * radius)
-	if line[-1].distance_to(line[0]) < radius * 0.02:
+		# Üst üste binen noktalar kenarda diken çıkarır.
+		if line.is_empty() or line[-1].distance_to(point * radius) > radius * 0.02:
+			line.append(point * radius)
+	if line[-1].distance_to(line[0]) <= radius * 0.02:
 		line.remove_at(line.size() - 1)
-	line.append(line[0])
-	line.append(line[1])
-	canvas.draw_polyline(line, ink, maxf(radius * 0.20, 1.5), true)
-
-
-static func _fill(canvas: CanvasItem, shape: PackedVector2Array, center: Vector2, radius: float, color: Color) -> void:
-	var placed: PackedVector2Array = []
-	for point in shape:
-		placed.append(center + point * radius)
-	canvas.draw_colored_polygon(placed, color)
-	placed.append(placed[0])
-	canvas.draw_polyline(placed, color, 1.0, true)
+	var feather := minf(FEATHER, width * 0.625)
+	var grow := (width - feather) / 2.0 + 0.06
+	var outward := -1.0 if Geometry2D.is_polygon_clockwise(line) else 1.0
+	var solid: PackedVector2Array = []
+	var edge: PackedVector2Array = []
+	for i in line.size():
+		var before := (line[i] - line[i - 1]).normalized().orthogonal() * outward
+		var after := (line[(i + 1) % line.size()] - line[i]).normalized().orthogonal() * outward
+		var away := (before + after).normalized()
+		# Sivri köşede uzayan uç sınırlanır.
+		away /= maxf(away.dot(before), 0.6)
+		solid.append(line[i] + away * grow)
+		edge.append(line[i] + away * (grow + feather))
+	var made: PackedVector2Array = []
+	for i in Geometry2D.triangulate_polygon(line):
+		made.append(solid[i])
+		colors.append(color)
+	var clear := Color(color, 0.0)
+	for i in line.size():
+		var next := (i + 1) % line.size()
+		made.append_array([solid[i], edge[i], solid[next], solid[next], edge[i], edge[next]])
+		colors.append_array([color, clear, color, color, clear, clear])
+	return made
 
 
 # --- Biçimler ---
@@ -275,11 +354,12 @@ static func _layers(what: StringName, color: Color) -> Array:
 				straws.append([rope([Vector2(-0.30 + x * 0.45, 0.34 + x * 0.1), Vector2(-0.36 + x * 0.9, 0.76)], 0.03), INK])
 			return [[true, [[rope([Vector2(-0.18, 0.02), Vector2(0.66, -0.86)], 0.09), pale], [soft([Vector2(-0.34, -0.16), Vector2(0.10, 0.20), Vector2(0.10, 0.92), Vector2(-0.94, 0.86)], 0.24), color]]], [false, straws]]
 		&"moon":
+			# İki çemberin kesiştiği yerde biter; taşan uç kendini keser ve boyanmaz.
 			var arc: PackedVector2Array = []
 			for i in 25:
-				arc.append(Vector2.from_angle(0.24 * PI + 1.52 * PI * i / 24.0) * 0.92)
+				arc.append(Vector2.from_angle(0.285 * PI + 1.43 * PI * i / 24.0) * 0.92)
 			for i in 19:
-				arc.append(Vector2(0.44, 0.0) + Vector2.from_angle(1.66 * PI - 1.32 * PI * i / 18.0) * 0.72)
+				arc.append(Vector2(0.44, 0.0) + Vector2.from_angle(1.555 * PI - 1.11 * PI * i / 18.0) * 0.72)
 			return [[true, [[arc, color]]], [false, [[star(Vector2(0.52, -0.06), 0.30), GOLD]]]]
 		&"note":
 			return [[true, [[rope([Vector2(-0.34, 0.56), Vector2(-0.34, -0.66), Vector2(0.56, -0.84), Vector2(0.56, 0.36)], 0.09), color], [oval(Vector2(-0.54, 0.58), Vector2(0.30, 0.23), -0.3), color],
@@ -295,6 +375,82 @@ static func _layers(what: StringName, color: Color) -> Array:
 			return [[false, [[rope([Vector2(-0.56, 0.0), Vector2(0.56, 0.0)], 0.17), color], [rope([Vector2(0.0, -0.56), Vector2(0.0, 0.56)], 0.17), color]]]]
 		&"check":
 			return [[true, [[heart(Vector2(0.0, 0.0), 0.98), color]]], [false, [[rope([Vector2(-0.34, 0.02), Vector2(-0.08, 0.28), Vector2(0.38, -0.24)], 0.10), MILK]]]]
+		&"list":
+			# Kalpli görev defteri
+			var rows := []
+			for y: float in [-0.20, 0.16, 0.52]:
+				rows.append([heart(Vector2(-0.31, y), 0.12, 14), color])
+				rows.append([rope([Vector2(-0.06, y), Vector2(0.36, y)], 0.055), INK.lerp(MILK, 0.35)])
+			return [[true, [[box(Vector2(0.0, 0.08), Vector2(0.74, 0.86), 0.26), color]]], [false, [[box(Vector2(0.0, 0.14), Vector2(0.56, 0.66), 0.16), MILK]] + rows], [true, [[box(Vector2(0.0, -0.78), Vector2(0.34, 0.16), 0.14), GOLD]]]]
+		&"findik":
+			# Fare Fındık: iri kulaklar, ak yanaklar, başında yapraklı bir fındık
+			var round_ears := []
+			var inner := []
+			var cheeks := [[oval(Vector2(0.0, 0.10), Vector2(0.13, 0.36)), MILK], [oval(Vector2(0.0, 0.70), Vector2(0.34, 0.17)), MILK]]
+			var eyes := []
+			for side: float in [-1.0, 1.0]:
+				round_ears.append([oval(Vector2(0.64 * side, -0.42), Vector2(0.35, 0.36)), color])
+				inner.append([oval(Vector2(0.65 * side, -0.41), Vector2(0.22, 0.23)), PINK])
+				cheeks.append([oval(Vector2(0.31 * side, 0.60), Vector2(0.42, 0.27), -0.18 * side), MILK])
+				eyes.append([oval(Vector2(0.35 * side, 0.18), Vector2(0.16, 0.21)), INK.darkened(0.35)])
+				eyes.append([oval(Vector2(0.35 * side - 0.05, 0.10), Vector2(0.065, 0.08), 0.0, 12), MILK])
+				eyes.append([oval(Vector2(0.62 * side, 0.46), Vector2(0.12, 0.08)), PINK])
+			var leaves := Color(0.66, 0.85, 0.55)
+			return [
+				[true, round_ears], [false, inner], [true, [[oval(Vector2(0.0, 0.27), Vector2(0.82, 0.64)), color]]], [false, cheeks + eyes],
+				[true, [[oval(Vector2(0.0, -0.64), Vector2(0.25, 0.27)), Color(0.80, 0.47, 0.25)]]], [false, [[oval(Vector2(-0.08, -0.74), Vector2(0.06, 0.07), 0.0, 12), Color(1.0, 0.86, 0.70)]]],
+				[true, [[soft([Vector2(-0.58, -0.24), Vector2(-0.30, -0.50), Vector2(0.0, -0.44), Vector2(0.30, -0.50), Vector2(0.58, -0.24), Vector2(0.46, -0.10), Vector2(0.27, -0.27), Vector2(0.12, -0.10), Vector2(0.0, -0.26), Vector2(-0.12, -0.10), Vector2(-0.27, -0.27), Vector2(-0.46, -0.10)], 0.10), leaves]]],
+				[false, [[oval(Vector2(0.0, 0.41), Vector2(0.10, 0.075)), PINK.darkened(0.16)],
+					[rope([Vector2(-0.16, 0.56), Vector2(-0.08, 0.62), Vector2(0.0, 0.54), Vector2(0.08, 0.62), Vector2(0.16, 0.56)], 0.032), INK]]],
+			]
+		&"pin":
+			var drop: PackedVector2Array = []
+			for i in 25:
+				drop.append(Vector2(0.0, -0.24) + Vector2.from_angle(0.84 * PI + 1.32 * PI * i / 24.0) * 0.70)
+			drop.append(Vector2(0.10, 0.84))
+			drop.append(Vector2(-0.10, 0.84))
+			return [[true, [[drop, color]]], [false, [[heart(Vector2(0.0, -0.26), 0.40), MILK]]]]
+		&"sofa":
+			var arms := []
+			for side: float in [-1.0, 1.0]:
+				arms.append([box(Vector2(0.72 * side, 0.26), Vector2(0.24, 0.40), 0.20), color.lightened(0.16)])
+			return [
+				[true, [[box(Vector2(-0.46, 0.80), Vector2(0.10, 0.12), 0.05), GOLD], [box(Vector2(0.46, 0.80), Vector2(0.10, 0.12), 0.05), GOLD], [box(Vector2(0.0, -0.10), Vector2(0.72, 0.60), 0.40), color]]],
+				[true, [[box(Vector2(0.0, 0.42), Vector2(0.58, 0.26), 0.14), pale]] + arms], [false, [[heart(Vector2(0.0, -0.24), 0.26), MILK]]],
+			]
+		&"cake":
+			return [
+				[true, [[soft([Vector2(-0.58, 0.10), Vector2(0.58, 0.10), Vector2(0.42, 0.90), Vector2(-0.42, 0.90)], 0.18), GOLD]]],
+				[true, [[oval(Vector2(0.0, 0.02), Vector2(0.80, 0.34)), color], [oval(Vector2(0.0, -0.30), Vector2(0.56, 0.32)), color], [oval(Vector2(0.0, -0.58), Vector2(0.30, 0.24)), color]]],
+				[false, [[oval(Vector2(-0.34, -0.08), Vector2(0.14, 0.08), -0.4), MILK], [oval(Vector2(-0.16, -0.42), Vector2(0.10, 0.06), -0.4), MILK]]],
+				[true, [[oval(Vector2(0.06, -0.80), Vector2(0.17, 0.17)), Color(0.92, 0.30, 0.38)]]],
+			]
+		&"duck":
+			return [
+				[true, [[soft([Vector2(0.48, 0.20), Vector2(1.0, -0.26), Vector2(0.88, 0.50)], 0.20), color], [oval(Vector2(0.06, 0.38), Vector2(0.80, 0.50)), color], [oval(Vector2(-0.28, -0.34), Vector2(0.48, 0.46)), color]]],
+				[true, [[oval(Vector2(-0.80, -0.22), Vector2(0.22, 0.13)), Color(1.0, 0.60, 0.30)]]],
+				[false, [[oval(Vector2(-0.44, -0.42), Vector2(0.07, 0.10)), INK], [oval(Vector2(-0.18, -0.16), Vector2(0.12, 0.08)), PINK], [oval(Vector2(0.24, 0.36), Vector2(0.38, 0.22), -0.25), color.lightened(0.45)]]],
+			]
+		&"key":
+			return [
+				[true, [[rope([Vector2(0.0, 0.0), Vector2(0.0, 0.84)], 0.13), color], [rope([Vector2(0.0, 0.50), Vector2(0.32, 0.50)], 0.11), color], [rope([Vector2(0.0, 0.82), Vector2(0.26, 0.82)], 0.11), color], [heart(Vector2(0.0, -0.40), 0.60), color]]],
+				[false, [[heart(Vector2(0.0, -0.42), 0.28), INK.lerp(color, 0.25)]]],
+			]
+		&"trophy":
+			var handles := []
+			for side: float in [-1.0, 1.0]:
+				handles.append([rope([Vector2(0.50 * side, -0.62), Vector2(0.86 * side, -0.56), Vector2(0.78 * side, -0.16), Vector2(0.40 * side, -0.02)], 0.08), color])
+			return [
+				[true, handles + [[box(Vector2(0.0, 0.40), Vector2(0.13, 0.30), 0.06), color]]], [true, [[box(Vector2(0.0, 0.76), Vector2(0.50, 0.17), 0.13), pale]]],
+				[true, [[soft([Vector2(-0.60, -0.88), Vector2(0.60, -0.88), Vector2(0.48, -0.06), Vector2(0.14, 0.24), Vector2(-0.14, 0.24), Vector2(-0.48, -0.06)], 0.26), color]]],
+				[false, [[star(Vector2(0.0, -0.40), 0.32), MILK]]],
+			]
+		&"cross":
+			return [[false, [[rope([Vector2(-0.48, -0.48), Vector2(0.48, 0.48)], 0.17), color], [rope([Vector2(0.48, -0.48), Vector2(-0.48, 0.48)], 0.17), color]]]]
+		&"pad_up", &"pad_down":
+			# Oyun kolunun yön tuşu; basılacak ucu boyalı
+			var tip := -1.0 if what == &"pad_up" else 1.0
+			return [[true, [[box(Vector2.ZERO, Vector2(0.86, 0.32), 0.16), MILK], [box(Vector2.ZERO, Vector2(0.32, 0.86), 0.16), MILK]]], [false, [[box(Vector2(0.0, 0.56 * tip), Vector2(0.24, 0.24), 0.12), color]]]]
 		&"none":
 			return [[true, [[oval(Vector2.ZERO, Vector2(0.82, 0.82), 0.0, 30), MILK]]], [false, [[rope([Vector2(-0.50, 0.50), Vector2(0.50, -0.50)], 0.09), color]]]]
 	return [[true, [[heart(), color]]]]

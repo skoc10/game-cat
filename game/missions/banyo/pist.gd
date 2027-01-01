@@ -73,3 +73,7 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return cat.global_position + Vector3.UP * 0.1
+
+
+func where() -> Array[Vector3]:
+	return [] if is_on_wet() else [_wet.position + Vector3.UP * 0.05]

@@ -48,3 +48,10 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return nine.global_position + Vector3.UP * 0.8
+
+
+## Önce kayıp eşya; kedi onu ağzına alınca Nine.
+func where() -> Array[Vector3]:
+	if not is_instance_valid(lost):
+		return []
+	return [focus()] if lost.held else [lost.center()]

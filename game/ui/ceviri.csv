@@ -54,7 +54,7 @@ PAD_THROW,"LT'yi basılı tut, bırak","Hold LT, release"
 CTRL_MEOW,Miyavla,Meow
 KEY_MEOW,F,F
 PAD_MEOW,X,X
-CTRL_WATCH,"Saate bak, sıradaki göreve geç","Check your watch, next task"
+CTRL_WATCH,Saate bak,Check your watch
 KEY_WATCH,Tab,Tab
 PAD_WATCH,Y,Y
 CTRL_RESET,Odayı topla,Tidy the room
@@ -70,7 +70,6 @@ MENU_RESUME,Devam et,Resume
 MENU_RESET,Odayı topla,Tidy the room
 MENU_QUIT,Çık,Quit
 MENU_CLOSET,Kıyafet dolabı,Wardrobe
-MENU_GAMES,Mini oyunlar,Mini games
 MENU_KEYS,Tuşlar,Controls
 MENU_SETTINGS,Ayarlar,Settings
 MENU_TITLE,Ana menü,Main menu
@@ -117,6 +116,7 @@ CREDIT_CAST,Oyuncular,Cast
 CREDIT_STATS,Senin yılın,Your year
 CREDIT_THANKS,Oynadığın için teşekkürler!,Thank you for playing!
 CREDIT_SKIP,Geç: Esc,Skip: Esc
+CREDIT_SKIP_PAD,Geç: Menu,Skip: Menu
 STAT_BROKEN,Kırılan eşya: {n},Things broken: {n}
 STAT_CAUGHT,Nine'ye yakalanma: {n},Caught by Nana: {n}
 STAT_MEOWS,Miyavlama: {n},Meows: {n}
@@ -252,10 +252,22 @@ WHO_NINE_CILEK,Reçel gibi oldum vallahi!,Sweet as strawberry jam!
 WHO_NINE_LAVANTA,Mis gibi lavanta kokuyor!,"Mmm, it smells of lavender!"
 WHO_NINE_PAPATYA,"Seviyor, sevmiyor... Seviyor!","Loves me, loves me not... Loves me!"
 WHO_NINE_KEDI_NINE,"Miyav! Nasıl, benzedim mi?",Meow! Do I look like you?
+WHO_NINE_TAVSAN_NINE,"Havuçlar benden sorulur, yavrum!","I'm in charge of the carrots, dear!"
+WHO_NINE_ARI_NINE,"Vız vız! Balım hazır, kuzum!","Bzz bzz! Honey's ready, sweetie!"
+WHO_NINE_BAHCE,Çiçeklerimi kim yemiş bakayım?,"Now, who nibbled my flowers?"
+WHO_NINE_PASTACI,Fırından yeni çıktım sayılır!,"Fresh out of the oven, that's me!"
+WHO_NINE_KAR_NINE,Kar da yağsa içim sıcacık!,"Let it snow, I'm warm as toast!"
+WHO_NINE_GECE,"Hadi yatağa, masal vakti!","Off to bed, it's story time!"
 WHO_MINA_KEDI,Miyav! Artık ikiziz!,Meow! Now we're twins!
 WHO_MINA_UYKUCU,Bugün pijama günü ilan edildi!,I hereby declare pyjama day!
 WHO_MINA_CILEK,Çilek mevsimi başlasın!,Let strawberry season begin!
 WHO_MINA_AYICIK,Kış uykusuna hazırım!,Ready to hibernate!
+WHO_MINA_TAVSAN,Havuç gören var mı? Hop hop!,"Anyone seen my carrot? Hop, hop!"
+WHO_MINA_KURBAGA,Vrak! Bugün zıplayarak gezeceğim!,Ribbit! I'm hopping everywhere today!
+WHO_MINA_ARI,Vızz! Bal gibi bir gün olacak!,Buzz! Today will be sweet as honey!
+WHO_MINA_GOKKUSAGI,"Yağmur bitti, ben çıktım!",The rain stopped and here I am!
+WHO_MINA_TEKBOYNUZ,"Dilek tut, boynuzum parlıyor!","Make a wish, my horn is glowing!"
+WHO_MINA_KAR,Kar yağsın da kartopu oynayalım!,"Come on, snow! It's snowball time!"
 KIYAFET_CILEK,Çilek,Strawberry
 KIYAFET_LAVANTA,Lavanta,Lavender
 KIYAFET_PAPATYA,Papatya,Daisy
@@ -263,3 +275,15 @@ KIYAFET_KEDI_NINE,Kedi Nine,Cat Nana
 KIYAFET_KEDI,Kedi,Kitty
 KIYAFET_UYKUCU,Uykucu,Sleepyhead
 KIYAFET_AYICIK,Ayıcık,Teddy
+KIYAFET_TAVSAN,Tavşan,Bunny
+KIYAFET_KURBAGA,Kurbağa,Froggy
+KIYAFET_ARI,Arı,Bumblebee
+KIYAFET_GOKKUSAGI,Gökkuşağı,Rainbow
+KIYAFET_TEKBOYNUZ,Tekboynuz,Unicorn
+KIYAFET_KAR,Kar Tanesi,Snowflake
+KIYAFET_TAVSAN_NINE,Tavşan Nine,Bunny Nana
+KIYAFET_ARI_NINE,Bal Arısı,Honey Bee
+KIYAFET_BAHCE,Bahçıvan,Gardener
+KIYAFET_PASTACI,Pastacı,Baker
+KIYAFET_KAR_NINE,Kar Nine,Snowy Nana
+KIYAFET_GECE,İyi Geceler,Good Night

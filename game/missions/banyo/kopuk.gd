@@ -40,3 +40,9 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return house.tub.surface() + Vector3.UP * 0.2
+
+
+func where() -> Array[Vector3]:
+	if carries(_bottles):
+		return [focus()]
+	return spots(Array(_bottles).filter(func(path: String) -> bool: return not _poured.has(path)))

@@ -80,3 +80,10 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return _tent.global_position + Vector3.UP * 0.35
+
+
+## Peluşlar, ağızda peluş varken ya da davetliler tamamken çadır.
+func where() -> Array[Vector3]:
+	if count >= GUESTS or carries(_plushies):
+		return [focus()]
+	return spots(Array(_plushies).filter(func(path: String) -> bool: return house.item(path) and not _is_in(house.item(path).center())))

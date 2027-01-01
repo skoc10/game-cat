@@ -5,6 +5,7 @@ extends CanvasLayer
 ## Nine ile Mina kilimin üstünde canlı durur (WhoStage); burada kartlar, yazılar ve seçimin kendisi vardır. Yeni
 ## oyunda açılıştan önce, sonradan ana menüden açılır. Seçim ancak ikinci ekranda "Devam" denince kayda geçer
 ## (Save.who, Save.outfit). Ekran her açılışta kurulur, kapanınca atılır; iki model boşuna bellekte durmaz.
+## Kıyafetlerin on kartı altta tek sıradadır ve hep görünür: kaydırmadan, tek dokunuşla ya da oklarla hepsine ulaşılır.
 
 ## Seçim kaydedildi.
 signal chosen
@@ -19,7 +20,18 @@ const WIDE := 1000.0
 const PERSON_CARD := Vector2(392, 540)
 const PERSON_CARD_TOP := 88.0
 const PLATE_TOP := 545.0
-const OUTFIT_CARD := Vector2(150, 172)
+## Kıyafet kartının en az ve en çok eni. En azı en dar ekranda (4:3) parmakla rahat basılan boydur; en çoğunda sıra,
+## geniş telefonların çentiğine girmez.
+const CARD_WIDE := Vector2(88.0, 120.0)
+const CARD_GAP := 8.0
+## Kart sırasının ekranın yanlarına ve altına uzaklığı, resmin kartın kenarına uzaklığı, altında ada kalan yer.
+const STRIP_SIDE := 20.0
+const STRIP_BOTTOM := 14.0
+const PICTURE_SIDE := 5.0
+const NAME_ROOM := 28.0
+const NAME_SIZE := 17
+## Parmakla basılan bir düğmenin en az boyu.
+const TOUCH := 88.0
 ## Kendiliğinden bir şey söylemeden önce geçen süre ve konuşma balonunun ekranda kalma süresi (saniye).
 const CHAT_AFTER := 7.0
 const BUBBLE_TIME := 4.6
@@ -52,7 +64,10 @@ var _go_on: Button
 ## İkinci ekran.
 var _wardrobe: Control
 var _outfits: Array[Button] = []
+var _back: Button
 var _done: Button
+## Kıyafet ekranının en son dizildiği sayfa boyu.
+var _arranged := Vector2.ZERO
 var _hint: Label
 var _title: Label
 var _bubble: Bubble
@@ -62,8 +77,6 @@ var _hello := 0
 var _dragging := false
 ## Son kullanılan alet oyun kolu mu?
 var _on_gamepad := false
-## Çekilmiş kart resimleri: [kişi, takım] → resim.
-var _pictures := {}
 var _was_paused := false
 
 
@@ -90,6 +103,8 @@ func open() -> void:
 	show()
 	_fit()
 	_people[who].grab_focus()
+	# İkinci ekrana geçilene kadar kartların resimleri hazır olur; önce şimdiki kişininkiler çekilir.
+	_stage.shoot([who, NineLook.WHO[1 - NineLook.WHO.find(who)]])
 
 
 func _shut() -> void:
@@ -102,7 +117,7 @@ func _shut() -> void:
 	_people.clear()
 	_plates.clear()
 	_outfits.clear()
-	_pictures.clear()
+	_arranged = Vector2.ZERO
 
 
 ## Kişinin üstüne gelindi ya da seçildi.
@@ -164,7 +179,6 @@ func _show_wardrobe() -> void:
 	_picture.mouse_filter = Control.MOUSE_FILTER_STOP
 	_stage.leave_only(who)
 	_stage.turn_to(who)
-	_stage.shoot(who)
 	_mark()
 	_say("WHO_%s_WHAT" % String(who).to_upper(), 0.7)
 	_outfits[outfit].grab_focus()
@@ -246,6 +260,8 @@ func _fit() -> void:
 		var feet := _stage.on_screen(WhoStage.SPOTS[person]) * _page.size
 		_people[person].position = Vector2(feet.x - PERSON_CARD.x / 2.0, PERSON_CARD_TOP)
 		_plates[person].position = Vector2(feet.x - _plates[person].size.x / 2.0, PLATE_TOP)
+	if _page.size != _arranged:
+		_arrange()
 
 
 func _turn(by: float) -> void:
@@ -294,7 +310,6 @@ func _build() -> void:
 	_root.add_child(_stage)
 	for person in NineLook.WHO:
 		_stage.dress(person, _worn[person])
-	_stage.pictured.connect(_on_pictured)
 	_back_layer = _layer()
 	_picture = TextureRect.new()
 	_picture.texture = _stage.get_texture()
@@ -369,52 +384,48 @@ func _build_people() -> void:
 
 
 func _build_wardrobe() -> void:
-	var row := Ui.row(12)
-	row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
-	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	row.offset_bottom = -18.0
-	_wardrobe.add_child(row)
-	var back := Ui.button("MENU_BACK", go_back, 150.0, 23)
-	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(back)
+	_back = _reachable(Ui.button("MENU_BACK", go_back, 160.0, 25))
+	var tone := WhoStage.tone(true)
 	for number in NineLook.OUTFITS[NineLook.WHO[0]].size():
-		var card := _card(OUTFIT_CARD, func() -> void:
+		var card := _card(Vector2.ZERO, func() -> void:
 			# Üstündeki takıma yeniden basan kararını vermiştir: klavyede ve oyun kolunda sıradaki basış "Devam" olur.
 			if number == outfit:
 				_done.grab_focus()
 			wear(number))
 		card.focus_entered.connect(_mark)
 		card.focus_exited.connect(_mark.call_deferred)
-		var inside := Ui.column(0)
-		inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
-		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(inside)
 		var picture := TextureRect.new()
-		picture.material = _picture.material
+		picture.material = tone
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		inside.add_child(picture)
-		var words := Ui.label("", 18, Ui.INK, true)
+		picture.set_anchors_preset(Control.PRESET_FULL_RECT)
+		picture.offset_left = PICTURE_SIDE
+		picture.offset_top = PICTURE_SIDE
+		picture.offset_right = -PICTURE_SIDE
+		picture.offset_bottom = -NAME_ROOM
+		card.add_child(picture)
+		var words := Ui.label("", NAME_SIZE, Ui.INK, true)
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		inside.add_child(words)
+		words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		words.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		words.offset_top = -NAME_ROOM
+		words.offset_bottom = -5.0
+		card.add_child(words)
 		var tick := Tick.new()
-		tick.position = Vector2(OUTFIT_CARD.x - 30.0, 4.0)
 		card.add_child(tick)
 		card.set_meta(&"picture", picture)
 		card.set_meta(&"words", words)
 		card.set_meta(&"tick", tick)
-		row.add_child(card)
+		_wardrobe.add_child(card)
 		_outfits.append(card)
-	_done = Ui.main_button("WHO_ON", go_on, 150.0, 23)
-	_done.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(_done)
-	var line: Array = [back]
-	line.append_array(_outfits)
-	line.append(_done)
-	_link([line])
+	_done = _reachable(Ui.main_button("WHO_ON", go_on, 160.0, 25))
+	_link([[_back, _done], _outfits])
+	# Sıranın uçları yandaki düğmeye bağlanır, yukarı ok yakındaki düğmeye çıkar; aşağısı üstündeki takımdır (_mark).
+	_outfits[0].focus_neighbor_left = _outfits[0].get_path_to(_back)
+	_outfits[-1].focus_neighbor_right = _outfits[-1].get_path_to(_done)
+	for number in _outfits.size():
+		_outfits[number].focus_neighbor_top = _outfits[number].get_path_to(_back if number < _outfits.size() / 2 else _done)
 	_hint = Ui.label("WHO_TURN", 15, Color(Ui.INK, 0.85))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -422,17 +433,52 @@ func _build_wardrobe() -> void:
 	_wardrobe.add_child(_hint)
 
 
+## Düğmeyi kıyafet ekranına koyar ve parmağa göre büyütür: kutusu göründüğü boyda kalır, üstündeki ve altındaki boşluk da
+## basılır.
+func _reachable(button: Button) -> Button:
+	_wardrobe.add_child(button)
+	var spare := (TOUCH - button.get_combined_minimum_size().y) / 2.0
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		var box: StyleBoxFlat = button.get_theme_stylebox(state).duplicate()
+		box.expand_margin_top -= spare
+		box.expand_margin_bottom -= spare
+		button.add_theme_stylebox_override(state, box)
+	button.custom_minimum_size.y = TOUCH
+	button.size = button.get_combined_minimum_size()
+	return button
+
+
+## Kıyafet ekranını sayfanın enine göre dizer: on kart yan yana sığar, "Geri" ile "Devam" sıranın iki ucunun üstündedir.
+func _arrange() -> void:
+	_arranged = _page.size
+	var count := _outfits.size()
+	var wide := clampf((_page.size.x - 2.0 * STRIP_SIDE + CARD_GAP) / count - CARD_GAP, CARD_WIDE.x, CARD_WIDE.y)
+	var shape := WhoStage.PICTURE
+	var card := Vector2(wide, roundf(PICTURE_SIDE + (wide - 2.0 * PICTURE_SIDE) * shape.y / shape.x + NAME_ROOM))
+	var left := (_page.size.x - count * (wide + CARD_GAP) + CARD_GAP) / 2.0
+	var top := _page.size.y - STRIP_BOTTOM - card.y
+	# Adların hepsi aynı boydadır; en uzunu karta sığmıyorsa hepsi birlikte küçülür.
+	var widest := 1.0
+	for one in NineLook.OUTFITS[who]:
+		widest = maxf(widest, Ui.TITLE_FONT.get_string_size(tr(one.title), HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x)
+	var letters := mini(NAME_SIZE, floori(NAME_SIZE * (wide - 12.0) / widest))
+	for number in count:
+		var one := _outfits[number]
+		one.size = card
+		one.position = Vector2(left + number * (wide + CARD_GAP), top)
+		one.pivot_offset = Vector2(wide / 2.0, card.y)
+		(one.get_meta(&"words") as Label).add_theme_font_size_override("font_size", letters)
+		(one.get_meta(&"tick") as Tick).position = Vector2(wide - 24.0, -2.0)
+	_back.position = Vector2(left, top - _back.size.y)
+	_done.position = Vector2(_page.size.x - left - _done.size.x, top - _done.size.y)
+
+
 func _fill_wardrobe() -> void:
 	for number in _outfits.size():
 		var card := _outfits[number]
 		card.get_meta(&"words").text = NineLook.outfit(who, number).title
-		card.get_meta(&"picture").texture = _pictures.get([who, number])
-
-
-func _on_pictured(person: StringName, number: int, picture: Texture2D) -> void:
-	_pictures[[person, number]] = picture
-	if person == who:
-		_outfits[number].get_meta(&"picture").texture = picture
+		card.get_meta(&"picture").texture = _stage.picture(who, number)
+	_arrange()
 
 
 ## Yön tuşları ve oyun kolu satır satır gezer; satır ucunda durur.
@@ -498,6 +544,8 @@ func _mark() -> void:
 		var on := number == outfit
 		_paint(card, CHOSEN if on else Ui.ROSE if card.has_focus() else Ui.EDGE, 6 if on or card.has_focus() else 3, 1.05 if on or card.has_focus() else 1.0)
 		(card.get_meta(&"tick") as Tick).visible = on
+	for button: Button in [_back, _done]:
+		button.focus_neighbor_bottom = button.get_path_to(_outfits[outfit])
 
 
 func _paint(card: Button, edge: Color, wide: int, grown: float) -> void:

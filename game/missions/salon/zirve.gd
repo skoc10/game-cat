@@ -28,3 +28,11 @@ func _on_rung(bell: Bell) -> void:
 
 func focus() -> Vector3:
 	return _rung[-1].base.center() if _rung else super()
+
+
+func where() -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	for bell in house.bells:
+		if not _rung.has(bell):
+			found.append(bell.base.center())
+	return found

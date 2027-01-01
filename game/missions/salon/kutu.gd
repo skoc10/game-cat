@@ -78,3 +78,12 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return cat.global_position + Vector3.UP * 0.12
+
+
+func where() -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	for path: String in BOXES:
+		var box := _box(path)
+		if box and box.is_inside_tree() and not _sat.has(path):
+			found.append(box.global_position + Vector3.UP * 0.12)
+	return found

@@ -7,32 +7,32 @@ OPEN_NAME,"Peki, sana ne isim versek?","So, what should we call you?"
 OPEN_WELCOME,"Hoş geldin, {name}! Artık kankayız!","Welcome home, {name}! We're besties now!"
 M_SATRANC_HINT,"Mina hamlesini düşünürken taşları tek tek it. Aklı bir karış havada, fark etmez... belki.","Push the pieces one by one while Mina is thinking. Her head is in the clouds, she won't notice... maybe."
 M_KUCAK_DO,Mina'nın kucağında {n} saniye mırla,Purr in Mina's lap for {n} seconds
-M_KUCAK_NEW,Mina'nın kucağında mırlama görevi geldi,New task: purr in Mina's lap
+M_KUCAK_NEW,Mina'nın kucağında mırlama görevi geldi,Purr in Mina's lap
 M_KUCAK_HINT,"Mina sallanan sandalyede oyun oynuyor, gözü ekranda. Kucağına zıpla ve kıpırdamadan dur.","Mina is in the rocking chair, glued to her game console. Jump into her lap and stay still."
 M_SOBA_HINT,"Anahtar çalar saatin arkasında. Mina uyuyakalmış; kırma, dökme, yoksa uyanır!",The key is behind the alarm clock. Mina has dozed off; no crashing about or she'll wake up!
 M_UN_DO,Una bulan ve Mina'yı korkut,Get covered in flour and scare Mina
-M_UN_NEW,Una bulanıp Mina'yı korkutma görevi geldi,New task: scare Mina as a flour ghost
+M_UN_NEW,Una bulanıp Mina'yı korkutma görevi geldi,Scare Mina as a flour ghost
 M_UN_HINT,"Un çuvalını tezgâhtan devir, bembeyaz ol. Sonra Mina'nın önüne geçip miyavla!",Tip the flour sack off the counter and turn white. Then get in front of Mina and meow!
 M_KRUVASAN_HINT,Duvardaki kedi geçidi salona açılır. Mina seni ağzında kruvasanla görürse geri alır!,"The cat flap in the wall leads to the living room. If Mina sees you with one, she takes it back!"
 M_KASIK_DO,Tahta kaşığı bulup Mina'ya götür,Find the wooden spoon and bring it to Mina
-M_KASIK_NEW,Mina'nın kaşığını bulma görevi geldi,New task: find Mina's wooden spoon
+M_KASIK_NEW,Mina'nın kaşığını bulma görevi geldi,Find Mina's wooden spoon
 M_KASIK_HINT,"Mina kaşığını düşürdü. Masanın altına bak, sonra ona götür.","Mina dropped her spoon. Look under the table, then bring it to her."
 M_DUS,Su Şakası,Splash Prank
 M_DUS_DO,Mina küveti silerken suyu aç,Turn on the water while Mina wipes the tub
-M_DUS_NEW,Mina'ya soğuk su şakası görevi geldi,New task: splash Mina with cold water
+M_DUS_NEW,Mina'ya soğuk su şakası görevi geldi,Splash Mina with cold water
 M_DUS_HINT,"Mina küveti silmeye eğilsin, sen küvetin musluğuna pati at. Sonra da kaç!","Wait until Mina leans over to wipe the tub, then swat its tap. And run!"
 M_GOZLUK,Toka Servisi,Hair Clip Service
 M_GOZLUK_DO,Mina'nın saç tokasını bulup götür,Find Mina's hair clip and bring it to her
-M_GOZLUK_NEW,Mina'nın saç tokasını bulma görevi geldi,New task: find Mina's hair clip
+M_GOZLUK_NEW,Mina'nın saç tokasını bulma görevi geldi,Find Mina's hair clip
 M_GOZLUK_HINT,"Kâkülü gözüne düştü, önünü göremiyor. Kovanın oralara bak, sonra tokayı ona götür.","Her fringe fell over her eyes and she can't see a thing. Look around the bucket, then bring her the clip."
 M_TUY_HINT,"Yastıklara art arda pati at, tüyler uçuşsun! Beyaz olan Mina'nın, ona dokunma.","Swat the pillows until feathers fly! The white one is Mina's, leave it."
 M_BAVUL_DO,"Bavula saklan, Mina gelince fırla",Hide in the suitcase and jump out at Mina
 M_BAVUL_HINT,Açık bavula gir ve çömel. Mina yaklaşınca zıpla!,"Get into the open suitcase and crouch. When Mina comes close, jump!"
 M_BATTANIYE_DO,Üşüyen Mina'nın üstünü ört,"Cover Mina, she is cold"
-M_BATTANIYE_NEW,Üşüyen Mina'yı örtme görevi geldi,"New task: cover Mina, she is cold"
-M_YASTIK_NEW,Anahtar görevi geldi: Mina'nın yastığına bak,Key task: look at Mina's pillow
+M_BATTANIYE_NEW,Üşüyen Mina'yı örtme görevi geldi,"Cover Mina, she is cold"
+M_YASTIK_NEW,Anahtar görevi geldi: Mina'nın yastığına bak,Look at Mina's pillow
 M_HAPSU_DO,Mina'yı {n} kere hapşırt,Make Mina sneeze {n} times
-M_HAPSU_NEW,Mina'yı {n} kere hapşırtma görevi geldi,New task: make Mina sneeze {n} times
+M_HAPSU_NEW,Mina'yı {n} kere hapşırtma görevi geldi,Make Mina sneeze {n} times
 M_HAPSU_HINT,"Karabiberlik ocağın yanında. Mina yemeğin başındayken ona pati at, gerisini burnu halleder.","The pepper pot is next to the stove. Swat it while Mina is cooking, her nose will do the rest."
 M_HAPSU_HINT2,"Mina henüz ocağın başına geçmedi, biraz bekle.","Mina isn't at the stove yet, wait a little."
 M_MACUN_HINT,"Mina dev macunu yerde unutmuş, lavabonun yanında. Zıpla ve göbeğine in: fışşş!",Mina left the giant toothpaste on the floor by the sink. Jump and land on its tummy: splurt!
@@ -106,3 +106,20 @@ LAPTOP_IDLE,"Ödev: Kediler
 2. Write a title
 3. Take the cat off
    the keyboard"
+M_KUCAK_1,Mina'yı bul: sallanan sandalyesinde oyun oynuyor.,Find Mina: she is playing in her rocking chair.
+M_SATRANC_1,"Mina satranç sehpasında hamlesini düşünüyor, yanına çık.",Mina is thinking at the chess table; get up beside her.
+M_SOBA_1,Mina uyuklarken sobanın üstüne çık.,Get on top of the stove while Mina dozes.
+M_SOBA_3,"Kırma, dökme: gürültü olursa Mina uyanır!",Don't break anything: noise wakes Mina!
+M_UN_3,Mina'nın önüne geç ve miyavla. {meow},Get in front of Mina and meow. {meow}
+M_HAPSU_1,Mina ocağın başına gelene kadar bekle.,Wait until Mina is at the stove.
+M_KASIK_2,Mina'nın yanına götür; o senden alır.,Bring it to Mina; she will take it from you.
+M_KRUVASAN_3,Minderine bırak. Mina görürse geri alır! {bite},"Drop it on your cushion. If Mina sees you, she takes it back! {bite}"
+M_GOZLUK_1,"Mina'nın saç tokası kovanın yanında, yerde.",Mina's hair clip is on the floor by the bucket.
+M_GOZLUK_2,Ağzına al ve ona götür. {bite},Pick it up and bring it to her. {bite}
+M_DUS_1,Mina'nın küvete eğilmesini bekle.,Wait until Mina leans over the tub.
+M_TUY_3,"Beyaz yastık Mina'nın, ona dokunma.","The white one is Mina's, so leave it alone."
+M_YILDIZ_1,Mina'nın yatağına çık ve zıpla. {jump},Get on Mina's bed and jump. {jump}
+M_PELUS_3,Mina peluşlarını sayana kadar öyle kal.,Stay like that until Mina has counted her plushies.
+M_BAVUL_3,Mina yaklaşınca zıpla! {jump},"When Mina comes close, jump! {jump}"
+M_BATTANIYE_2,"Yatağa kadar sürükle, Mina'nın üstüne bırak. {bite}",Drag it to the bed and drop it over Mina. {bite}
+M_YASTIK_1,Mina uyurken yatağa çık.,Get on the bed while Mina sleeps.

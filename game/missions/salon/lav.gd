@@ -43,7 +43,8 @@ func _physics_process(delta: float) -> void:
 	if cat.is_on_floor() and cat.global_position.y < 0.10:
 		_burn()
 		return
-	if not _started:
+	# Duvara tutunmak serbest ama süre kazandırmaz.
+	if not _started or cat.climb.on:
 		return
 	if cat.global_position.distance_to(_stood) > LAZY_DISTANCE:
 		_stood = cat.global_position
@@ -82,3 +83,16 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return cat.global_position + Vector3.UP * 0.1
+
+
+## Yerden kalkıp üstünden üstüne atlanacak mobilyalar; şimdi üstünde durduğu sayılmaz.
+func where() -> Array[Vector3]:
+	if house.room_at(cat.global_position) != &"salon":
+		return [Plan.DOORWAYS[&"salon"] + Vector3(-0.8, 0.3, 0.0)]
+	var found: Array[Vector3] = []
+	for name: String in ["Kanepe", "Koltuk1", "Koltuk2", "SatrancSehpasi", "Masa"]:
+		var box := (house.fixture(&"salon", name) as Fixture).world_box()
+		var top := Vector3(box.get_center().x, minf(box.end.y, 0.8), box.get_center().z)
+		if Vector2(top.x - cat.global_position.x, top.z - cat.global_position.z).length() > 0.5:
+			found.append(top)
+	return found

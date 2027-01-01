@@ -401,3 +401,80 @@ func kapi() -> void:
 	main.cat.paws.hide_watch()
 	await go(SETTLE)
 	shot("13-kirmizi-kapi-" + _language)
+
+
+## Duvardaki fare Fındık, salondaki kapısının önünde kediye görev verirken.
+func findik() -> void:
+	await open(0, &"sabah", {"coat": "sarman", "neck": "kalp_madalyon"})
+	nine_at(&"mutfak", "Look")
+	var door: Node3D = main.house.mouse_doors[&"salon"]
+	var front := door.global_basis.z.normalized()
+	var side := front.cross(Vector3.UP)
+	main.cat.place(door.global_position + front * 0.46 + side * 0.04 + Vector3.UP * 0.02, -front - side * 0.25)
+	main.cat.forced_pose = &"sit"
+	watch(door.global_position + front * 0.36 - side * 0.86 + Vector3.UP * 0.21, door.global_position + front * 0.24 + Vector3.UP * 0.155, 38.0)
+	await go(SETTLE)
+	door.come_out()
+	await go(1.6)
+	door.findik.play(&"wave", 1.4)
+	await go(0.5)
+	shot("14-findik")
+
+
+## Bütün görevlerin dizildiği ekran.
+func gorevler() -> void:
+	await open(1, &"sabah", {"coat": "gri_tekir"})
+	for id: StringName in [&"tirmik", &"havuz", &"zirve", &"domino", &"sarkac", &"soba"]:
+		save.done.erase(id)
+	save.done.append_array([&"pasta", &"lav"])
+	main.playing = true
+	main.story.running = true
+	main.story.chapter = 1
+	main.story.give(&"zirve").add(1)
+	await go(SETTLE)
+	main.open_missions()
+	for i in 600:
+		if not main.missions.is_drawing():
+			break
+		await process_frame
+	await go(0.4)
+	shot("15-gorevler-" + _language)
+	main.missions.close()
+
+
+## Perdeye tırmanan kedi; Mina ağzı açık bakıyor.
+func tirman() -> void:
+	await open(0, &"sabah", {"coat": "sarman", "clothes": "tulum"}, [&"mina", 0])
+	_stand_mate(&"salon", "Look", Vector3(-3.42, 0.0, 1.66), Vector3(-3.0, 0.0, 2.9))
+	await stand(Vector3(-3.05, 0.02, 2.62), Vector3(-3.05, 0.4, 3.4))
+	watch(Vector3(-1.50, 1.16, 0.86), Vector3(-3.02, 1.30, 2.62), 46.0)
+	await go(SETTLE)
+	send("move_forward", true)
+	send("jump", true)
+	for i in 240:
+		if main.cat.global_position.y > 1.30:
+			break
+		await process_frame
+	# Zıplama basılı kaldıkça kedi olduğu yerde tutunur.
+	send("move_forward", false)
+	main.cat.camera.rotation.x = deg_to_rad(24.0)
+	main.nine.startle("N_BOO1")
+	await go(0.5)
+	shot("16-tirman")
+	send("jump", false)
+
+
+## Kıyafet ekranı: on takımın kartları, üstünde tekboynuz giymiş Mina.
+func takimlar() -> void:
+	save.opening_seen = true
+	await _start()
+	main.who_menu.open()
+	await go(1.0)
+	main.who_menu.pick(&"mina")
+	await go(1.0)
+	main.who_menu.go_on()
+	await go(1.4)
+	main.who_menu._outfits[8].grab_focus()
+	main.who_menu.wear(8)
+	await go(1.7)
+	shot("17-takimlar-" + _language)

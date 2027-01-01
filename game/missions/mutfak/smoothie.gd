@@ -144,3 +144,11 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return _machine.center()
+
+
+func where() -> Array[Vector3]:
+	var carried := cat.mouth.item
+	if count >= FRUITS or carried and FRUIT.has(carried.kind):
+		return [focus()]
+	var fruit := spots(NEEDED)
+	return fruit if fruit else [focus()]

@@ -140,3 +140,8 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return _at[mini(count, goal - 1)] if _at else START
+
+
+## Bayrakların kendi işaretleri vardır; koşudan önce başlangıç gösterilir.
+func where() -> Array[Vector3]:
+	return [] if _at else [START + Vector3.UP * 0.24]

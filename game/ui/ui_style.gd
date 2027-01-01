@@ -62,6 +62,7 @@ static func ears(owner: Control, size: float, inner := Ui.PINK) -> Control:
 		var card := owner.get_theme_stylebox(&"panel") as StyleBoxFlat
 		var middle := owner.size.x / 2.0 - made.position.x
 		var away := minf(owner.size.x / 2.0 - size * 0.95, size * 5.2)
+		var parts := []
 		for side: float in [-1.0, 1.0]:
 			var foot := Vector2(middle + away * side, size * 0.34 - made.position.y)
 			var corners := PackedVector2Array([Vector2(-0.62, 0.0), Vector2(0.20 * side, -1.0), Vector2(0.62, 0.0)])
@@ -69,9 +70,109 @@ static func ears(owner: Control, size: float, inner := Ui.PINK) -> Control:
 				var shape := UiIcon.soft(corners, 0.34)
 				for i in shape.size():
 					shape[i] = foot + (shape[i] * layer[0] + Vector2(0.0, -0.34 * (1.0 - layer[0]))) * size
-				made.draw_colored_polygon(shape, layer[1])
-				shape.append(shape[0])
-				made.draw_polyline(shape, layer[1], 1.0, true))
+				parts.append([shape, layer[1]])
+		UiIcon.paint_shapes(made, parts))
+	return made
+
+
+## Üstüne gelinen ya da seçili olan kart hafifçe büyür.
+static func bounce(card: Button, by := 1.045) -> void:
+	var grow := func(on: bool) -> void:
+		card.pivot_offset = card.size / 2.0
+		card.z_index = int(on)
+		if card.is_inside_tree():
+			card.create_tween().tween_property(card, "scale", Vector2.ONE * (by if on else 1.0), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	card.mouse_entered.connect(grow.bind(true))
+	card.focus_entered.connect(grow.bind(true))
+	card.mouse_exited.connect(func() -> void: grow.call(card.has_focus()))
+	card.focus_exited.connect(func() -> void: grow.call(card.is_hovered()))
+
+
+static func fill(parent: Control, child: Control) -> void:
+	child.set_anchors_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(child)
+
+
+## Bir alanın üst (side 0) ya da alt (1) kenarının ortasına iliştirir.
+static func pin(parent: Control, child: Control, side: float, away: float) -> void:
+	child.anchor_left = 0.5
+	child.anchor_right = 0.5
+	child.anchor_top = side
+	child.anchor_bottom = side
+	child.offset_top = away
+	child.offset_bottom = away
+	child.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	child.grow_vertical = Control.GROW_DIRECTION_BEGIN if side > 0.5 else Control.GROW_DIRECTION_END
+	parent.add_child(child)
+
+
+## Bir alanın sol (corner 0) ya da sağ (1) üst köşesine iliştirir; ortadaki resmi örtmez.
+static func pin_corner(parent: Control, child: Control, corner: float, away: Vector2) -> void:
+	child.anchor_left = corner
+	child.anchor_right = corner
+	child.offset_left = away.x
+	child.offset_right = away.x
+	child.offset_top = away.y
+	child.offset_bottom = away.y
+	child.grow_horizontal = Control.GROW_DIRECTION_BEGIN if corner > 0.5 else Control.GROW_DIRECTION_END
+	parent.add_child(child)
+
+
+## Şeker renkli kaydırma çubuğu olan, yalnız aşağı yukarı kayan alan.
+static func scroll() -> ScrollContainer:
+	var made := ScrollContainer.new()
+	made.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	made.follow_focus = true
+	var bar := made.get_v_scroll_bar()
+	bar.custom_minimum_size.x = 12.0
+	bar.add_theme_stylebox_override("scroll", box(Color(1.0, 1.0, 1.0, 0.8), 6, 0, Ui.MILK, 6.0))
+	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		bar.add_theme_stylebox_override(state, box(Ui.ROSE if state == "grabber_pressed" else Ui.PINK.darkened(0.06), 6))
+	return made
+
+
+## Bir ekranın üstteki bölüm düğmesi: resmi ve adı. Rengini paint_tab verir.
+static func tab(icon: StringName, title: String, tint: Color, tall := 68.0) -> Button:
+	var made := Button.new()
+	made.custom_minimum_size.y = tall
+	made.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	made.pressed.connect(func() -> void: Sfx.ui(&"menu_sec"))
+	made.focus_entered.connect(func() -> void: Sfx.ui(&"menu_gez", -6.0))
+	var inside := Ui.column(1)
+	inside.alignment = BoxContainer.ALIGNMENT_CENTER
+	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fill(made, inside)
+	inside.add_child(UiIcon.make(icon, 34.0, tint))
+	var words := Ui.label(title, 14, Ui.INK, true)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	inside.add_child(words)
+	made.set_meta(&"inside", inside)
+	return made
+
+
+## Açık bölümün düğmesi dolu, ötekiler soluk durur.
+static func paint_tab(made: Button, tint: Color, on: bool) -> void:
+	for state: String in ["normal", "hover", "pressed"]:
+		var shape := box(tint.lerp(Ui.MILK, 0.35 if on else 0.90 if state == "normal" else 0.70), 20, 3, tint if on else tint.lerp(Ui.MILK, 0.55))
+		if on:
+			shaded(shape, 0.14, 5, 3.0)
+		made.add_theme_stylebox_override(state, shape)
+	made.add_theme_stylebox_override("focus", ring(22))
+
+
+## Klavyedeki gibi kabarık duran tuş adı.
+static func keycap(words: String, size := 15) -> Label:
+	var made := Ui.label(words, size, Ui.INK, true)
+	made.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var shape := box(Ui.MILK, 9, 2, Ui.EDGE)
+	shape.border_width_bottom = 4
+	shape.content_margin_left = 9
+	shape.content_margin_right = 9
+	shape.content_margin_top = 0
+	shape.content_margin_bottom = 3
+	made.add_theme_stylebox_override("normal", shape)
+	made.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	made.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return made
 
 
@@ -126,14 +227,17 @@ static func pill(icon: StringName, color: Color, size := 15) -> PanelContainer:
 
 ## Pembe zeminde çapraz dizilmiş soluk kalpler ve patiler. canvas'ın draw olayında çağrılır.
 static func sprinkle(canvas: Control, color: Color, step := 74.0, radius := 11.0) -> void:
+	var places: Dictionary[StringName, PackedVector2Array] = {&"heart": [], &"paw": [], &"star": []}
 	var row := 0
 	var y := step * 0.35
 	while y < canvas.size.y:
 		var x := step * (0.30 if row % 2 == 0 else 0.80)
 		var column := 0
 		while x < canvas.size.x:
-			UiIcon.paint(canvas, [&"heart", &"paw", &"heart", &"star"][(column + row * 2) % 4], Vector2(x, y), radius, color, Color.TRANSPARENT)
+			var kind: StringName = [&"heart", &"paw", &"heart", &"star"][(column + row * 2) % 4]
+			places[kind].append(Vector2(x, y))
 			x += step
 			column += 1
 		y += step * 0.62
 		row += 1
+	UiIcon.scatter(canvas, places, radius, color)

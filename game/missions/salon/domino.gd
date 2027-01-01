@@ -118,3 +118,8 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return _places[STONES / 2].origin + Vector3.UP * 0.1
+
+
+## Zincir ilk taştan başlar.
+func where() -> Array[Vector3]:
+	return [_places[0].origin + Vector3.UP * 0.08]

@@ -5,27 +5,31 @@ extends SubViewport
 ## Burada yalnızca oyunculuk vardır (yürüme, el sallama, dönme, kedinin zıplaması); kartlar, yazılar ve seçimin
 ## kendisi WhoMenu'dedir. Kamera +Z'dedir, kişiler ona dönük durur; ekranın sağı +X'tir.
 
-## Bir takımın kart resmi çekildi.
-signal pictured(who: StringName, number: int, picture: Texture2D)
-
 const BODY := preload("res://game/nine/nine_body.tscn")
 const SPOTS: Dictionary[StringName, Vector3] = {&"nine": Vector3(-0.80, 0.0, 0.0), &"mina": Vector3(0.80, 0.0, 0.0)}
 ## Kedinin oturduğu yer, yanındaki kişiye göre; iç tarafta ve biraz öndedir.
 const CAT_SPOT := Vector3(0.36, 0.0, 0.34)
+## Kıyafet ekranında kişiyle yan yana oturur; daha öndeyken patileri kartların arkasında kalıyordu.
+const CAT_BESIDE := Vector3(0.46, 0.0, 0.04)
 const EYE := Vector3(0.0, 1.70, 6.90)
 const AIM := Vector3(0.0, 0.570, 0.0)
 const FOV := 21.6
+## Kıyafet ekranında kamera bu kadar yükselir (m): kişi aşağı iner, uzun kulaklarla şapkalar yazıların altında kalır.
+const RISE := 0.112
 ## Kişilerin yürüyüş hızı (m/s), dönüşün, takım değiştirirken kendi çevresinde dönmenin ve kedinin zıplayışının süresi.
 const WALK := 1.75
 const TWIRL := 0.78
 const LEAP := 0.46
 ## Gölgenin düştüğü yer (WebSun).
 const COVER := AABB(Vector3(-1.55, -0.06, -1.1), Vector3(3.1, 1.80, 2.4))
-## Kart resmi çekilen kişinin yeri, resmin boyu, ortasına gelen yükseklik ve bir resim için beklenen kare.
+## Kart resmi çekilen kişinin yeri, resmin boyu (piksel), resme sığan yükseklik ve resmin üst kenarı (m). En uzun kulak
+## ve şapka da sığar; bütün takımlar aynı yerden çekilir ki yüzler kartlarda aynı hizada dursun.
 const STUDIO := Vector3(40.0, 0.0, 0.0)
-const PICTURE := Vector2i(300, 264)
-const PORTRAIT: Dictionary[StringName, float] = {&"nine": 1.085, &"mina": 1.195}
-const SHOT_FRAMES := 2
+const PICTURE := Vector2i(256, 278)
+const PORTRAIT := 0.72
+const PORTRAIT_TOP: Dictionary[StringName, float] = {&"nine": 1.590, &"mina": 1.677}
+## Albümdeki resimlerin arasında kalan boşluk (piksel): kart küçülürken komşu resmin kenarı karışmaz.
+const GAP := 8
 
 var camera := Camera3D.new()
 ## Bakışların gittiği yer: farenin ekrandaki yeri, ortası (0, 0), kenarları 1.
@@ -44,18 +48,22 @@ var _cat_to := Vector3.ZERO
 var _leap := 1.0
 ## Öne çıkan kişi.
 var _star: StringName = &"nine"
+## Kart resimlerinin yan yana durduğu tek doku, resimlerin çekildiği yer ve çekilen kareyi albüme basan damga.
+var _album: SubViewport
 var _studio: SubViewport
 var _studio_camera: Camera3D
+var _stamp: TextureRect
 var _model: NineBody
+## Çekilecek resimler: [kişi, takım].
 var _queue: Array[Array] = []
-var _shooting: Array = []
-var _wait := 0
+var _rise := 0.0
 
 
-## Sahnenin ve kart resimlerinin gösterildiği yerin malzemesi (who_tone.gdshader).
-static func tone() -> ShaderMaterial:
+## Sahnenin ve kart resimlerinin gösterildiği yerin malzemesi (who_tone.gdshader). small: resim küçültülerek gösterilir.
+static func tone(small := false) -> ShaderMaterial:
 	var made := ShaderMaterial.new()
 	made.shader = preload("res://game/ui/who_tone.gdshader")
+	made.set_shader_parameter(&"small", small)
 	return made
 
 
@@ -114,6 +122,7 @@ func body(who: StringName) -> NineBody:
 
 ## İkisi de kilimin üstünde yan yana.
 func gather() -> void:
+	_rise = 0.0
 	for who in NineLook.WHO:
 		_people[who].visible = true
 		_goals[who] = SPOTS[who]
@@ -122,6 +131,7 @@ func gather() -> void:
 
 ## Seçilen ortaya gelir, öbürü el sallayıp çıkar.
 func leave_only(who: StringName) -> void:
+	_rise = RISE
 	for one in NineLook.WHO:
 		_spins[one] = 0.0
 		if one == who:
@@ -135,7 +145,8 @@ func leave_only(who: StringName) -> void:
 ## Kedi bu kişinin ayağının dibine zıplar, herkes ona döner.
 func turn_to(who: StringName) -> void:
 	_star = who
-	var beside := _goals[who] + CAT_SPOT * Vector3(1.0 if _goals[who].x <= 0.0 else -1.0, 1.0, 1.0)
+	var spot := CAT_BESIDE if _rise > 0.0 else CAT_SPOT
+	var beside := _goals[who] + spot * Vector3(1.0 if _goals[who].x <= 0.0 else -1.0, 1.0, 1.0)
 	if beside.distance_to(_cat_to) < 0.05:
 		return
 	_cat_from = _cat.position
@@ -181,6 +192,7 @@ func on_screen(point: Vector3) -> Vector2:
 func _process(delta: float) -> void:
 	# Modeller yüklenirken geçen uzun karede kimse yerinden fırlamasın.
 	delta = minf(delta, 0.05)
+	camera.position.y = lerpf(camera.position.y, EYE.y + _rise, 1.0 - exp(-7.0 * delta))
 	for who in _people:
 		_move(who, delta)
 	_move_cat(delta)
@@ -251,53 +263,94 @@ func _move_cat(delta: float) -> void:
 
 # --- Kart resimleri ---
 
-## Kişinin dört takımının resmini sırayla çeker; her biri pictured ile gelir.
-func shoot(who: StringName) -> void:
-	_queue.clear()
-	_shooting = []
+## Kişilerin bütün takımlarını sırayla resimler, her karede bir tane. Resimler albümde, ekran kartının belleğinde yan
+## yana durur; işlemciye hiç uğramadıkları için ekran takılmaz.
+func shoot(people: Array[StringName]) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	if _studio == null:
-		_studio = SubViewport.new()
-		_studio.size = PICTURE
-		_studio.transparent_bg = true
-		_studio.msaa_3d = Viewport.MSAA_4X
-		add_child(_studio)
-		_studio_camera = Camera3D.new()
-		_studio_camera.fov = 16.0
-		_studio_camera.cull_mask &= ~RoomLight.HOUSE_LAYER
-		_studio.add_child(_studio_camera)
-		_model = BODY.instantiate()
-		_model.who = who
-		_model.mood = &"happy"
-		add_child(_model)
-		_model.position = STUDIO
-		_model.rotation.y = PI + 0.32
-		_model.set_process(false)
-	_model.who = who
-	var aim := STUDIO + Vector3(0.0, PORTRAIT[who], 0.0)
-	_studio_camera.look_at_from_position(aim + Vector3(0.0, 0.14, 3.0), aim)
-	_model.pose_for_picture()
-	for number in NineLook.OUTFITS[who].size():
-		_queue.append([who, number])
+	_album = _booth(Vector2i((PICTURE.x + GAP) * NineLook.OUTFITS[people[0]].size(), (PICTURE.y + GAP) * NineLook.WHO.size()))
+	_album.disable_3d = true
+	_album.render_target_clear_mode = SubViewport.CLEAR_MODE_ONCE
+	add_child(_album)
+	# Stüdyo albümün içindedir: içteki görüntü önce çizilir, aynı karede albüme basılır.
+	_studio = _booth(PICTURE)
+	_studio.msaa_3d = Viewport.MSAA_4X
+	_album.add_child(_studio)
+	_studio_camera = Camera3D.new()
+	_studio_camera.fov = rad_to_deg(2.0 * atan(PORTRAIT / 6.0))
+	_studio_camera.cull_mask &= ~RoomLight.HOUSE_LAYER
+	_studio.add_child(_studio_camera)
+	_stamp = TextureRect.new()
+	_stamp.texture = _studio.get_texture()
+	# Boş göze, saydamlığıyla birlikte olduğu gibi basılır.
+	var ink := CanvasItemMaterial.new()
+	ink.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	_stamp.material = ink
+	_album.add_child(_stamp)
+	for who in people:
+		for number in NineLook.OUTFITS[who].size():
+			_queue.append([who, number])
+
+
+## Takımın kart resmi; sırası gelene kadar boş durur. Penceresiz koşuda resim yoktur (null).
+func picture(who: StringName, number: int) -> Texture2D:
+	if _album == null:
+		return null
+	var made := AtlasTexture.new()
+	made.atlas = _album.get_texture()
+	made.region = Rect2(_cell(who, number), Vector2(PICTURE))
+	return made
+
+
+## Resmin albümdeki yeri: her kişi bir satır.
+func _cell(who: StringName, number: int) -> Vector2:
+	return Vector2(Vector2i(number, NineLook.WHO.find(who)) * (PICTURE + Vector2i(GAP, GAP)))
+
+
+func _booth(pixels: Vector2i) -> SubViewport:
+	var made := SubViewport.new()
+	made.size = pixels
+	made.transparent_bg = true
+	made.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	return made
 
 
 func _take_pictures() -> void:
 	if _studio == null:
 		return
-	if _shooting:
-		_wait -= 1
-		if _wait > 0:
-			return
-		pictured.emit(_shooting[0], _shooting[1], ImageTexture.create_from_image(_studio.get_texture().get_image()))
-		_shooting = []
 	if _queue.is_empty():
-		_studio.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		# Çekim bitti; stüdyo ve içindeki beden boşuna bellekte durmaz, albüm kalır.
+		_stamp.queue_free()
+		_studio.queue_free()
+		_studio = null
+		_model = null
 		return
-	_shooting = _queue.pop_front()
-	_model.outfit = _shooting[1]
-	_wait = SHOT_FRAMES
-	_studio.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var who: StringName = _queue[0][0]
+	if _model == null or _model.who != who:
+		# Beden bir karede kurulur, ilk resmi sonraki karede çekilir.
+		_seat(who)
+		return
+	var number: int = _queue.pop_front()[1]
+	_model.outfit = number
+	_stamp.position = _cell(who, number)
+	_studio.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_album.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## Kişiyi stüdyoya oturtur.
+func _seat(who: StringName) -> void:
+	if _model:
+		_model.queue_free()
+	_model = BODY.instantiate()
+	_model.who = who
+	_model.mood = &"happy"
+	_studio.add_child(_model)
+	_model.position = STUDIO
+	_model.rotation.y = PI + 0.32
+	_model.set_process(false)
+	_model.pose_for_picture()
+	var aim := STUDIO + Vector3(0.0, PORTRAIT_TOP[who] - PORTRAIT / 2.0, 0.0)
+	_studio_camera.look_at_from_position(aim + Vector3(0.0, 0.14, 3.0), aim)
 
 
 # --- Sahnenin kuruluşu ---

@@ -46,7 +46,7 @@ func test_everything_comes_back() -> void:
 ## Ev arkadaşı seçilmeden önceki kayıtlar Pamuk Nine ile açılır; bozuk değerler oyunu durdurmaz.
 func test_saves_without_a_mate_belong_to_nine() -> void:
 	for pair: Array in [["{\"chapter\": 2, \"opening_seen\": true}", [&"nine", 0]], ["{\"who\": \"mina\", \"outfit\": 2}", [&"mina", 2]],
-			["{\"who\": \"mina\", \"outfit\": 99}", [&"mina", 3]], ["{\"who\": \"mina\", \"outfit\": \"iki\"}", [&"mina", 0]],
+			["{\"who\": \"mina\", \"outfit\": 99}", [&"mina", 9]], ["{\"who\": \"mina\", \"outfit\": \"iki\"}", [&"mina", 0]],
 			["{\"who\": \"dede\", \"outfit\": -4}", [&"nine", 0]], ["{\"who\": null, \"outfit\": null}", [&"nine", 0]], ["{\"who\": [5], \"outfit\": {}}", [&"nine", 0]]]:
 		Save.wipe()
 		_write(pair[0])

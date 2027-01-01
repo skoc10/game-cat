@@ -112,3 +112,7 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return _shelf.global_position + Vector3.UP * 0.25
+
+
+func where() -> Array[Vector3]:
+	return [] if is_in_gap() else [_shelf.to_global(GAP + Vector3.UP * 0.1)]

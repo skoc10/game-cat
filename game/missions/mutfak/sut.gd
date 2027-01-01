@@ -70,3 +70,7 @@ func _again() -> void:
 
 func focus() -> Vector3:
 	return house.home_of(BOWL).origin + Vector3.UP * 0.1
+
+
+func where() -> Array[Vector3]:
+	return spots([JUG]) if house.item(JUG) else [focus()]

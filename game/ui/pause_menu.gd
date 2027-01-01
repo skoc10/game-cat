@@ -1,19 +1,17 @@
 class_name PauseMenu
 extends CanvasLayer
-## Esc menüsü: oyun durur; solda işler, sağda tuşlar, ayarlar ya da mini oyunlar.
+## Esc menüsü: oyun durur; solda işler, sağda tuşlar ya da ayarlar.
 
 signal reset_requested
 signal closet_requested
 signal title_requested
-## Oyuncu bir mini oyunu yeniden oynamak istedi.
-signal game_requested(id: StringName)
+signal missions_requested
 signal closed
 
-const CONTROLS := ["TITLE", "LOOK", "MOVE", "RUN", "SNEAK", "JUMP", "SWAT", "PUSH", "BITE", "THROW", "MEOW", "WATCH", "RESET", "PAUSE"]
+const CONTROLS := ["TITLE", "LOOK", "MOVE", "RUN", "SNEAK", "JUMP", "CLIMB", "SWAT", "PUSH", "BITE", "THROW", "MEOW", "MISSIONS", "FINDIK", "WATCH", "RESET", "PAUSE"]
 const WIDTH := 250.0
 
 var _resume: Button
-var _games: Button
 var _page: VBoxContainer
 var _shown := &""
 
@@ -33,9 +31,8 @@ func _ready() -> void:
 	left.add_child(Ui.label("GAME_TITLE", 27, Ui.ROSE, true))
 	_resume = Ui.main_button("MENU_RESUME", close, WIDTH, 20, &"play")
 	left.add_child(_resume)
+	left.add_child(Ui.button("MENU_MISSIONS", _leave_for.bind(missions_requested), WIDTH, 20, &"list", Ui.ROSE))
 	left.add_child(Ui.button("MENU_CLOSET", _leave_for.bind(closet_requested), WIDTH, 20, &"hanger", Ui.LILAC))
-	_games = Ui.button("MENU_GAMES", _show_page.bind(&"games"), WIDTH, 20, &"star", Ui.GOLD)
-	left.add_child(_games)
 	left.add_child(Ui.button("MENU_KEYS", _show_page.bind(&"keys"), WIDTH, 20, &"paw", Ui.EDGE))
 	left.add_child(Ui.button("MENU_SETTINGS", _show_page.bind(&"settings"), WIDTH, 20, &"flower", Ui.EDGE))
 	left.add_child(Ui.button("MENU_RESET", _leave_for.bind(reset_requested), WIDTH, 20, &"broom", Ui.GOLD))
@@ -54,7 +51,6 @@ func _ready() -> void:
 
 func open(page := &"keys") -> void:
 	show()
-	_games.visible = not Save.records.is_empty()
 	_show_page(page)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -83,7 +79,6 @@ func _show_page(page: StringName) -> void:
 		&"settings":
 			_page.add_child(Ui.label("MENU_SETTINGS", 24, Ui.INK, true))
 			_page.add_child(SettingsPanel.new())
-		&"games": _write_games()
 
 
 func shown_page() -> StringName:
@@ -113,27 +108,6 @@ func _write_keys() -> void:
 				label.add_theme_stylebox_override("normal", key)
 				label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			table.add_child(label)
-
-
-## Bitirilmiş mini oyunlar rekorlarıyla; yeniden oynanabilir.
-func _write_games() -> void:
-	_page.add_child(Ui.label("MENU_GAMES", 24, Ui.INK, true))
-	for id in Story.all_minis():
-		if not Save.records.has(String(id)):
-			continue
-		var line := Ui.row(18)
-		_page.add_child(line)
-		var words := Ui.column(0)
-		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.add_child(words)
-		words.add_child(Ui.label("M_" + String(id).to_upper(), 20))
-		var record := Ui.label("", 15, Color(Ui.INK, 0.7))
-		record.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		record.text = tr("RECORD_BEST").format({what = Story.record_text(id, Save.records[String(id)])})
-		words.add_child(record)
-		line.add_child(Ui.main_button("MENU_PLAY", func() -> void:
-			close()
-			game_requested.emit(id), 130.0, 18, &"play"))
 
 
 func _input(event: InputEvent) -> void:

@@ -52,6 +52,8 @@ var claw: ClawMachine
 var bells: Array[Bell] = []
 var toys: Array[Toy] = []
 var mirrors: Array[Mirror] = []
+## Her odadaki kalpli kapı: duvarın içinde yaşayan Fındık'ın evi.
+var mouse_doors: Dictionary[StringName, MouseDoor] = {}
 ## Kırmızı kapıdaki dört asma kilit, anahtarların sırasıyla.
 var locks: Array[Item] = []
 
@@ -136,6 +138,9 @@ func _furnish() -> void:
 	claw = _set_up(ClawMachine.new(), &"hol", "PenceMakinesi")
 	for i in 3:
 		bells.append(_set_up(Bell.new(), &"kedi", "Canlar/Can%d" % (i + 1)))
+	for room in NAMES:
+		if rooms[room].has_node("FindikKapisi"):
+			mouse_doors[room] = _open_mouse_door(room)
 	Painting.hang_saved(self)
 	lokma = Lokma.new()
 	add_child(lokma)
@@ -153,11 +158,22 @@ func _set_up(toy: Toy, room: StringName, piece: String) -> Toy:
 	return toy
 
 
-## Oyuncakları kediyle tanıştırır.
+## Fındık'ın kapısını yerine takar. Konuşma ekranı oyunu durdurur, Fındık o sırada da dışarı çıkıp el sallar.
+func _open_mouse_door(room: StringName) -> MouseDoor:
+	var door := MouseDoor.new()
+	door.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(door)
+	door.fit(fixture(room, "FindikKapisi"))
+	return door
+
+
+## Oyuncakları ve Fındık'ın kapılarını kediyle tanıştırır.
 func play_with(cat: Cat) -> void:
 	for toy in toys:
 		toy.cat = cat
 		toy.meet()
+	for door: MouseDoor in mouse_doors.values():
+		door.watch(cat)
 
 
 ## Kırmızı kapının kilitleri. Yerleri kapi_kilitli modelindeki halkalardır.
@@ -204,6 +220,36 @@ func place_buttons(cat: Cat, on_found: Callable) -> void:
 			button.cat = cat
 			button.found.connect(on_found)
 			spot.add_child(button)
+
+
+# --- Fındık ---
+
+## Kapının feneri yanıp söner: Fındık orada oyuncuyu bekliyor.
+func call_findik(room: StringName, on: bool) -> void:
+	if mouse_doors.has(room):
+		mouse_doors[room].alert = on
+
+
+## Kapının önü; pati izleri oraya götürür.
+func findik_at(room: StringName) -> Vector3:
+	var door := mouse_doors.get(room) as MouseDoor
+	return door.global_transform * Vector3(0.0, 0.16, 0.06) if door else Vector3.INF
+
+
+## Bu odanın kapısı açılır, Fındık dışarı çıkar; öteki kapılardaki evine girer.
+func greet_findik(room: StringName) -> void:
+	for other in mouse_doors:
+		if other == room:
+			mouse_doors[other].come_out()
+		elif mouse_doors[other].state == MouseDoor.State.OUT:
+			mouse_doors[other].go_home()
+
+
+## Dışarıdaki Fındık aranan yeri eliyle gösterir.
+func point_findik(point: Vector3) -> void:
+	for room in mouse_doors:
+		if mouse_doors[room].state == MouseDoor.State.OUT and point.is_finite():
+			mouse_doors[room].findik.point_to(point)
 
 
 static func button_total() -> int:

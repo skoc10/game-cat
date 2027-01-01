@@ -29,3 +29,7 @@ func _on_bite(food: Item) -> void:
 
 func focus() -> Vector3:
 	return house.home_of(_tasted[-1] if _tasted else CAKES[0]).origin + Vector3.UP * 0.1
+
+
+func where() -> Array[Vector3]:
+	return spots(CAKES.filter(func(path: String) -> bool: return not _tasted.has(path)))

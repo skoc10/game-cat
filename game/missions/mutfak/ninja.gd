@@ -208,3 +208,7 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return cat.eye_position() + cat.look_direction() * 0.5
+
+
+func where() -> Array[Vector3]:
+	return [] if playing else [START + Vector3.UP * 0.24]

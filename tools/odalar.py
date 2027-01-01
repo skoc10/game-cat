@@ -172,6 +172,8 @@ def salon(Room):
     r.put("dergi", 1.10, 0.005, 2.42, 40, "nane")
     r.put("kutu", -2.66, 0, -1.55, 80, name="Kutu")
     r.put("puf", -2.30, 0, 2.60, 0, "erik")
+    # --- Fındık'ın kalpli kapısı: hol kapısının yanında; odanın çoğundan, hol kapısından ve kemerden görünür
+    r.put("findik_kapisi", e, 0, -0.66, -90, name="FindikKapisi")
     # --- Nine'nin durakları
     r.spot("Knit", "knit", 2.84, -1.72, (-0.79, 0.62), 0.48)
     r.spot("Doze", "doze", 1.20, -1.32, RIGHT, 0.44)
@@ -230,7 +232,7 @@ def kedi(Room):
     # --- Ortalık: tünel, trambolin, kartonlar
     r.put("kedi_tuneli", -5.98, 0, 1.30, 12, name="Tunel")
     r.put("trambolin", -7.45, 0, 1.18, 0, name="Trambolin")
-    for name, prop, x, z, yaw in (("KutuKucuk", "karton_kucuk", -8.36, 1.46, 30), ("KutuOrta", "karton_orta", -5.10, 1.88, -14), ("KutuBuyuk", "karton_buyuk", w + 0.42, -1.10, 90)):
+    for name, prop, x, z, yaw in (("KutuKucuk", "karton_kucuk", -8.24, 1.50, 30), ("KutuOrta", "karton_orta", -5.10, 1.88, -14), ("KutuBuyuk", "karton_buyuk", w + 0.42, -1.10, 90)):
         r.put(prop, x, 0, z, yaw, name=name, group="Kartonlar")
     # --- Oyuncaklar
     r.put("tuylu_olta", -6.58, 0, 2.02, 0, name="Olta")
@@ -248,6 +250,8 @@ def kedi(Room):
         r.put(prop, x, 0.60, 2.97, x * 40, tint)
     r.put("pelus_civciv", -7.22, 0.60, 2.96, 190)
     r.put("isikli_tavsan", -9.21, 0.80, 0.96, 80)
+    # --- Fındık'ın kalpli kapısı: kemerin karşısındaki duvarda, piyanoyla sahnenin arasında
+    r.put("findik_kapisi", w, 0, 1.62, 90, name="FindikKapisi")
     # --- Nine'nin durakları
     r.spot("Look", "look_around", -6.95, -0.72, RIGHT)
     r.spot("Sweep", "sweep", -4.95, 0.62, LEFT)
@@ -424,6 +428,8 @@ def mutfak(Room):
     for x, y, tint in ((-0.16, 1.42, "lacivert"), (0.18, 1.62, "kirmizi"), (0.50, 1.40, "yesil")):
         r.put("duvar_tabagi", x, y, s - 0.015, 180, tint)
     r.put("askili_saksi", -3.52, plan.HEIGHT - 0.04, -6.75, 0, "somon")
+    # --- Fındık'ın kalpli kapısı: hol kapısının yanında, boş duvarın dibinde
+    r.put("findik_kapisi", e, 0, -6.25, -90, name="FindikKapisi")
     # --- Nine
     r.spot("Cook", "cook", 0.80, n + 0.97, UP)
     r.spot("Wash", "cook", -0.50, n + 0.97, UP)
@@ -497,6 +503,8 @@ def hol(Room):
     r.put("poster_uzay", e - 0.002, 1.55, -5.05, -90, grip=1)
     r.put("saksi", 4.62, 0.95, n - 0.06, 0, "kirmizi")
     r.put("saksi", 4.98, 0.95, n - 0.06, 60, "gok")
+    # --- Fındık'ın kalpli kapısı: mutfak kapısının karşısında; kapı kanatları buraya açılmaz
+    r.put("findik_kapisi", e, 0, -4.40, -90, name="FindikKapisi")
     # --- Nine
     r.spot("Phone", "phone", phone[0] + 0.55, phone[1] + 0.10, LEFT)
     r.spot("Sweep", "sweep", middle, -0.35, UP)
@@ -576,6 +584,9 @@ def banyo(Room):
     r.put("tablo_balik", 7.00, 1.62, n + 0.013, 0, "turkuaz", grip=1)
     r.put("duvar_tabagi", 8.34, 1.60, s - 0.015, 180, "turkuaz")
     r.put("askili_saksi", 10.45, plan.HEIGHT - 0.04, -2.50, 0, "nane")
+    # --- Fındık'ın kalpli kapısı: kapıdan girenin tam karşısında, pistin dışında
+    r.put("findik_kapisi", e, 0, -4.20, -90, name="FindikKapisi")
+    # --- Nine
     r.spot("Wipe", "wipe", tub[0] - 0.22, n + 1.10, UP)
     r.spot("Wash", "idle", basin, s - 0.75, DOWN)
     r.spot("Laundry", "cook", washer[0], n + 0.90, UP)
@@ -669,6 +680,8 @@ def yatak(Room):
         r.put(prop, x, y, z, yaw, tint, grip=1)
     r.put("poster_uzay", 7.27, 1.62, s - 0.002, 180, grip=1)
     r.put("duvar_saati", 9.75, 1.75, s - 0.015, 180, "turkuaz")
+    # --- Fındık'ın kalpli kapısı: hol kapısının yanında, gardırobun kapaklarından uzakta
+    r.put("findik_kapisi", w, 0, -0.30, 90, name="FindikKapisi")
     # --- Nine
     r.spot("Sleep", "sleep", bed[0] - 0.35, bed[1] + 0.20, UP, 0.0, 0.625)
     r.spot("Mirror", "idle", vanity, n + 1.38, UP)
@@ -717,6 +730,8 @@ def gizli(Room):
         r.decor("flama", x, 2.60, z, yaw)
     for x in (7.05, 9.65):
         r.decor("isik_dizisi", x, 2.44, n + 0.04, 0)
+    # Fındık'ın kalpli kapısı: en alttaki fotoğrafların altında kalır, girişten görünür.
+    r.put("findik_kapisi", 7.95, 0, s, 180, name="FindikKapisi")
     r.mark("Lokma", 7.32, 0.500, n + 0.29, -30)
     r.spot("Party", "idle", table[0] + 0.78, table[1] + 0.15, LEFT)
     r.curtain("perde_kapali", "gizli_kuzey", 0.98, "erik", drop=0.90)

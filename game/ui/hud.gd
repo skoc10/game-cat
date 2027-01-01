@@ -1,15 +1,23 @@
 class_name Hud
 extends CanvasLayer
-## Oyun sırasında ekranda duranlar: orta nokta, üstte görev kutusu, altta konuşmalar ve solda kısa ipuçları.
-## Her ipucu yapılınca kaybolur.
+## Oyun sırasında ekranda duranlar: orta nokta, üstte görev kutusu, sağ üstte Fındık ve görevler düğmeleri, altta
+## konuşmalar ve solda kısa ipuçları. Her ipucu yapılınca kaybolur.
+
+## Görev kutusuna ya da görevler düğmesine basıldı.
+signal missions_requested
+## Fındık düğmesine basıldı.
+signal findik_requested
 
 const HINTS: Array[StringName] = [
-	&"HINT_MOVE", &"HINT_JUMP", &"HINT_SWAT", &"HINT_PUSH", &"HINT_BITE", &"HINT_THROW", &"HINT_RUN", &"HINT_MEOW", &"HINT_WATCH", &"HINT_MENU",
+	&"HINT_MOVE", &"HINT_JUMP", &"HINT_SWAT", &"HINT_CLIMB", &"HINT_PUSH", &"HINT_BITE", &"HINT_THROW", &"HINT_RUN", &"HINT_MEOW", &"HINT_WATCH", &"HINT_MENU",
 ]
 ## Ekranda aynı anda en çok bu kadar ipucu durur; biri öğrenilince sıradaki gelir.
 const AT_ONCE := 4
 ## Yürüme ipucunun kapanması için gidilen yol (metre).
 const WALKED_ENOUGH := 1.5
+
+## Yol gösterici; yol ekranın dışındaysa kenarda ok çıkar.
+var guide: Guide
 
 ## Son kullanılan alet: gamepad ise ipuçları onun tuşlarını yazar.
 var _on_gamepad := false
@@ -19,7 +27,11 @@ var _start := Vector3.ZERO
 
 var tasks := TaskBox.new()
 var talk := Talk.new()
+var findik_button := HudButton.make(&"findik", "NAME_FINDIK", "H", &"pad_down", Color(1.0, 0.86, 0.62), Color(0.80, 0.59, 0.44))
+var missions_button := HudButton.make(&"list", "MENU_MISSIONS", "G", &"pad_up", Color(1.0, 0.74, 0.83), Ui.ROSE)
 
+var _corner := Ui.row(2)
+var _way := WayArrow.new()
 var _card := ChapterCard.new()
 var _notice := Label.new()
 ## Baktığı şeyle ne yapabileceği ("Dolabını aç: pati at"). notice() varken görünmez.
@@ -43,8 +55,15 @@ func _ready() -> void:
 		_labels[hint] = label
 	_write()
 	_show_first()
-	for part: Control in [_card, tasks, talk]:
+	for part: Control in [_way, _card, tasks, talk, _corner]:
 		add_child(part)
+	_corner.add_child(findik_button)
+	_corner.add_child(missions_button)
+	_corner.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
+	_corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	findik_button.pressed.connect(findik_requested.emit)
+	missions_button.pressed.connect(missions_requested.emit)
+	tasks.pressed.connect(missions_requested.emit)
 	var low := CenterContainer.new()
 	low.set_anchors_preset(Control.PRESET_FULL_RECT)
 	low.anchor_top = 0.75
@@ -124,7 +143,7 @@ func prompt(text: String) -> void:
 ## Sahne oynanırken yalnızca konuşmalar görünür; ipuçları, görev kutusu ve orta nokta saklanır.
 func cinema(on: bool) -> void:
 	show()
-	for part: Control in [_reticle, _list, tasks, _notice, _shout]:
+	for part: Control in [_reticle, _list, tasks, _notice, _shout, _corner, _way]:
 		part.modulate.a = 0.0 if on else 1.0
 
 
@@ -152,6 +171,7 @@ func watch(cat: Cat) -> void:
 	_cat = cat
 	_start = cat.global_position
 	cat.leaped.connect(done.bind(&"HINT_JUMP"))
+	cat.climb.gripped.connect(done.bind(&"HINT_CLIMB"))
 	cat.meowed.connect(done.bind(&"HINT_MEOW"))
 	cat.paws.swatted.connect(func(_body: RigidBody3D) -> void: done(&"HINT_SWAT"))
 	cat.paws.pushed.connect(done.bind(&"HINT_PUSH"))
@@ -178,8 +198,9 @@ func remaining() -> int:
 func _process(_delta: float) -> void:
 	if _cat == null:
 		return
+	_way.way = guide.turn() if guide else Vector2.ZERO
 	_reticle.visible = not _cat.paws.reaching
-	var near := _cat.reach.is_useful()
+	var near := _prompt != "" or _cat.reach.is_useful()
 	if near != _reticle.active:
 		_reticle.active = near
 	if _cat.global_position.distance_to(_start) > WALKED_ENOUGH:
@@ -199,3 +220,10 @@ func _input(event: InputEvent) -> void:
 func _write() -> void:
 	for hint: StringName in _labels:
 		_labels[hint].text = String(hint) + ("_PAD" if _on_gamepad else "")
+	findik_button.show_keys(_on_gamepad)
+	missions_button.show_keys(_on_gamepad)
+
+
+## Oyuncu gamepad mi kullanıyor? Menüler tuş adlarını buna göre yazar.
+func is_on_gamepad() -> bool:
+	return _on_gamepad

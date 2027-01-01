@@ -123,7 +123,10 @@ func test_opening_leads_to_the_first_morning() -> void:
 	check(not house.doors[&"Giris"].is_open and house.doors[&"Salon"].is_open, "sabah kapılar yanlış duruyor")
 	check(cat.paws.watch.visible and not cat.frozen, "sabah kedi oynanabilir değil")
 	check(await until(func() -> bool: return main.hud.talk.speaker() == &"NAME_LOKMA", 5.0), "Lokma kendini tanıtmadı")
-	check(await until(func() -> bool: return story.active.size() > 0, 40.0), "ilk görev gelmedi")
+	# Lokma oyuncuyu duvardaki fareye yollar; gitmezse görevler yine de başlar.
+	check(await until(func() -> bool: return main.hud.tasks.shown_text() == tr("FINDIK_MEET_DO"), 25.0), "kutuda Fındık'ın kapısı yazmadı")
+	check(main.guide.is_on() or house.findik_at(&"salon") == Vector3.INF, "Fındık'ın kapısına pati izi uzanmadı")
+	check(await until(func() -> bool: return story.active.size() > 0, 25.0), "ilk görev gelmedi")
 	equal([nine.body.who, nine.body.outfit, Save.who, Save.outfit], [&"mina", 1, &"mina", 1], "sabah evdeki kişi ve kıyafeti")
 
 
@@ -202,8 +205,8 @@ func test_a_finished_mission_brings_a_gift_to_the_wardrobe() -> void:
 	var seen := false
 	for i in 80:
 		await wait(0.1)
-		seen = seen or (gifts and gifts[0] == main.hud.tasks.shown_text())
-	check(seen, "hediye üstteki kutuda görünmedi")
+		seen = seen or (gifts and gifts[0] == main.hud.tasks.toast_text())
+	check(seen, "hediye haber şeridinde görünmedi")
 	# Aynı görev yeniden bitince (mini oyun) hediye yeniden duyurulmaz.
 	main.story.give(&"sangir").finish()
 	await wait(0.1)
@@ -219,6 +222,14 @@ func test_swatting_the_wardrobe_opens_it() -> void:
 	check(main.hud._prompt == "CLOSET_PROMPT", "dolabın önünde ipucu yok")
 	await swat(at)
 	check(main.closet.visible, "dolaba pati atınca açılmadı")
+	main.closet._finish()
+	# "Pati at" yazısı görünüyorsa pati dolaba yetişmese de açılır.
+	await stand(wardrobe.global_position + Vector3(0.0, 0.0, -0.94), at + Vector3.UP * 0.1)
+	await wait(0.3)
+	check(main.hud._prompt == "CLOSET_PROMPT", "az uzakta ipucu yok")
+	check(cat.reach.surface() != wardrobe, "deneme noktası dolaba çok yakın")
+	await swat(at + Vector3.UP * 0.1)
+	check(main.closet.visible, "yazı görünürken uzaktan atılan pati dolabı açmadı")
 	main.closet._finish()
 
 
@@ -251,16 +262,23 @@ func test_the_story_runs_from_the_first_morning_to_the_red_door() -> void:
 	main.play()
 	var arrived: Array[StringName] = []
 	story.mission_arrived.connect(func(one: Mission) -> void: arrived.append(one.id))
-	check(await until(func() -> bool: return not story.active.is_empty(), 40.0), "ilk görev gelmedi")
+	check(await until(func() -> bool: return story.tracked != null, 60.0), "ilk görev gelmedi")
 	for i in Story.all_missions().size() + Story.all_minis().size() + 6:
 		story._next_in = minf(story._next_in, 0.05)
-		if not await until(func() -> bool: return story.active.any(func(one: Mission) -> bool: return one.id != &"final"), 1.0):
+		if not await until(func() -> bool: return story.tracked != null, 1.0):
 			break
+		if story.tracked.id == &"final":
+			# Kırmızı kapı beklerken kalan görevler görevler ekranından seçilip yapılır.
+			var left := (Story.all_missions() + Story.all_minis()).filter(func(id: StringName) -> bool: return id != &"final" and not Save.is_done(id))
+			if left.is_empty():
+				break
+			story.choose(left[0])
 		await wait(0.3)
 		var now := story.chapter
-		var mission: Mission = story.active.filter(func(one: Mission) -> bool: return one.id != &"final")[0]
+		var mission := story.tracked
 		var id := mission.id
 		check(mission.task() != "" and not mission.task().begins_with("M_"), "%s görevinin yazısı yok" % id)
+		equal(story.active.size(), 1, "%s sürerken açık görev" % id)
 		mission.finish()
 		await wait(0.2)
 		if story.chapter == now:
@@ -271,10 +289,12 @@ func test_the_story_runs_from_the_first_morning_to_the_red_door() -> void:
 		if story.chapter < 4:
 			check(house.is_open(Story.CHAPTERS[story.chapter].room), "%s açılmadı" % Story.CHAPTERS[story.chapter].room)
 	equal(story.chapter, 4, "varılan bölüm")
-	for id in Story.all_missions():
+	for id in Story.all_missions() + Story.all_minis():
+		if id == &"final":
+			check(arrived.has(id), "kırmızı kapı görevi gelmedi")
+			continue
 		equal(arrived.count(id), 1, "%s görevinin geliş sayısı" % id)
-		check(id == &"final" or Save.is_done(id), "%s bitmemiş görünüyor" % id)
-	check(story.active.any(func(one: Mission) -> bool: return one.id == &"final"), "kırmızı kapı görevi gelmedi")
+		check(Save.is_done(id), "%s bitmemiş görünüyor" % id)
 
 
 func test_red_door_and_the_surprise() -> void:

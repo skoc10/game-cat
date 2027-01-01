@@ -46,3 +46,7 @@ func _burst(path: String) -> void:
 
 func focus() -> Vector3:
 	return cat.eye_position() + cat.look_direction() * 0.4
+
+
+func where() -> Array[Vector3]:
+	return spots(_pillows)

@@ -160,7 +160,7 @@ var outfit := 0:
 	set(value):
 		outfit = value
 		if _skeleton:
-			NineLook.dress(self, outfit)
+			NineLook.dress(self, outfit, _lying)
 ## Süregelen hareket. Değiştirmek için play() kullanılır.
 var action: StringName = &"idle"
 ## Yerdeki hız (m/s). Yürüyüş ve koşunun adımları bununla eşleşir.
@@ -203,6 +203,8 @@ var _once: StringName = &""
 var _once_time := 0.0
 var _stomped := false
 var _empty_handed := false
+## Başı yastıkta; büyük şapkalar bu sırada başta durmaz.
+var _lying := false
 ## Kucakta kedi olma payı; göğüs soketi bununla avuçların arasına geçer.
 var _held := 0.0
 ## Süregelen hareketin bir anlığına yüzüne verdiği hâl; boşsa ACTION_MOODS ya da mood geçerlidir.
@@ -264,7 +266,7 @@ func _build() -> void:
 	_paint_model()
 	_make_sockets()
 	_hand_out_knitting()
-	NineLook.dress(self, outfit)
+	NineLook.dress(self, outfit, _lying)
 	glasses = glasses
 	_eval(_goal)
 	_shown.blend(_goal, _goal, 1.0)
@@ -1299,6 +1301,9 @@ func _apply(delta: float) -> void:
 		_solve_leg(p, side)
 		_curl_fingers(p, side)
 	_make_face(p, delta)
+	if _lying != (p.lie > 0.5):
+		_lying = not _lying
+		NineLook.put_on(self, outfit, _lying)
 	for i in BONES.size():
 		_skeleton.set_bone_pose_rotation(_index[i], p.turns[i])
 	_skeleton.set_bone_pose_position(_index[HIPS], _at[HIPS] + p.hips)

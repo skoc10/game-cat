@@ -29,6 +29,7 @@
 [ext_resource type="PackedScene" path="res://assets/props/raf_bulut.glb" id="raf_bulut"]
 [ext_resource type="PackedScene" path="res://assets/props/yuvarlak_hali.glb" id="yuvarlak_hali"]
 [ext_resource type="PackedScene" path="res://assets/props/yapboz.glb" id="yapboz"]
+[ext_resource type="PackedScene" path="res://assets/props/findik_kapisi.glb" id="findik_kapisi"]
 [ext_resource type="PackedScene" path="res://assets/house/perde.glb" id="perde"]
 [ext_resource type="PackedScene" path="res://assets/house/avize.glb" id="avize"]
 [ext_resource type="Script" path="res://game/world/spot.gd" id="spot"]
@@ -162,6 +163,9 @@ tint = Color(0.99, 0.84, 0.5, 1)
 [node name="Yapboz" parent="." instance=ExtResource("yapboz")]
 transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, 0.1, 0.0105, -1.18)
 
+[node name="FindikKapisi" parent="." instance=ExtResource("findik_kapisi")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.43, 0, -0.66)
+
 [node name="Knit" type="Marker3D" parent="Spots"]
 transform = Transform3D(-0.61738, 0, 0.78666, 0, 1, 0, -0.78666, 0, -0.61738, 2.84, 0, -1.72)
 script = ExtResource("spot")
@@ -222,12 +226,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.96, 0.75, 2.96)
 [node name="Button8" type="Marker3D" parent="Buttons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.02, 0.76, 2.78)
 
-[node name="Curtain50" parent="Decor" instance=ExtResource("perde")]
+[node name="Curtain51" parent="Decor" instance=ExtResource("perde")]
 transform = Transform3D(-1.07, 0, 0, 0, 1, 0, 0, 0, -1, -2.3, 2.3, 2.835)
 script = ExtResource("tinted")
 tint = Color(1.0, 0.7, 0.78, 1)
 
-[node name="Curtain51" parent="Decor" instance=ExtResource("perde")]
+[node name="Curtain52" parent="Decor" instance=ExtResource("perde")]
 transform = Transform3D(-1.07, 0, 0, 0, 1, 0, 0, 0, -1, 1.3, 2.3, 2.835)
 script = ExtResource("tinted")
 tint = Color(1.0, 0.7, 0.78, 1)

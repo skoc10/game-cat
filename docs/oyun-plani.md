@@ -1,8 +1,8 @@
 # Kediyi İçeri Almayın: Oyun Planı
 
-30 Aralık 2026 · 6. taslak · İngilizce adı: *Don't Let the Cat In*
+1 Ocak 2027 · 7. taslak · İngilizce adı: *Don't Let the Cat In*
 
-**Durum:** Kawaii sürüm (1.0.0) tarayıcıda yayında: [skoc10.github.io/game-cat](https://skoc10.github.io/game-cat/). Ev büyüdü ve baştan aşağı kawaii oldu, görevler neredeyse iki katına çıktı, başta Pamuk Nine ile Mina arasında seçim yapılıyor. Sıra yine senin denemende ([bölüm 11](#11-durum)).
+**Durum:** Yeni sürüm (1.1.0) yayında: [skoc10.github.io/game-cat](https://skoc10.github.io/game-cat/). Görevleri artık duvarda yaşayan fare Fındık veriyor, seçtiğin görev bitene kadar ekranda kalıyor, kedi her yere tırmanıyor. Ayrıntısı [bölüm 11'de](#11-durum).
 
 > Meraklı bir kedisin. Şeker renkli kocaman bir evi birbirine katıyor, kapısında "KEDİ GİREMEZ" yazan odada ne saklandığını bulmaya çalışıyorsun.
 
@@ -22,18 +22,21 @@
 | Tema | Ülkesi belirsiz, büyük ve kawaii bir ev: tombul mobilyalar, şeker renkleri, gülümseyen eşyalar |
 | Kedinin eşyaları | Tırmalama direği, tırmanma rafları, kedi ağacı, köprü, top havuzu, tünel, koşu tekeri… Taşıma kutusu olduğu gibi kaldı |
 | Hikâye | Görevler ile başı ve sonu olan küçük bir hikâye |
-| Ev arkadaşı | Oyunun başında sen seçersin: tatlı ve dalgın Pamuk Nine ya da 15 yaşında, anime tarzı Mina. İkisinin de dörder kawaii takımı var |
+| Ev arkadaşı | Oyunun başında sen seçersin: tatlı ve dalgın Pamuk Nine ya da 15 yaşında, anime tarzı Mina. İkisinin de onar kawaii takımı var |
 | Görevler | Bol, ilginç ve eğlenceli; çoğu evdeki yeni eşyalarla oynanıyor |
 | Kıyafet dolabı | Tüy rengi, gözler, şapka, boyunluk, kıyafet, gözlük; sırta, kuyruğa ve patilere takılanlar oyuncunun seçimi |
 | Görev saati | Görev gelince saat titrer ve "dıt" der; görev önce saatte, sonra ekranın üstünde küçük bir kutuda çıkar |
-| Görev veren | Fanustaki kurnaz balık |
+| Görev veren | Duvardaki fare Fındık: her odada kalpli küçük bir kapısı var, görevi verir, nasıl yapılacağını anlatır, yerini gösterir |
+| Görevin süresi | Yok: seçilen görev yapılana ya da menüden değiştirilene kadar ekranda kalır |
+| Tırmanma | Kedi duvara, dolaba, perdeye, direğe; tırnağının tutunduğu her yere tırmanır |
+| App Store | Hedef hem iPhone ve iPad hem Mac; yeni ekranlar dokunmaya uygun çiziliyor |
 | Gelir | Tamamen ücretsiz: reklam yok, satın alma yok |
 
 **Yaparken değişenler**
 
 - **Modeller ve müzik:** Hazır model kullanmadık. Eşyaların, Nine'nin, Mina'nın, kedinin, Lokma'nın ve sekiz müziğin hepsi bu oyun için betikle üretildi. Dışarıdan gelen tek şey dokuz gerçek kayıt: kırılma ve miyav sesleri (CC0).
 - **Para harcanmadı:** Satın alınan model, ses ya da araç yok.
-- **Balığın adı:** Lokma. İngilizcede Lokma "Morsel", Pamuk Nine "Nana Cotton" olur; Mina her dilde Mina.
+- **Adlar:** Balık Lokma, fare Fındık. İngilizcede Lokma "Morsel", Fındık "Hazel", Pamuk Nine "Nana Cotton" olur; Mina her dilde Mina.
 - **Dil:** Menüler Türkçe ve İngilizce. Karakterler anlamsız mırıltılarla konuşuyor, böylece dublaj gerekmiyor.
 - **Yayın yeri:** Önce GitHub Pages'te, tarayıcıda. itch.io ve Steam kararı sonra (bölüm 10).
 
@@ -45,7 +48,7 @@ Oyun türü ve mekanikler serbestçe kullanılabilir. İsim, karakter, model, se
 |---|---|
 | Kedinin gözünden, patilerle oynanış | Patiyi bilgisayar faresiyle yönlendirip eşyayı yavaş yavaş itebilirsin |
 | Babaannenin evinde yaramazlık | Yeni ev, yeni babaanne; kedinin görünüşünü ve adını oyuncu seçer |
-| Görev listesi ve sırayla açılan odalar | Bütün görevler yeni; kol saatine gelir, seviye puanı yerine anahtar toplanır |
+| Görev listesi ve sırayla açılan odalar | Bütün görevler yeni; duvardaki fare Fındık verir, seviye puanı yerine anahtar toplanır |
 | Kızınca kovalayan babaanne | Dalgın Nine geç fark eder, neden kovaladığını unutur; gönlü de alınabilir |
 | Mini oyunlar ve kostümler | Kostümler parayla değil, evde bulunan düğmelerle açılır |
 | Fizikle devrilen, kırılan eşyalar | Aynı fikir, özgün eşyalar |
@@ -57,14 +60,14 @@ Orijinalin oyuncu yorumlarında en çok geçen şikayetler bizim için birer kur
 | Sürekli reklam, reklam izleten görevler | Reklam ve satın alma hiç yok |
 | Görev eşyası kaybolunca oyun tıkanıyor | Görev eşyası kaybolmaz; kırılır ya da düşerse yerine döner |
 | Toplanan balıkların harcanacak yeri yok | Her düğme bir kostüme gider |
-| Bazı görevlerde ne yapılacağı belirsiz | Fanusa pati atınca Lokma paniğe kapılıp ipucu verir |
+| Bazı görevlerde ne yapılacağı belirsiz | Her görevin adım adım anlatımı var; Fındık aranan şeyin yerini de gösterir |
 | Yeni bölümde donma ve çökme | Her sürümden önce bütün görevler otomatik testten geçer |
 
 ## 3. Hikâye
 
-**Açılış.** Yağmurlu bir gece Pamuk Nine, kapısındaki sırılsıklam kediyi eve alır. Aradan neredeyse bir yıl geçer, ev artık senindir. Sonra bir sabah bütün kapılar kapanır ve sana yalnızca salon ile hol kalır. Holün ucundaki kapıda "KEDİ GİREMEZ" yazar, geceleri altından ışık sızar.
+**Açılış.** Yağmurlu bir gece Pamuk Nine, kapısındaki sırılsıklam kediyi eve alır. Aradan neredeyse bir yıl geçer, ev artık senindir. Sonra bir sabah bütün kapılar kapanır ve sana yalnızca salon, kedi odası ile hol kalır. Holün ucundaki kapıda "KEDİ GİREMEZ" yazar, geceleri altından ışık sızar.
 
-**Gelişme.** Salondaki fanusta yaşayan Lokma, akşam yemeğin olmamak için bir hikâye uydurur: kilitli odada dünyanın en büyük balığı saklanıyordur. Kapının dört kilidi vardır, yedek anahtarları da dalgın Nine evin dört odasında unutmuştur. Sen ortalığı karıştırıp anahtarları ararken Nine fanusu her seferinde başka bir odada bırakır, böylece Lokma hep yanında olur. Her bölüm günün başka bir saatinde geçer: sabah salon, öğle mutfak, ikindi banyo, akşam yatak odası.
+**Gelişme.** Salondaki fanusta yaşayan Lokma, akşam yemeğin olmamak için bir hikâye uydurur: kilitli odada dünyanın en büyük balığı saklanıyordur. Kapının dört kilidi vardır, yedek anahtarları da dalgın Nine evin dört odasında unutmuştur. Sen ortalığı karıştırıp anahtarları ararken Nine fanusu her seferinde başka bir odada bırakır, böylece Lokma hep yanında olur. Her bölüm günün başka bir saatinde geçer: sabah salon, öğle mutfak, ikindi banyo, akşam yatak odası. Evin duvarlarında yaşayan fare Fındık da işin içindedir: her taşın altını bilir ve yaramazlık sevdiği için sana yol gösterir.
 
 **Mina'yı seçersen** hikâye aynıdır, kahramanı değişir: seni kapıda bulan, kapıları kilitleyen ve kovalayan Mina olur. Sözleri de kendine göredir; seni kovalarken "Gel buraya, minik canavar!" diye bağırır.
 
@@ -78,10 +81,10 @@ Finalden sonra ev serbest oyuna açık kalır.
 
 ### Döngü
 
-1. Kol saatine bir görev gelir: saat titrer, "dıt" der, görevi gösterir. Sonra ekranın üstünde küçük bir kutu çıkar, örneğin "5 eşya kırma görevi geldi".
-2. Yaramazlığı yap. Gürültü ve dağınıklık Nine'nin dikkatini çeker.
+1. Duvardaki kalpli kapıya pati at ya da H'ye bas: Fındık sana görev verir, nasıl yapılacağını anlatır, istersen yerini gösterir. G ile açılan görevler ekranından da istediğin görevi seçebilirsin.
+2. Görev kol saatine düşer: saat titrer, "dıt" der. Ekranın üstündeki kutu görev bitene ya da sen değiştirene kadar orada kalır. Yaramazlığı yap; gürültü ve dağınıklık Nine'nin dikkatini çeker.
 3. Kaç, saklan ya da gönlünü al.
-4. Bir odada sekiz görevi bitirince o odanın anahtar görevi gelir; kalanlar kaybolmaz, sonra yine çıkar. Böylece kimse tek bir zor göreve takılmaz. Her dört görevde bir de mini oyun gelir.
+4. Bir odada sekiz görevi bitirince o odanın anahtar görevi gelir; kalanlar kaybolmaz, listede bekler. Böylece kimse tek bir zor göreve takılmaz. Her dört görevde bir de mini oyun açılır.
 5. Bulduğun anahtar hem sıradaki odayı hem kırmızı kapıdaki dört kilitten birini açar.
 
 ### Kontroller
@@ -92,11 +95,14 @@ Finalden sonra ev serbest oyuna açık kalır.
 | Bak | Fare | Sağ çubuk |
 | Sinsice yürü | C | B |
 | Zıpla (basılı tut: yükseğe) | Boşluk | A |
+| Duvara, dolaba, perdeye tırman | Boşluk basılı; WASD ile gez | A basılı; sol çubukla gez |
 | Pati at, tırmala | Sol tık ya da Q | RT |
 | Patiyi uzat ve it | Sol tık ya da Q basılı + fare | RT basılı + sağ çubuk |
 | Ağzınla tut / bırak | Sağ tık ya da E | LT |
 | Fırlat | Sağ tık ya da E basılı, sonra bırak | LT basılı, sonra bırak |
 | Miyavla | F | X |
+| Görevler ekranı | G | Yön tuşu yukarı |
+| Fındık'ı çağır | H | Yön tuşu aşağı |
 | Saate bak | Tab | Y |
 | Odayı topla | R | View |
 | Menü | Esc | Menu |
@@ -108,7 +114,12 @@ Oyunun imza hareketi patiyle itmek: bardağı masanın kenarına santim santim s
 
 ### Ev arkadaşını seçmek
 
-Yeni oyunda iki ekran çıkar. İlkinde Pamuk Nine ile Mina yan yana durur, birini seçersin. İkincisinde ona dört takımdan birini giydirirsin: Nine için Çilek, Lavanta, Papatya ve Kedi Nine; Mina için Kedi, Uykucu, Çilek ve Ayıcık. İkisi de aynı kurallarla oynar, yalnızca yüzü, saçı, sesi ve sözleri değişir. Fikrini değiştirirsen ana menüdeki "Ev arkadaşı" düğmesi iki ekranı yeniden açar. İlk sürümden kaydın varsa "Devam et"e ilk basışında da sorulur.
+Yeni oyunda iki ekran çıkar. İlkinde Pamuk Nine ile Mina yan yana durur, birini seçersin. İkincisinde ona on takımdan birini giydirirsin; her takımın kendi başlığı, deseni ve sözü var. Fareyle ya da parmağınla sürükleyince döner, böylece arkasını da görürsün.
+
+- **Pamuk Nine:** Çilek, Lavanta, Papatya, Kedi Nine, Tavşan Nine, Bal Arısı, Bahçıvan, Pastacı, Kar Nine, İyi Geceler
+- **Mina:** Kedi, Uykucu, Çilek, Ayıcık, Tavşan, Kurbağa, Arı, Gökkuşağı, Tekboynuz, Kar Tanesi
+
+İkisi de aynı kurallarla oynar, yalnızca yüzü, saçı, sesi ve sözleri değişir. Fikrini değiştirirsen ana menüdeki "Ev arkadaşı" düğmesi iki ekranı yeniden açar. İlk sürümden kaydın varsa "Devam et"e ilk basışında da sorulur.
 
 ### Pamuk Nine ve Mina
 
@@ -125,14 +136,32 @@ Tatlı, dalgın ve unutkan. Aşağıdakiler Mina için de geçerli. Yaramazlığ
 
 - Oda ilerledikçe biraz daha çabuk fark eder; yoksa oyun fazla kolay kalır.
 - Kızmadan önce her zaman bir işaret verir; kovalamaca adil hissettirmeli.
-- Yükseklere yetişemez ama süpürgeyle dürter, yani dolap tepesi sonsuza dek güvenli değildir.
+- Yükseklere yetişemez ama süpürgeyle dürter, yani dolap tepesi de duvar da sonsuza dek güvenli değildir.
 - Gözlüğü yoksa ancak burnunun dibini görür. Telefonu çaldırırsan işini bırakıp konuşmaya gider.
 - Yakalanmak ilerlemeyi silmez.
 - Nine yaralanmaz. Şaşırır, söylenir, sonra işine döner.
 
+### Fındık
+
+Evin duvarlarında yaşayan, fındık şapkalı minik bir fare. Yedi mekânın hepsinde duvar dibinde pembe çatılı, kalpli küçük bir kapısı vardır. Yaklaşınca kapıyı aralayıp bakar, pati atınca dışarı çıkar. Uzaktaysan H'ye basman ya da köşedeki yüzüne tıklaman yeter.
+
+- **Görev verir:** Elinde görev yoksa üç tane önerir, beğenmezsen başkalarını getirir.
+- **Nasıl yapılacağını anlatır:** 73 görevin hepsi kısa adımlarla yazılı; basılacak tuş klavyeye ya da gamepad'e göre değişir.
+- **Yerini gösterir:** Aranan şeyin üstünde bir işaret belirir, yere oraya giden pati izleri dizilir. Hedef arkanda ya da tepende kalırsa ekranın kenarındaki ok ne yana bakacağını söyler.
+
+### Görevler ekranı
+
+G tuşu, köşedeki düğme, üstteki görev kutusu ya da duraklatma menüsü açar. Bütün görevler odalara göre kart kart dizilidir: bitenler, yarım kalanlar, seçili olan ve henüz kilitli olanlar ayrı görünür. Bir karta tıklayınca adımları okunur; oradan görev başlatılır, değiştirilir ya da yeri gösterilir.
+
+Seçtiğin görevin süresi yoktur. Yarım bırakıp başka göreve geçersen saydıkların silinmez, dönünce kaldığın yerden sürer.
+
+### Tırmanma
+
+Zıplama tuşunu basılı tutup bir yüzeye değen kedi oraya tutunur, yön tuşlarıyla gezer, bırakınca atlar. Duvarlar, kapılar, dolaplar, perdeler, kedi ağacının direkleri hep tutar; yolun üstüne raf ya da sepet çıkarsa kedi kenarından dolanıp tepesine geçer. Tırnak izleri geride kalır. Nine süpürgeyle dürterse düşersin.
+
 ### Lokma
 
-Küçük, tombul, mavi bir süs balığı. Dikkatini kendinden uzak tutmak için sana durmadan yaramazlık fikri verir. Takıldığında fanusa bir pati atman yeter: paniğe kapılıp ipucu verir. Fanus kırılmaz, Lokma da yenmez.
+Küçük, tombul, mavi bir süs balığı. Dikkatini kendinden uzak tutmak için sana durmadan yaramazlık fikri verir ve seni Fındık'a yollar. Fanusa bir pati atarsan paniğe kapılıp ipucu verir. Fanus kırılmaz, Lokma da yenmez.
 
 ### Kıyafet dolabı
 
@@ -274,7 +303,7 @@ Salona kemerli bir geçitle bağlı, baştan açık yeni oda. Kedi ağacı, tava
 - **Temel:** Godot 4.7.2, GDScript, Forward+ görüntüleme, Jolt fizik.
 - **Tek olay akışı:** Her yaramazlık tek bir olay üretir: ne oldu, nerede, ne kadar gürültülü. Görevler, Nine'nin kulakları, siniri ve fotoğraf sistemi aynı olayı dinler.
 - **Odalar veri dosyası:** Mobilya ve eşyaların yeri `tools/odalar.py` içinde, evin ölçüleri `tools/blender/house_plan.py` içinde yazar; sahneleri ve kat planını betikler kurar.
-- **Otomatik testler:** 276 test her görevi baştan sona oynar; ev arkadaşının tepkilerini, kaydı, menüleri ve gamepad'i de dener. Hepsi bir kez Nine ile, bir kez Mina ile koşar. Rastgele tuşlara basan bir oyuncu ayrıca çökme arar.
+- **Otomatik testler:** 344 test her görevi baştan sona oynar; ev arkadaşının tepkilerini, kaydı, menüleri ve gamepad'i de dener. Hepsi bir kez Nine ile, bir kez Mina ile koşar. Rastgele tuşlara basan bir oyuncu ayrıca çökme arar.
 - **Görüntü denetimi:** Sekiz sabit açıdan oda resimleri kayıtlı. Bir değişiklik görüntüyü bozarsa betik gösterir.
 - **Kare hızı:** Bu Mac'te bütün odalarda ve kovalamacada saniyede 60 kare. Oyun, ekran kartına göre kaliteyi kendi seçer. Bilgisayar ısınıp yavaşlarsa ya da ağır bir uygulama araya girerse 3B görüntüyü kademe kademe küçültür, sonra geri büyütür.
 - **Kayıt:** Oyun kendiliğinden kaydeder. Dosya bozulursa silinmez, `.bozuk` uzantısıyla kenara konur ve oyun yine açılır. Tarayıcıda kayıt o tarayıcıda durur.
@@ -288,8 +317,8 @@ Tarayıcıdaki çizim motoru seken ışığı, yumuşak güneş gölgesini ve k�
 - Güneşi, gölgesini ve köşe gölgesini oyunun kendi gölgelendiricileri hesaplıyor.
 - Tarayıcı bilgisayardaki yazı tiplerine ulaşamıyor. Başlıklar ve düğmeler için oyunun kendi yuvarlak yazı tipi üretildi; iki sürümde de aynı.
 - Aynı sahneler iki sürümde çekilip yan yana kondu; odalar, tüyler, aynalar ve kıyafetler aynı görünüyor. Küçük farklar: fırın ve televizyon camı biraz daha yeşil, yıldızlar hafif yeşilimsi, eşyaların yere değdiği yerdeki gölge biraz daha açık.
-- İlk açılışta ekran kartı yaklaşık 500 küçük programı hazırlıyor. Sayfa buna oyuncu fareyi ilk kımıldattığında başlıyor, oyun inerken sürdürüyor. Yoksa oyun açılırken donar, sonra da her yeni şeyde takılır.
-- İndirilenleri sayfa saklıyor, 103 MB yalnızca ilk açılışta iniyor. İndirme yarıda koparsa sayfa söylüyor; yeniden denenince yalnızca eksik dosya iniyor.
+- İlk açılışta ekran kartı yaklaşık 550 küçük programı hazırlıyor. Sayfa buna oyuncu fareyi ilk kımıldattığında başlıyor, oyun inerken sürdürüyor. Yoksa oyun açılırken donar, sonra da her yeni şeyde takılır.
+- İndirilenleri sayfa saklıyor, 105 MB yalnızca ilk açılışta iniyor. İndirme yarıda koparsa sayfa söylüyor; yeniden denenince yalnızca eksik dosya iniyor.
 
 | Ölçüm (M3 Pro) | Chrome | Safari'nin motoru |
 |---|---|---|
@@ -302,6 +331,7 @@ Tarayıcıdaki çizim motoru seken ışığı, yumuşak güneş gölgesini ve k�
 - **Kırılmayı çarpmanın sertliği belirliyor.** Halıya düşen kupa sağlam kalıyor, tahtaya düşen kırılıyor. Yani oyuncu nereye ittiğini düşünmek zorunda.
 - **Retina ekran pahalı.** 3B görüntü bu yüzden ekrandan biraz küçük çizilip akıllıca büyütülüyor; yazılar tam çözünürlükte kalıyor.
 - **Mac imzası Türkçe harfe takılıyor.** Uygulamanın içindeki programın adında Türkçe harf varsa macOS imzayı geçersiz sayıyor. Çıkarma betiği bunu kendisi çözüyor, görünen ad değişmiyor.
+- **Tarayıcı bir eşyayı sessizce çizmeyebiliyor.** Menülerin deseni toplu çizilince evdeki birkaç eşya görünmez oldu. Desen artık başka yolla çiziliyor; sürüm betiği de reddedilen bir çizim görürse duruyor.
 - **Fragman çekmek hata da buluyor.** Kamera Nine'nin yanına gidince uçuşan tüylerin yanlış yerde doğduğu ve fanusun fazla buğulu olduğu ortaya çıktı; ikisi de düzeldi.
 
 ```text
@@ -340,8 +370,25 @@ game-cat/
 | 6. Final ve cila | Kilitli oda, açılış, müzik, ayarlar, gamepad, iki dil | Bitti |
 | 7. Yayın | Tarayıcı sürümü, itch.io metni, tanıtım videosu, jenerik | Tarayıcıda **yayında**; itch.io dosyaları hazır, karar senin |
 | 8. Kawaii ev | Büyük ve kawaii ev, kedi odası, Mina, 28 yeni görev, 7 yeni mini oyun, yeni kıyafetler | Bitti, **yayında** |
+| 9. Fındık ve tırmanma | Görev veren fare, görevler ekranı, adım adım anlatım, yer gösterme, tırmanma, Nine ile Mina'ya 12 yeni takım | Bitti, **yayında** |
+| 10. App Store | Dokunmatik kontroller, iPhone ve iPad sürümü, mağaza sayfası | Başlamadı |
 
-**Sırada:** Sen oynarsın, notlarını yazarsın, ben düzeltirim.
+**Sırada:** Sen oynarsın, notlarını yazarsın, ben düzeltirim. Sonra App Store.
+
+### App Store'a giden yol
+
+Bu sürümde açılan yeni ekranların düğmeleri parmakla basılacak büyüklükte çizildi. Geriye kalanlar:
+
+| Adım | Kim yapar |
+|---|---|
+| Apple geliştirici üyeliği (yılda 99 $) | Sen; hesap ve ödeme senin adına olmalı |
+| Xcode'u kurmak (ücretsiz, Mac App Store'da) | Sen; sonrasını ben hallederim |
+| Dokunmatik kontroller: solda yürüme çubuğu, sağda bakış, zıpla ve tırman, pati, ağız, miyav düğmeleri | Ben |
+| iPhone ve iPad'de akıcı çalışması: tarayıcı için ölçülen hafif ışık burada da işe yarar | Ben; denemek için bir iPhone ya da iPad gerekir |
+| Mac sürümünü App Store kurallarına uydurmak: kum havuzu, imza | Ben; üyelik açılınca |
+| Mağaza sayfası: ekran görüntüleri, açıklama, yaş sınırı, "veri toplamıyor" beyanı | Birlikte |
+
+Sıra önemli değil; dokunmatik kontrollere üyelikten önce de başlanabilir ve tarayıcıda telefonla denenebilir.
 
 ## 9. Riskler
 
@@ -367,42 +414,44 @@ game-cat/
 |---|---|---|
 | Godot, Blender, sesler ve modeller | 0 $ | Evet |
 | GitHub Pages'te ve itch.io'da yayın | 0 $ | Evet |
-| Apple geliştirici üyeliği | Yılda yaklaşık 99 $ | İsteğe bağlı |
+| Apple geliştirici üyeliği | Yılda yaklaşık 99 $ | App Store için evet |
 | Steam başvurusu | 100 $ | İsteğe bağlı |
 
-- **Apple:** Üyelik olmadan oyuna Apple onaylı imza atamayız. İnternetten indirilen onaysız oyunu macOS başta engeller, oyuncunun Sistem Ayarları'ndan izin vermesi gerekir.
+- **Apple:** App Store'a çıkmak için üyelik şart. App Store dışında da işe yarıyor: üyelik olmadan oyuna Apple onaylı imza atamayız. İnternetten indirilen onaysız oyunu macOS başta engeller, oyuncunun Sistem Ayarları'ndan izin vermesi gerekir.
 - **Steam:** Ücret ancak oyun 1.000 $ gelire ulaşınca iade ediliyor, yani ücretsiz oyunda geri gelmez. Ödemeden sonra en az 30 gün beklemek, "yakında" sayfasını da en az iki hafta açık tutmak gerekiyor.
 
 ## 11. Durum
 
-**Kawaii sürüm yayında, senin denemeni bekliyor (30 Aralık 2026, sürüm 1.0.0)**
+**Yeni sürüm yayında (1 Ocak 2027, sürüm 1.1.0)**
 
 | İş | Sonuç |
 |---|---|
-| Ev | Yedi mekân: salon, kedi odası, mutfak, hol, banyo, yatak odası ve kırmızı kapının ardı |
-| Görevler | 61 oda görevi, 11 mini oyun, final; hepsi otomatik testle baştan sona bitiyor |
-| Karakterler | Pamuk Nine, Mina, Lokma ve 118 parçalık dolabıyla kedi |
-| Ses | 284 ses, 8 müzik |
-| Hız | Bu Mac'te bütün odalarda saniyede 60 kare; sınır kaldırılınca Mac sürümü 60-89, tarayıcı 61-81 kare çiziyor |
-| Otomatik testler | 276 test hem Nine hem Mina ile geçiyor |
-| Tarayıcı sürümü | [skoc10.github.io/game-cat](https://skoc10.github.io/game-cat/); görüntüsü Mac sürümüyle aynı, ilk açılışta 103 MB iner |
-| Tanıtım | Kapak ve ekran görüntüleri yeni; **tanıtım videosu hâlâ eski evi gösteriyor** ([tanitim](tanitim/itch-sayfasi.md)) |
+| Görevler | 61 oda görevi, 11 mini oyun, final; seçtiğin görev bitene ya da sen değiştirene kadar ekranda kalıyor |
+| Fındık | Yedi mekânın duvarında kapısı var; görev veriyor, nasıl yapılacağını adım adım anlatıyor, yerini gösteriyor |
+| Görevler ekranı | Bütün görevler resimli kartlarla, oda oda; oradan seçilip değiştiriliyor |
+| Tırmanma | Duvarlar, dolaplar, perdeler, kedi ağacı; zıplama basılı tutulunca |
+| Karakterler | Pamuk Nine ve Mina (onar takım), Lokma, Fındık ve 118 parçalık dolabıyla kedi |
+| Ses | 296 ses, 8 müzik |
+| Hız | Bu Mac'te bütün odalarda saniyede 60 kare |
+| Otomatik testler | 344 test hem Nine hem Mina ile geçiyor |
+| Tarayıcı sürümü | 1.1.0, [skoc10.github.io/game-cat](https://skoc10.github.io/game-cat/) adresinde |
+| Tanıtım | Ekran görüntülerine Fındık, görevler ekranı ve tırmanma eklendi; **tanıtım videosu hâlâ ilk evi gösteriyor** ([tanitim](tanitim/itch-sayfasi.md)) |
 
 **Senden beklediklerim**
 
-1. [Tarayıcıda](https://skoc10.github.io/game-cat/) ya da `build/mac/Kediyi İçeri Almayın.app` dosyasına çift tıklayıp oyna. Eski kaydın durur; yeni görevleri baştan görmek için **Yeni oyun**'a bas.
+1. Tarayıcıda oyna ya da `build/mac/Kediyi İçeri Almayın.app` dosyasına çift tıkla. Eski kaydın durur; Fındık'la tanışmayı baştan görmek için **Yeni oyun**'a bas.
 2. Oynarken şunlara bak:
-   - Ev ve eşyalar aklındaki kawaii gibi mi? Fazla ya da eksik kaçan oda var mı?
-   - Mina'nın yüzü ve kıyafetleri hoşuna gitti mi?
-   - Hangi görev sıkıcı, hangisi zor? Lokma'nın ipucu yetti mi?
-   - Mini oyunların süresi ve puan hedefleri uygun mu?
+   - Fındık'ın anlattıkları yetti mi? Takıldığın bir görev kaldı mı, hangisi?
+   - Pati izleri seni doğru yere götürdü mü?
+   - Tırmanma kolay mı? Kedinin tutunmasını isteyip de tutunamadığı bir yer var mı?
+   - Yeni takımlardan hangisi en güzeli, hangisi olmamış?
    - Kameradan miden bulanıyor mu?
-3. Kulağına güveniyorum: Mina'nın sesi, yeni oyuncakların sesleri ve karaoke şarkısı.
+3. Kulağına güveniyorum: Fındık'ın sesi ve kapısının sesi.
 4. Gamepad'in varsa bir kez onunla da oyna.
 
-**Eski sürüme dönmek istersen**
+**Eski sürümlere dönmek istersen**
 
-İlk evin kodu `surum-0.9.0` dalında, tarayıcıdaki sayfası bu bilgisayardaki `yayin-0.9.0` dalında duruyor. "Eski eve dön" demen yeter, aynı adrese geri koyarım.
+Bir önceki sayfa (1.0.0) bu bilgisayardaki `yayin-1.0.0` dalında, ilk evin sayfası `yayin-0.9.0` dalında, ilk evin kodu `surum-0.9.0` dalında durur. "Önceki sürüme dön" demen yeter, aynı adrese geri koyarım.
 
 Sayfayı bütünüyle kapatmak için `tools/web_yayin.sh kaldir` komutu var; Mac sürümüne dokunmaz. Aynı iş GitHub'da Settings → Pages → Unpublish site ile de yapılır.
 
@@ -410,13 +459,13 @@ Sayfayı bütünüyle kapatmak için `tools/web_yayin.sh kaldir` komutu var; Mac
 
 | Karar | Önerim |
 |---|---|
-| Yeni tanıtım videosu çekilsin mi? | Önce sen oyna; ev oturunca çekmek daha doğru |
+| App Store hazırlığına başlayalım mı? | Evet; ilk iş dokunmatik kontroller, üyeliği beklemez |
+| Yeni tanıtım videosu çekilsin mi? | Dokunmatik kontrollerden sonra; mağaza sayfası da video ister |
 | itch.io'da da yayınlayalım mı? | Oyun hoşuna gittiyse sonra; çok kişi oynarsa oraya taşınabilir |
 | Mac dosyası indirmeye açılsın mı? | Tarayıcı sürümü yetiyorsa gerek yok |
 | Jenerikte adın nasıl geçsin? | Şimdi "Fikir ve yönetim: oyunun sahibi" yazıyor |
-| Apple üyeliği alınsın mı? | İlk yayında gerek yok; oyuncular açarken zorlanırsa düşünürüz |
 | Windows sürümü yapılsın mı? | Mac sürümü oturduktan sonra; denemek için bir Windows bilgisayar gerekir |
-| Steam'e çıkılsın mı? | itch.io'daki ilgiye göre |
+| Steam'e çıkılsın mı? | App Store'daki ilgiye göre |
 
 ## Kaynaklar
 

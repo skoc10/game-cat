@@ -1,6 +1,7 @@
 shader_type spatial;
 // Nine ile Mina'nın kumaşları ve saçları: boya kapları, serpme desenler, örgü, dikiş, kıvrım, saç telleri.
 // Köşe renginde kumaşın gölgesi durur; asıl renk köşenin UV2.x'inin gösterdiği boya kabındandır (NineLook doldurur).
+// UV2.y cilasıdır: 1 mat kumaş, 2 ıslak gibi parlayan bal, krema ve kiraz.
 // Desen UV'ye bağlıdır (UV metre cinsindendir) ve modelle birlikte hareket eder. UV'si PLAIN'den büyük yerler desensizdir.
 render_mode cull_disabled;
 
@@ -10,9 +11,11 @@ render_mode cull_disabled;
 const float PLAIN = 4.0;
 
 // NineLook içindeki sırayla aynıdır.
-// 0: düz, 1: örgü, 2: saç telleri, 3: kalp, 4: çilek, 5: yıldız ve ay, 6: bulut, 7: pati, 8: papatya, 9: çizgi, 10: puantiye
-uniform int pattern : hint_range(0, 10) = 0;
-// Motiflerin aralığı ve yarıçapı (metre); örgüde ilmeğin eni.
+// 0: düz, 1: örgü, 2: saç telleri, 3: kalp, 4: çilek, 5: yıldız ve ay, 6: bulut, 7: pati, 8: papatya, 9: çizgi, 10: puantiye,
+// 11: havuç, 12: arı, 13: lale, 14: fincan kek, 15: yıldız ve kalp, 16: petek, 17: pötikare, 18: kot, 19: kapitone,
+// 20: iki renk çizgili örgü, 21: gökkuşağı örgü, 22: kar taneli örgü
+uniform int pattern : hint_range(0, 22) = 0;
+// Motiflerin aralığı ve yarıçapı (metre); örgüde ilmeğin eni ve şeridin boyu (kar tanesinde yarıçapı).
 uniform float spacing = 0.056;
 uniform float size = 0.012;
 uniform vec3 motif_1 : source_color = vec3(1.0);
@@ -78,6 +81,8 @@ vec4 motifs(vec2 at, float pixel) {
 	}
 	q = mat2(vec2(cos(lean), -sin(lean)), vec2(sin(lean), cos(lean))) * q;
 	vec4 made = vec4(to_light(motif_1), 0.0);
+	// Aralara serpilen minik noktaya uzaklık (motif yarıçapı cinsinden).
+	float speck = length((fract(grid + vec2(0.5, 0.0)) - 0.5) * vec2(spacing, spacing * 0.84)) / size;
 	if (pattern == 3) {
 		vec3 color = other > 0.5 ? to_light(motif_2) : to_light(motif_1);
 		float scale = other > 0.5 ? 0.72 : 1.0;
@@ -99,8 +104,7 @@ vec4 motifs(vec2 at, float pixel) {
 			made = vec4(to_light(motif_1), ink(star(q, 0.50) * size, pixel));
 		}
 		// Aralarda iğne ucu yıldızlar.
-		vec2 speck = fract(grid + vec2(0.5, 0.0)) - 0.5;
-		lay(made, to_light(motif_3), ink((length(speck * vec2(spacing, spacing * 0.84)) / size - 0.17) * size, pixel));
+		lay(made, to_light(motif_3), ink((speck - 0.17) * size, pixel));
 	} else if (pattern == 6) {
 		if (other > 0.5) {
 			made = vec4(to_light(motif_2), ink(star(q / 0.52, 0.50) * 0.52 * size, pixel));
@@ -116,18 +120,97 @@ vec4 motifs(vec2 at, float pixel) {
 	} else if (pattern == 8) {
 		lay(made, to_light(motif_1), ink(petals(q) * size, pixel));
 		lay(made, to_light(motif_2), ink((length(q) - 0.29) * size, pixel));
-		vec2 bud = fract(grid + vec2(0.5, 0.0)) - 0.5;
-		lay(made, to_light(motif_3), ink((length(bud * vec2(spacing, spacing * 0.84)) / size - 0.20) * size, pixel));
+		lay(made, to_light(motif_3), ink((speck - 0.20) * size, pixel));
+	} else if (pattern == 11) {
+		lay(made, to_light(motif_2), ink(carrot_top(q) * size, pixel));
+		lay(made, to_light(motif_1), ink(carrot(q) * size, pixel));
+		// Üstündeki kısa çizgiler.
+		float ticks = min(line(q, vec2(-0.32, 0.12), vec2(-0.12, 0.12)), min(line(q, vec2(0.10, -0.12), vec2(0.28, -0.12)), line(q, vec2(-0.18, -0.36), vec2(-0.04, -0.36))));
+		made.rgb = mix(made.rgb, to_light(motif_3), ink((ticks - 0.045) * size, pixel));
+		lay(made, to_light(motif_1), ink((speck - 0.13) * size, pixel));
+	} else if (pattern == 12) {
+		// Bir sağa, bir sola uçan tombul arı.
+		q.x *= other > 0.5 ? -1.0 : 1.0;
+		lay(made, to_light(motif_3), ink(min(length((q - vec2(-0.20, 0.52)) / vec2(0.78, 1.0)) - 0.36, length((q - vec2(0.22, 0.56)) / vec2(0.78, 1.0)) - 0.30) * size, pixel));
+		float body = line(q, vec2(-0.30, -0.10), vec2(0.30, -0.10)) - 0.46;
+		lay(made, to_light(motif_1), ink(body * size, pixel));
+		float dark = min(abs(q.x + 0.42), abs(q.x + 0.06)) - 0.10;
+		dark = min(dark, length(q - vec2(0.44, 0.00)) - 0.085);
+		made.rgb = mix(made.rgb, to_light(motif_2), ink(max(dark, body) * size, pixel));
+		lay(made, to_light(motif_2), ink((line(q, vec2(-0.80, -0.12), vec2(-0.92, -0.12)) - 0.06) * size, pixel));
+		lay(made, to_light(motif_1), ink((speck - 0.13) * size, pixel));
+	} else if (pattern == 13) {
+		lay(made, to_light(motif_3), ink(tulip_leaf(q) * size, pixel));
+		lay(made, other > 0.5 ? to_light(motif_2) : to_light(motif_1), ink(tulip(q) * size, pixel));
+	} else if (pattern == 14) {
+		vec3 paper = other > 0.5 ? to_light(motif_2) : to_light(motif_1);
+		lay(made, paper * (0.90 + 0.10 * step(0.5, fract(q.x * 4.2))), ink(cake_cup(q) * size, pixel));
+		lay(made, other > 0.5 ? to_light(motif_1) : to_light(motif_2), ink(cake_cream(q) * size, pixel));
+		lay(made, to_light(motif_3), ink((length(q - vec2(0.02, 0.84)) - 0.15) * size, pixel));
+		lay(made, to_light(motif_3), ink((speck - 0.13) * size, pixel));
+	} else if (pattern == 15) {
+		made = other > 0.5 ? vec4(to_light(motif_2), ink(heart(q / 0.78) * 0.78 * size, pixel)) : vec4(to_light(motif_1), ink(star(q, 0.50) * size, pixel));
+		lay(made, to_light(motif_3), ink((speck - 0.17) * size, pixel));
 	}
 	return made;
 }
 
-// Düz örgü: her ilmek iki yatık bacaktan oluşan bir "V". Yüksekliği verir.
-float knit(vec2 at) {
+// Bal peteği: gözlerin arasındaki mum duvar, gözlerin bir kısmı balla dolu. size gözün yarı enidir.
+vec4 comb(vec2 at, float pixel) {
+	const vec2 step_one = vec2(1.0, 1.7320508);
+	vec2 p = at / spacing;
+	vec2 one = floor(p / step_one) + 0.5, two = floor((p - step_one * 0.5) / step_one) + 1.0;
+	vec2 a = p - one * step_one, b = p - two * step_one;
+	bool first = dot(a, a) < dot(b, b);
+	float cell = hexagon((first ? a : b) * spacing, size * 0.80) - size * 0.20;
+	float full = random(first ? one : two + 0.37).x;
+	vec4 made = vec4(to_light(motif_1), ink(-cell, pixel));
+	lay(made, to_light(motif_2), ink(cell, pixel) * step(0.66, full));
+	return made;
+}
+
+// Pötikare: enine ve boyuna iki saydam şerit, kesiştikleri yerde koyulaşır.
+float gingham(vec2 at, float pixel) {
+	vec2 far = (abs(fract(at / spacing) - 0.5) - 0.25) * spacing;
+	return 0.46 * (ink(far.x, pixel) + ink(far.y, pixel));
+}
+
+// Kapitone: baklava dilimli dikiş, dilimlerin içi yastık gibi kabarır. x kabarıklık, y dikiş ipi.
+vec2 padded(vec2 at, float pixel) {
+	vec2 cell = abs(fract(vec2(at.x + at.y, at.x - at.y) / spacing) - 0.5);
+	float far = (0.5 - max(cell.x, cell.y)) * spacing * 0.7071;
+	float along = min(cell.x, cell.y) * spacing * 0.7071;
+	float dash = (abs(fract(along / 0.0085) - 0.5) - 0.30) * 0.0085;
+	return vec2(sqrt(clamp(far / (0.35 * spacing), 0.0, 1.0)), ink(max(far - 0.0009, dash), pixel));
+}
+
+// Düz örgü: her ilmek iki yatık bacaktan oluşan bir "V". x yükseklik, y ilmek sırasının yeri (metre); renkler sırayı izler.
+vec2 knit(vec2 at) {
 	vec2 grid = at / (spacing * vec2(1.0, 0.76));
 	float side = abs(fract(grid.x) - 0.5) * 2.0;
-	float along = fract(grid.y - side * 0.75);
-	return smoothstep(0.0, 0.75, sin(3.1416 * side)) * smoothstep(0.0, 0.70, sin(3.1416 * along));
+	float along = grid.y - side * 0.75;
+	return vec2(smoothstep(0.0, 0.75, sin(3.1416 * side)) * smoothstep(0.0, 0.70, sin(3.1416 * fract(along))), along * spacing * 0.76);
+}
+
+// Örgüye işlenen renk: iki renk şerit, altı renk gökkuşağı ya da kar taneleri. at.y ilmek sırasının yeridir.
+vec4 knitted(vec2 at, float pixel) {
+	if (pattern == 20) {
+		return vec4(to_light(motif_1), ink((abs(fract(at.y / size * 0.5) - 0.5) - 0.25) * 2.0 * size, pixel));
+	}
+	if (pattern == 21) {
+		// Işık değerleridir (doğrusal); to_light yalnızca malzemeden gelen renkler içindir.
+		const vec3 bow[6] = { vec3(1.000, 0.367, 0.477), vec3(1.000, 0.562, 0.330), vec3(1.000, 0.828, 0.330), vec3(0.393, 0.817, 0.499), vec3(0.367, 0.665, 1.000), vec3(0.595, 0.470, 0.966) };
+		float turn = -at.y / size - 0.5;
+		int now = int(mod(floor(turn), 6.0));
+		return vec4(mix(bow[now], bow[(now + 1) % 6], clamp((fract(turn) - 0.5) * size / pixel + 0.5, 0.0, 1.0)), 1.0);
+	}
+	// Şaşırtmalı iri kar taneleri, aralarında tek ilmeklik kar.
+	vec2 room = vec2(size * 2.9, size * 2.55);
+	vec2 grid = at / room;
+	grid.x += 0.5 * mod(floor(grid.y), 2.0);
+	vec4 made = vec4(to_light(motif_1), ink(flake((fract(grid) - 0.5) * room / size) * size, pixel));
+	lay(made, to_light(motif_2), ink(length((fract(grid + vec2(0.5, 0.0)) - 0.5) * room) - size * 0.17, pixel));
+	return made;
 }
 
 // Taranmış teller: x tellere dik, y tel boyunca.
@@ -176,19 +259,24 @@ void fragment() {
 	if (!FRONT_FACING && dot(NORMAL, VIEW) < 0.0) {
 		NORMAL = -NORMAL;
 	}
-	ROUGHNESS = 0.95;
-	SPECULAR = 0.25;
+	float gloss = clamp(UV2.y - 1.0, 0.0, 1.0);
+	ROUGHNESS = mix(0.95, 0.20, gloss);
+	SPECULAR = mix(0.25, 0.55, gloss);
 	if (UV.x < PLAIN) {
 		// Aktarırken v ters döner; burada yukarısı yeniden artıdır.
 		vec2 at = vec2(UV.x, 1.0 - UV.y);
 		vec2 step_x = dFdx(UV), step_y = dFdy(UV);
 		float pixel = max(sqrt(max(dot(step_x, step_x), dot(step_y, step_y))), 1e-6);
 		float height = 0.0;
-		if (pattern == 1) {
+		if (pattern == 1 || pattern > 19) {
 			float near = 1.0 - smoothstep(spacing * 0.075, spacing * 0.30, pixel);
-			height = knit(at);
-			color *= mix(0.92, mix(0.72, 1.05, height), near);
-			height *= 0.080 * spacing * near;
+			vec2 loop = knit(at);
+			if (pattern > 19) {
+				vec4 worked = knitted(vec2(at.x, mix(at.y - spacing * 0.28, loop.y, near)), pixel);
+				color = mix(color, shade * worked.rgb, worked.a);
+			}
+			color *= mix(0.92, mix(0.72, 1.05, loop.x), near);
+			height = 0.080 * spacing * near * loop.x;
 		} else if (pattern == 2) {
 			float near = 1.0 - smoothstep(0.0005, 0.0022, pixel);
 			height = strands(at);
@@ -207,6 +295,23 @@ void fragment() {
 			if (pattern == 9) {
 				float line = abs(fract(at.x / spacing) - 0.5) * spacing;
 				color = mix(color, shade * to_light(motif_1), mix(2.0 * size / spacing, ink(line - size, pixel), seen));
+			} else if (pattern == 16) {
+				vec4 print = comb(at, pixel);
+				color = mix(color, shade * print.rgb, print.a * seen);
+			} else if (pattern == 17) {
+				color = mix(color, shade * to_light(motif_1), mix(0.46, gingham(at, pixel), seen));
+			} else if (pattern == 18) {
+				// Kot: ince çapraz dokuma ve yıkanmış, yer yer açılmış renk.
+				float twill = abs(fract((at.x + at.y) / spacing) - 0.5) * 2.0;
+				float close = 1.0 - smoothstep(spacing * 0.18, spacing * 0.55, pixel);
+				color = mix(color, shade * to_light(motif_1), clamp(0.42 * noise(at / 0.045) + 0.30 * noise(at / 0.013) - 0.20, 0.0, 1.0) + 0.24 * (twill - 0.5) * close);
+				height += 0.10 * spacing * twill * close;
+			} else if (pattern == 19) {
+				vec2 pad = padded(at, pixel);
+				float close = 1.0 - smoothstep(spacing * 0.10, spacing * 0.35, pixel);
+				color *= mix(0.93, mix(0.80, 1.03, pad.x), close);
+				color = mix(color, shade * to_light(motif_1), pad.y * (1.0 - smoothstep(0.0010, 0.0040, pixel)));
+				height += 0.055 * spacing * pad.x * close;
 			} else if (pattern > 2) {
 				vec4 print = motifs(at, pixel);
 				color = mix(color, shade * print.rgb, print.a * mix(0.35, 1.0, seen));

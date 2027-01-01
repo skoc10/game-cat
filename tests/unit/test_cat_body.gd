@@ -286,7 +286,8 @@ func test_every_pose_is_sound() -> void:
 					check(false, "%s duruşunda %s bozuk: %s" % [pose, body.skeleton.get_bone_name(bone), placed.origin])
 					return
 		_check_joints(body, pose)
-		if pose not in [&"leap", &"held"]:
+		# Havada, kucakta ve duvarda kuyrukla ayaklar aşağı sarkar.
+		if pose not in [&"leap", &"held", &"climb"]:
 			for bone: String in ["paw_r", "paw_l", "toe_r", "toe_l", "tail4", "tail8", "head"]:
 				check(_bone(body, bone).y > 0.0, "%s duruşunda %s yerin altında" % [pose, bone])
 

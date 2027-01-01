@@ -85,3 +85,14 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return FIRST + Vector3.UP * 0.1
+
+
+## Ağızda elma varsa çizginin gerisi, yoksa elmalar.
+func where() -> Array[Vector3]:
+	if cat.mouth.item in _apples:
+		return [Vector3(FIRST.x, 0.12, LINE + 0.3)]
+	var found: Array[Vector3] = []
+	for apple in _apples:
+		if is_instance_valid(apple) and not apple.held:
+			found.append(apple.center())
+	return found

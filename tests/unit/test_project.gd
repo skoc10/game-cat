@@ -3,11 +3,11 @@ extends TestCase
 
 const KEYBOARD_AND_PAD: Array[String] = [
 	"move_forward", "move_back", "move_left", "move_right",
-	"run", "sneak", "jump", "paw", "bite", "meow", "task_list", "pause",
+	"run", "sneak", "jump", "paw", "bite", "meow", "task_list", "missions", "findik", "pause",
 ]
 
 
-const TEXTS: Array[String] = ["res://game/ui/ceviri.csv", "res://game/ui/dolap.csv", "res://game/missions/gorevler.csv"]
+const TEXTS: Array[String] = ["res://game/ui/ceviri.csv", "res://game/ui/dolap.csv", "res://game/missions/gorevler.csv", "res://game/missions/nasil.csv"]
 
 
 func test_engine_choices() -> void:
@@ -64,7 +64,7 @@ func test_every_text_has_both_languages() -> void:
 	check(texts.size() > 300, "yazıların çoğu okunamadı: %d" % texts.size())
 
 	# Kodda adı tam yazılan her metin tabloda olmalı; yoksa ekranda kodu görünür.
-	var name := RegEx.create_from_string("\"((?:[NLMS]|HINT|TITLE|MENU|SET|CREDIT|CHAPTER|ROOM|STAT|CLOSET|OPENING|END)_[A-Z0-9_]*[A-Z0-9])\"")
+	var name := RegEx.create_from_string("\"((?:[NLMS]|HINT|TITLE|MENU|SET|CREDIT|CHAPTER|ROOM|STAT|CLOSET|OPENING|END|TASK|NAME|FINDIK|MISSIONS|HOW)_[A-Z0-9_]*[A-Z0-9])\"")
 	for path in _files_in("res://game"):
 		if path.get_extension() == "gd":
 			for found in name.search_all(FileAccess.get_file_as_string(path)):
@@ -124,3 +124,26 @@ func _files_in(folder: String) -> PackedStringArray:
 	for child in DirAccess.get_directories_at(folder):
 		paths.append_array(_files_in(folder.path_join(child)))
 	return paths
+
+
+## Kendini kesen çokgen üçgenlere bölünemez, simgenin o parçası hiç boyanmaz.
+func test_every_icon_is_painted_whole() -> void:
+	var names: Array[StringName] = []
+	for line in FileAccess.get_file_as_string("res://game/ui/ui_icon.gd").split("\n"):
+		if line.begins_with("\t\t&\"") and line.ends_with(":"):
+			for one in line.trim_suffix(":").split(","):
+				names.append(StringName(one.strip_edges().trim_prefix("&").replace("\"", "")))
+	check(names.size() > 30, "simge adları okunamadı")
+	for what in names:
+		for layer: Array in UiIcon._layers(what, Ui.PINK):
+			for part: Array in layer[1]:
+				check(not Geometry2D.triangulate_polygon(part[0]).is_empty(), "%s simgesinin bir parçası boyanmıyor" % what)
+		for radius: float in [9.0, 34.0]:
+			equal(UiIcon._mesh(what, radius, Ui.PINK, Ui.INK).get_surface_count(), 1, "%s simgesinin ağı" % what)
+
+
+## Tarayıcı sürümünün çizim motoru bundan sonra bazı 3B eşyaları çizmiyor; ayrıntısı UiIcon.scatter'da.
+func test_menus_do_not_draw_multimeshes() -> void:
+	for path in _files_in("res://game"):
+		if path.ends_with(".gd"):
+			check(not ".draw_multimesh(" in FileAccess.get_file_as_string(path), "%s 2B'de draw_multimesh kullanıyor" % path)

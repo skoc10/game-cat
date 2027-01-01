@@ -2,6 +2,9 @@ extends HouseCase
 ## Ev arkadaşı seçimi: iki ekran, geri dönüş, kayıt, kişiye göre değişen sözler ve sesler.
 
 const MINA_CSV := "res://game/nine/mina.csv"
+const TEXTS := "res://game/ui/ceviri.csv"
+## Denenen ekranlar: bilgisayar, iPad (4:3) ve geniş telefon.
+const SCREENS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1024, 768), Vector2i(1600, 740)]
 
 var menu: WhoMenu
 
@@ -24,6 +27,31 @@ func _finish() -> void:
 func _press(action: StringName) -> void:
 	send(action, true)
 	send(action, false)
+	await tree.process_frame
+	await tree.process_frame
+
+
+## Oyun kolunun düğmesine basıp bırakır.
+func _pad(button: JoyButton) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+	await tree.process_frame
+	await tree.process_frame
+
+
+## Parmağıyla düğmenin ortasına dokunup çeker.
+func _touch(one: Control) -> void:
+	var at := main.get_viewport().get_final_transform() * (one.get_global_transform_with_canvas() * (one.size / 2.0))
+	for down: bool in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.position = at
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
 	await tree.process_frame
 	await tree.process_frame
 
@@ -188,7 +216,8 @@ func test_the_arrows_reach_every_button() -> void:
 	check(menu.dressing, "kartın üstünde onaylayınca ikinci ekrana geçilmedi")
 	await wait(0.3)
 	check(_focused() == menu._outfits[0], "ikinci ekranda seçili kart yok")
-	for number: int in [1, 2, 3]:
+	equal(menu._outfits.size(), 10, "kart sayısı")
+	for number in range(1, 10):
 		await _press(&"ui_right")
 		check(_focused() == menu._outfits[number], "sağ ok %d. takıma geçmedi" % number)
 		equal(menu.outfit, 0 if number == 1 else number - 1, "yalnızca gezinirken üstündeki takım")
@@ -198,8 +227,132 @@ func test_the_arrows_reach_every_button() -> void:
 	check(_focused() == menu._done, "son takımdan Devam'a geçilmedi")
 	await _press(&"ui_accept")
 	check(not menu.visible, "Devam ekranı kapatmadı")
-	equal([Save.who, Save.outfit], [&"mina", 3], "klavyeyle yapılan seçim")
+	equal([Save.who, Save.outfit], [&"mina", 9], "klavyeyle yapılan seçim")
 	_finish()
+
+
+## Sıranın iki ucundan ve kartların üstünden "Geri" ile "Devam"a çıkılır, oradan üstündeki takıma dönülür.
+func test_the_buttons_above_the_cards_are_one_step_away() -> void:
+	await _open()
+	menu.open()
+	menu.go_on()
+	menu.wear(6)
+	await wait(0.3)
+	menu._outfits[0].grab_focus()
+	await _press(&"ui_left")
+	check(_focused() == menu._back, "ilk karttan sola Geri'ye geçilmedi")
+	await _press(&"ui_right")
+	check(_focused() == menu._done, "Geri'den sağa Devam'a geçilmedi")
+	await _press(&"ui_left")
+	check(_focused() == menu._back, "Devam'dan sola Geri'ye geçilmedi")
+	for button: Button in [menu._back, menu._done]:
+		button.grab_focus()
+		await _press(&"ui_down")
+		check(_focused() == menu._outfits[6], "%s düğmesinden aşağı, üstündeki takıma inilmedi" % button.text)
+	for number in menu._outfits.size():
+		menu._outfits[number].grab_focus()
+		await _press(&"ui_up")
+		check(_focused() == (menu._back if number < 5 else menu._done), "%d. karttan yukarı, yakındaki düğmeye çıkılmadı" % number)
+	menu.go_back()
+	menu.go_back()
+	_finish()
+
+
+func test_the_gamepad_reaches_every_outfit() -> void:
+	await _open()
+	menu.open()
+	menu.go_on()
+	await wait(0.3)
+	check(_focused() == menu._outfits[0], "seçili takımın kartına geçilmedi")
+	for number in range(1, menu._outfits.size()):
+		await _pad(JOY_BUTTON_DPAD_RIGHT)
+		await _pad(JOY_BUTTON_A)
+		equal(menu.outfit, number, "oyun koluyla giydirilen takım")
+	await _pad(JOY_BUTTON_DPAD_RIGHT)
+	check(_focused() == menu._done, "son karttan Devam'a geçilmedi")
+	await _pad(JOY_BUTTON_B)
+	check(menu.visible and not menu.dressing, "B geri dönmedi")
+	menu.go_back()
+	_finish()
+
+
+## Dokunmatik ekranda fare gezmez: karta bir kez dokunmak giydirmeye yeter.
+func test_one_touch_wears_any_outfit() -> void:
+	await _open()
+	menu.open()
+	menu.go_on()
+	await wait(0.4)
+	for number: int in [9, 4, 0, 7, 1, 8, 2, 5, 3, 6]:
+		await _touch(menu._outfits[number])
+		equal(menu.outfit, number, "dokununca giyilen takım")
+		check(menu._outfits[number].get_meta(&"tick").visible, "%d. kartta onay işareti yok" % number)
+	await _touch(menu._done)
+	check(not menu.visible, "Devam'a dokunmak ekranı kapatmadı")
+	equal(Save.outfit, 6, "dokunarak yapılan seçim")
+	_finish()
+
+
+## Her ekranda on kart da görünür, parmağa yetecek boydadır; başlık, ipucu, balon ve kişi örtülmez.
+func test_ten_cards_fit_every_screen() -> void:
+	Save.wipe()
+	var before := TranslationServer.get_locale()
+	for shape in SCREENS:
+		var screen := SubViewport.new()
+		screen.size = shape
+		world.add_child(screen)
+		var own := WhoMenu.new()
+		screen.add_child(own)
+		for who in NineLook.WHO:
+			for locale: String in ["tr", "en"]:
+				TranslationServer.set_locale(locale)
+				var at := "%dx%d, %s, %s" % [shape.x, shape.y, who, locale]
+				own.open()
+				own.pick(who)
+				own.go_on()
+				await wait(1.2)
+				await _check_page(own, at)
+				own.go_back()
+				own.go_back()
+				await wait(0.1)
+		screen.queue_free()
+	TranslationServer.set_locale(before)
+	_finish()
+
+
+func _check_page(own: WhoMenu, at: String) -> void:
+	var page := Rect2(Vector2.ZERO, own._page.size)
+	var taken: Array[Rect2] = []
+	for one: Button in own._outfits + [own._back, own._done]:
+		var box := Rect2(one.position, one.size)
+		check(box.size.x >= WhoMenu.TOUCH and box.size.y >= WhoMenu.TOUCH, "%s: %s parmağa göre küçük: %s" % [at, one, box.size])
+		check(page.encloses(box), "%s: %s ekrandan taşıyor: %s" % [at, one, box])
+		check(not taken.any(func(other: Rect2) -> bool: return other.intersects(box)), "%s: üst üste binen düğmeler: %s" % [at, box])
+		taken.append(box)
+	equal(own._outfits.size(), 10, "%s: kart sayısı" % at)
+	for card in own._outfits:
+		var words: Label = card.get_meta(&"words")
+		check(_wide(words) <= card.size.x - 8.0, "%s: %s karta sığmıyor" % [at, tr(words.text)])
+	# Kişi, en uzun kulağıyla ipucunun altında, ayağıyla kartların üstünde kalır.
+	var hint := own._hint.position.y + own._hint.size.y
+	var top := own._stage.on_screen(Vector3(0.0, WhoStage.PORTRAIT_TOP[own.who], 0.0)).y * page.size.y
+	var foot := own._stage.on_screen(Vector3(0.0, 0.0, 0.14)).y * page.size.y
+	check(top >= hint, "%s: başındaki ipucunu örtüyor: %.0f, %.0f" % [at, top, hint])
+	var paws := own._stage.on_screen(own._stage._cat.position + Vector3(0.0, 0.0, 0.10)).y * page.size.y
+	check(foot <= own._outfits[0].position.y, "%s: ayağı kartların altında kalıyor: %.0f" % [at, foot])
+	check(paws <= own._outfits[0].position.y, "%s: kedinin patileri kartların altında kalıyor: %.0f" % [at, paws])
+	for number in own._outfits.size():
+		own._say("WHO_%s_%s" % [String(own.who).to_upper(), String(NineLook.outfit(own.who, number).id).to_upper()])
+		await tree.process_frame
+		await tree.process_frame
+		var bubble := Rect2(own._bubble.position, own._bubble.size)
+		check(page.encloses(bubble), "%s: %d. takımın balonu taşıyor: %s" % [at, number, bubble])
+		check(bubble.position.y >= hint, "%s: %d. takımın balonu başlığı örtüyor" % [at, number])
+		check(not taken.any(func(other: Rect2) -> bool: return other.intersects(bubble)), "%s: %d. takımın balonu düğmelerin üstünde" % [at, number])
+
+
+## Yazının ekrandaki eni.
+func _wide(words: Label) -> float:
+	return words.get_theme_font("font").get_string_size(tr(words.text), HORIZONTAL_ALIGNMENT_LEFT, -1, words.get_theme_font_size("font_size")).x
 
 
 ## Baştan seçili takımla yetinen oyuncu yalnızca Enter'a (A'ya) basarak ilerleyebilmeli.
@@ -275,6 +428,25 @@ func test_the_stage_is_built_and_thrown_away() -> void:
 
 
 # --- Sözler ve sesler ---
+
+## Her takımın kartında bir adı ve giyilince söylenen bir sözü vardır; iki dilde de, kimseninkine benzemeden.
+func test_every_outfit_has_a_name_and_a_sentence() -> void:
+	var rows := _rows(TEXTS)
+	var before := TranslationServer.get_locale()
+	for who in NineLook.WHO:
+		var seen := {}
+		for one: Dictionary in NineLook.OUTFITS[who]:
+			for key: String in [one.title, "WHO_%s_%s" % [String(who).to_upper(), String(one.id).to_upper()]]:
+				check(rows.has(key), "%s satırı yok" % key)
+				for i in 2:
+					TranslationServer.set_locale(["tr", "en"][i])
+					var text := tr(key)
+					check(text != key and text != "" and text == rows.get(key, ["", ""])[i], "%s: çevirisi yok ya da içeri alınmamış: %s" % [key, text])
+					check(not seen.has([i, text]), "%s: %s iki kez geçiyor" % [who, text])
+					seen[[i, text]] = true
+		equal(seen.size(), 40, "%s: ad ve söz sayısı" % who)
+	TranslationServer.set_locale(before)
+
 
 func test_words_follow_the_person() -> void:
 	var before := TranslationServer.get_locale()

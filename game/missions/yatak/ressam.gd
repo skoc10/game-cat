@@ -109,3 +109,14 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return CANVAS + Vector3.UP * 0.05
+
+
+## Patisi boyalıysa tuval, değilse izi eksik renkler.
+func where() -> Array[Vector3]:
+	if _wet > 0:
+		return [focus()]
+	var found: Array[Vector3] = []
+	for i in TRAYS.size():
+		if _used[i] < EACH or _used.min() >= EACH:
+			found.append(TRAYS[i] + Vector3.UP * 0.05)
+	return found

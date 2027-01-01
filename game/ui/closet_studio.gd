@@ -73,16 +73,15 @@ func _ready() -> void:
 	_build_studio()
 
 
-## Kendi ışığı ve zemini olan küçük bir sahne.
-func _world(size: Vector2i) -> SubViewport:
+## Kendi ışığı olan küçük bir sahne. Kamera içeriye -z yönünden bakar.
+static func world(size: Vector2i) -> SubViewport:
 	var view := SubViewport.new()
 	view.size = size
 	view.own_world_3d = true
 	view.transparent_bg = true
 	view.msaa_3d = Viewport.MSAA_4X
 	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	add_child(view)
-	var world := WorldEnvironment.new()
+	var around := WorldEnvironment.new()
 	var air := Environment.new()
 	air.background_mode = Environment.BG_COLOR
 	air.background_color = Color(0.93, 0.80, 0.64)
@@ -91,8 +90,8 @@ func _world(size: Vector2i) -> SubViewport:
 	air.ambient_light_energy = 0.75
 	air.tonemap_mode = Environment.TONE_MAPPER_AGX
 	air.tonemap_exposure = 1.30
-	world.environment = air
-	view.add_child(world)
+	around.environment = air
+	view.add_child(around)
 	for one: Array in [[Vector3(-38, 152, 0), Color(1.0, 0.92, 0.80), 2.1, true], [Vector3(-18, -120, 0), Color(0.72, 0.84, 1.0), 0.7, false], [Vector3(-30, 20, 0), Color(1.0, 0.80, 0.62), 0.9, false]]:
 		var lamp := DirectionalLight3D.new()
 		lamp.rotation_degrees = one[0]
@@ -114,7 +113,8 @@ func _world(size: Vector2i) -> SubViewport:
 
 
 func _build_stage() -> void:
-	_stage = _world(Vector2i(372, 420))
+	_stage = world(Vector2i(372, 420))
+	add_child(_stage)
 	_set = Node3D.new()
 	_stage.add_child(_set)
 	# Pembe bulutun üstünde, kenarı inci dizili kabarık minder
@@ -190,7 +190,8 @@ func _felt(color: Color, rough := 1.0) -> Material:
 
 
 func _build_studio() -> void:
-	_studio = _world(PICTURE)
+	_studio = world(PICTURE)
+	add_child(_studio)
 	_model = preload("res://game/player/cat_body.tscn").instantiate()
 	_model.position = STUDIO
 	_studio.add_child(_model)

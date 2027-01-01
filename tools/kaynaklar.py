@@ -49,6 +49,7 @@ SOUNDS = {
     "nine_hmm": "Nine düşünüyor", "nine_sasir": "Nine şaşırıyor", "nine_kizgin": "Nine söyleniyor", "nine_gul": "Nine kıkırdıyor",
     "nine_horla": "Nine horluyor", "nine_mirilda": "Nine ezgi mırıldanıyor", "nine_adim": "Nine terlik adımı",
     "lokma_konus": "Lokma konuşma hecesi", "lokma_panik": "Lokma telaşlanıyor", "kabarcik": "Kabarcık", "nine_hapsu": "Nine hapşırıyor",
+    "findik_konus": "Fındık konuşma hecesi", "findik_sevin": "Fındık seviniyor", "findik_kapi": "Fındık'ın kapısı açılıyor",
     "mina_konus": "Mina konuşma hecesi", "mina_hmm": "Mina düşünüyor", "mina_sasir": "Mina şaşırıyor", "mina_kizgin": "Mina söyleniyor",
     "mina_gul": "Mina kıkırdıyor", "mina_horla": "Mina horluyor", "mina_mirilda": "Mina ezgi mırıldanıyor", "mina_adim": "Mina terlik adımı",
     "mina_hapsu": "Mina hapşırıyor",
@@ -88,6 +89,9 @@ KAWAII = {"tavsan_bere": "tavşan kulaklı bere", "ayicik_baslik": "ayıcık ba�
           "cilek_canta": "çilek çanta", "roket": "roket", "kuyruk_fiyongu": "kuyruk fiyongu", "kuyruk_cingiragi": "kuyruk çıngırağı",
           "kuyruk_cicegi": "kuyruk çiçeği", "yildiz_halka": "yıldızlı halka", "cizgili_corap": "çizgili çorap", "pembe_patik": "tavşanlı patik",
           "ay_yildiz_corap": "ay yıldızlı çorap", "yagmur_botu": "ördekli yağmur botu", "eldiven": "örgü eldiven"}
+
+# make_findik.py'nin ürettikleri: duvarın içinde yaşayan fare ve duvar dibindeki kapısı
+MOUSE = {"findik": "Fındık", "findik_kapisi": "Fındık'ın kalpli kapısı", "findik_kapagi": "Fındık'ın kapısının kapağı, feneri, paspası ve balonu"}
 
 # Dosya adında Türkçe harfi eksik kalan sözcükler
 WORDS = dict(pair.split(":") for pair in """
@@ -167,6 +171,8 @@ def row(path, made, sounds):
             paw = " (birinci şahıstaki pati)" if part.endswith("_pati") else ""
             return name, f"Kedi kostümü: {KAWAII[part.removesuffix('_pati')]}{paw}", *ours(name, "make_cat_costumes.py")
         return name, {"pati": "Kedi patisi", "govde": "Kedinin bütün gövdesi"}[stem], *ours(name, {"pati": "make_cat.py", "govde": "make_cat_body.py"}[stem])
+    if stem in MOUSE:
+        return name, MOUSE[stem], *ours(name, "make_findik.py")
     if folder == "props":
         base = stem.removesuffix("_parcalar")
         return name, title(base) + (" kırıkları" if base != stem else ""), *ours(name, "make_items.py")

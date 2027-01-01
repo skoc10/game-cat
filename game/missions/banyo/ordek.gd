@@ -22,3 +22,9 @@ func begin() -> void:
 
 func focus() -> Vector3:
 	return house.tub.surface()
+
+
+func where() -> Array[Vector3]:
+	if carries(_ducks):
+		return [focus()]
+	return spots(Array(_ducks).filter(func(path: String) -> bool: return not _afloat.has(path)))

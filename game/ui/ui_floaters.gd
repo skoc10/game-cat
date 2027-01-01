@@ -39,5 +39,5 @@ func _draw() -> void:
 		# Sola yakın olanlar belirgindir; sağa, evin üstüne doğru solarlar.
 		var fade := clampf(minf(way, 1.0 - way) * 8.0, 0.0, 1.0) * (1.0 - 0.75 * at.x / size.x) * 0.75
 		draw_set_transform(at, 0.35 * sin(_time * 0.7 + one.turn))
-		UiIcon.paint(self, one.kind, Vector2.ZERO, one.size, Color(one.color, fade), Color(1.0, 1.0, 1.0, fade * 0.9))
+		UiIcon.paint(self, one.kind, Vector2.ZERO, one.size, one.color, Color(1.0, 1.0, 1.0, 0.9), fade)
 	draw_set_transform(Vector2.ZERO)

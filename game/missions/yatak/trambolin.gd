@@ -149,3 +149,7 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return _bed.global_position + Vector3.UP * 1.1
+
+
+func where() -> Array[Vector3]:
+	return [] if playing else [_bed.global_position + Vector3.UP * (Trampoline.SURFACE + 0.1)]

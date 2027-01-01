@@ -21,3 +21,12 @@ func begin() -> void:
 
 func focus() -> Vector3:
 	return _at
+
+
+func where() -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	for name: String in SEATS:
+		var seat := house.fixture(&"salon", name) as Fixture
+		if _marks.get(seat, 0) < SCRATCHES:
+			found.append(seat.center())
+	return found

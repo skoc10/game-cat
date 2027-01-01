@@ -14,8 +14,10 @@ const LINES: Array[String] = [
 	"-CREDIT_SOUNDS", "+CREDIT_OWN_SOUNDS", "+CREDIT_SARDIN", "",
 	"-CREDIT_TEXTURES", "+CREDIT_TEXTURES_BY", "",
 	"-CREDIT_ENGINE", "+Godot Engine", "+Jolt Physics", "+Blender", "",
-	"-CREDIT_CAST", "+WHO_NINE", "+WHO_MINA", "+NAME_LOKMA", "+$name", "", "",
+	"-CREDIT_CAST", "+WHO_NINE", "+WHO_MINA", "+NAME_LOKMA", "+NAME_FINDIK", "+$name", "", "",
 ]
+
+var hud: Hud
 
 var _root: Control
 var _column: VBoxContainer
@@ -94,6 +96,7 @@ func _write(line: String) -> void:
 func _process(delta: float) -> void:
 	if not _running:
 		return
+	_skip.text = "CREDIT_SKIP_PAD" if hud.is_on_gamepad() else "CREDIT_SKIP"
 	_column.position.y -= SPEED * delta
 	# Son satır ekranın ortasına gelince biraz durur, sonra kapanır.
 	if _column.position.y + _column.size.y < _root.size.y * 0.35:

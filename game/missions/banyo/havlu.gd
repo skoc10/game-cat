@@ -56,3 +56,14 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return cat.global_position + Vector3.UP * 0.1
+
+
+## Rafta kalan havlular; hepsi yerdeyse üstüne yatılacak havlu.
+func where() -> Array[Vector3]:
+	var up: Array[Vector3] = []
+	var down: Array[Vector3] = []
+	for path in _towels:
+		var towel := house.item(path)
+		if towel and not towel.held:
+			(down if towel.world_box().position.y < FLOOR else up).append(towel.center())
+	return up if up else down

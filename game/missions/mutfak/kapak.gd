@@ -51,3 +51,8 @@ func score() -> String:
 
 func focus() -> Vector3:
 	return house.home_of(_pans[2]).origin + Vector3(0.0, 0.06, 0.06)
+
+
+func where() -> Array[Vector3]:
+	var found := spots(Array(_pans).filter(func(path: String) -> bool: return house.item(path) and house.item(path).hung))
+	return found if found else [focus()]

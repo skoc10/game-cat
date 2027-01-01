@@ -86,6 +86,13 @@ func hush() -> void:
 	_panel.hide()
 
 
+## Söylenmesine gerek kalmayan sözü sıradan çıkarır; o an söyleniyorsa sıradakine geçer.
+func forget(text: String) -> void:
+	_queue.assign(_queue.filter(func(line: Dictionary) -> bool: return line.text != text))
+	if shown_text() == text:
+		_next()
+
+
 func _next() -> void:
 	if _queue.is_empty():
 		_line = {}

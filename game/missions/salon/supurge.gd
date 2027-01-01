@@ -122,3 +122,13 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return house.robot.base.global_position + Vector3.UP * 0.12
+
+
+## Önce robota binilir, sonra tavşanların peşine düşülür.
+func where() -> Array[Vector3]:
+	if not house.robot.is_ridden:
+		return [focus()]
+	var found: Array[Vector3] = []
+	for bunny in _bunnies:
+		found.append(bunny.at + Vector3.UP * 0.08)
+	return found

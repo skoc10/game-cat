@@ -27,3 +27,11 @@ func _on_dive(height: float) -> void:
 
 func focus() -> Vector3:
 	return house.pool.global_position + Vector3.UP * 0.3
+
+
+## Önce kedi ağacının tepesine, oradan havuza.
+func where() -> Array[Vector3]:
+	if cat.global_position.y > HEIGHT:
+		return [focus()]
+	var tree := (house.fixture(&"kedi", "KediAgaci") as Fixture).world_box()
+	return [Vector3(tree.get_center().x, tree.end.y, tree.get_center().z)]

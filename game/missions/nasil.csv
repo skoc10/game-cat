@@ -1,0 +1,271 @@
+keys,tr,en
+M_SANGIR_1,"Bir rafa, masaya ya da dolabın üstüne çık.","Get up on a shelf, a table or a cabinet."
+M_SANGIR_2,"Vazoya, bardağa, tabağa pati at, aşağı düşsün. {paw}","Swat a vase, a glass or a plate so it falls. {paw}"
+M_SANGIR_3,"Sert zemine düşen kırılır, halıya düşen sağlam kalır.",Things break on the hard floor but survive on the rug.
+M_TIRMIK_1,"Salondaki kemerden geç, kedi odasına gir.",Go through the arch in the living room into the cat room.
+M_TIRMIK_2,Parlak dev kartın önünde art arda pati at. {paw},Stand at the shiny giant card and keep swatting. {paw}
+M_TIRMIK_3,"Her yerini kazı, altından bir resim çıkacak!",Scratch it all over: a picture is hiding underneath!
+M_KUTU_1,"Boş kutuları bul: üçü kedi odasında, biri salonda.","Find the empty boxes: three in the cat room, one in the living room."
+M_KUTU_2,Birinin içine zıpla. {jump},Jump into one. {jump}
+M_KUTU_3,"Hiç kıpırdamadan otur, sayılsın.",Sit perfectly still until it counts.
+M_GALERI_1,"Tablonun altındaki koltuğa, dolaba ya da rafa çık.","Get on the chair, cabinet or shelf below a painting."
+M_GALERI_2,"Tabloya doğru zıpla, havadayken pati at. {paw}",Jump at the painting and swat it in the air. {paw}
+M_GALERI_3,"Boyun yetmezse duvara tırman, oradan pati at. {climb}",Can't reach? Climb the wall and swat from there. {climb}
+M_HAVUZ_1,Kedi odasındaki kedi ağacına çık.,Climb the cat tree in the cat room.
+M_HAVUZ_2,"Kenarına gel, aşağıdaki top havuzuna bak.",Go to the edge and look down at the ball pit.
+M_HAVUZ_3,Havuzun içine atla. Alçaktan atlamak sayılmaz!,Leap in. Jumping from low down doesn't count!
+M_KUCAK_1,Nine'yi bul: sallanan sandalyesinde örgü örüyor.,Find Nana: she is knitting in her rocking chair.
+M_KUCAK_2,Kucağına zıpla. {jump},Jump into her lap. {jump}
+M_KUCAK_3,"Kıpırdamadan dur, mırlaman kendiliğinden başlar.",Stay still and the purring starts by itself.
+M_PIYANO_1,Salondaki piyanonun önüne geç.,Go up to the piano in the living room.
+M_PIYANO_2,Önce dinle: çalan tuşlar parlar.,Listen first: the keys light up as they play.
+M_PIYANO_3,Sonra aynı tuşlara aynı sırayla pati at. {paw},Then swat the same keys in the same order. {paw}
+M_KADIFE_1,Kanepenin ya da koltuğun dibine git.,Go right up to the sofa or an armchair.
+M_KADIFE_2,"Kumaşına birkaç pati at, iz kalsın. {paw}",Swat the fabric a few times to leave marks. {paw}
+M_KADIFE_3,Sonra sıradaki koltuğa geç.,Then move on to the next seat.
+M_ZIRVE_1,"Kedi ağacına tırman, tepesinden köprüye geç. {climb}",Climb the cat tree and cross the bridge from its top. {climb}
+M_ZIRVE_2,Raftan rafa atla; çanlar tavana yakın asılı.,Hop from shelf to shelf; the bells hang near the ceiling.
+M_ZIRVE_3,Her çana bir pati at. {paw},Swat each bell once. {paw}
+M_SUPURGE_1,"Yerdeki robot süpürgeye pati at, uyansın. {paw}",Swat the robot vacuum on the floor to wake it. {paw}
+M_SUPURGE_2,Üstüne zıpla: nereye bakarsan oraya gider. {jump},Jump on top: it drives wherever you look. {jump}
+M_SUPURGE_3,Toz tavşanlarının üstüne sür.,Steer it over the dust bunnies.
+M_SATRANC_1,"Nine satranç sehpasında hamlesini düşünüyor, yanına çık.",Nana is thinking at the chess table; get up beside her.
+M_SATRANC_2,Taşları tek tek yere it. {paw},Push the pieces off one by one. {paw}
+M_DOMINO_1,Kedi odasındaki domino sırasının başına git.,Go to the start of the domino line in the cat room.
+M_DOMINO_2,İlk taşa arkasından bir pati at. {paw},Give the first stone one swat from behind. {paw}
+M_DOMINO_3,Geri çekil ve izle. Aralarına girersen zincir kopar!,Step back and watch. Walk into them and the chain breaks!
+M_YUMAK_1,Kırmızı yumağı ağzına al. {bite},Pick up the red yarn. {bite}
+M_YUMAK_2,Masanın sandalyelerinin çevresinde tur at.,Walk around the chairs at the table.
+M_YUMAK_3,İp arkandan gelir; üç sandalye sarılınca tamam.,The thread follows you; three wrapped chairs will do.
+M_BALON_1,Süzülen balonları ara: salonda ve kedi odasında.,Look for floating balloons in the living room and the cat room.
+M_BALON_2,"Yakınına gel, pati at: pat! {paw}",Get close and swat: pop! {paw}
+M_BALON_3,Yüksektekine trambolinden zıpla ya da duvara tırman.,"For the high ones, use the trampoline or climb the wall."
+M_VAZO_1,Kanepenin arkasındaki rafa zıpla. {jump},Jump onto the shelf behind the sofa. {jump}
+M_VAZO_2,Vazoların hepsini hiç durmadan aşağı it. {paw},Push all the vases down without stopping. {paw}
+M_VAZO_3,Dört saniyen var; yetişmezse vazolar geri gelir.,"You have four seconds; if you're late, they come back."
+M_BALIKEKRAN_1,Televizyonun önündeki ayıcık pufa çık.,Get on the teddy pouf in front of the TV.
+M_BALIKEKRAN_2,Balık geçerken ekrana pati at. {paw},Swat the screen when a fish swims by. {paw}
+M_SARKAC_1,Salondaki ayaklı saatin önüne geç.,Stand in front of the grandfather clock in the living room.
+M_SARKAC_2,Sarkaç sana gelince patini uzat ve basılı tut. {paw},"When the pendulum swings to you, reach out and hold. {paw}"
+M_SARKAC_3,"İki saniye bırakma, saat durur.",Don't let go for two seconds and the clock stops.
+M_SOBA_1,Nine uyuklarken sobanın üstüne çık.,Get on top of the stove while Nana dozes.
+M_SOBA_2,Çalar saatin arkasındaki anahtarı ağzına al. {bite},Take the key behind the alarm clock. {bite}
+M_SOBA_3,"Kırma, dökme: gürültü olursa Nine uyanır!",Don't break anything: noise wakes Nana!
+M_LAV_1,"Kanepeye, koltuğa ya da masaya zıpla, oyun başlasın.","Jump on the sofa, an armchair or the table to begin."
+M_LAV_2,Yere değmeden mobilyadan mobilyaya atla. {jump},Leap from one piece of furniture to the next without touching the floor. {jump}
+M_LAV_3,"Bir yerde uzun durma, duvara da tutunma: sayaç durur.",Don't stay in one place or cling to a wall: the timer stops.
+M_TEKER_1,Kedi odasındaki koşu tekerinin içine gir.,Get inside the running wheel in the cat room.
+M_TEKER_2,"İleri koş, salatalıkların üstünden atla. {jump}",Run forward and jump over the cucumbers. {jump}
+M_TEKER_3,Krakerleri topla. Üç kere takılırsan koşu biter.,Grab the crackers. Trip three times and the run is over.
+M_MIYAVOKE_1,Kedi odasındaki sahneye zıpla.,Jump onto the stage in the cat room.
+M_MIYAVOKE_2,Kalp çizgiye gelince miyavla. {meow},Meow when a heart reaches the line. {meow}
+M_MIYAVOKE_3,Pati çizgiye gelince pati at. {paw},Swat when a paw reaches the line. {paw}
+M_PASTA_1,Mutfakta pencerenin önündeki dolaba çık.,"In the kitchen, get on the cabinet by the window."
+M_PASTA_2,Burnunu pastaya yaklaştır ve ısır. {bite},Bring your nose to the cake and bite. {bite}
+M_PASTA_3,Öteki pastadan da bir ısırık al.,Take a bite of the other cake too.
+M_MISIR_1,Tezgâhın ucundaki çizgili makinenin yanına çık.,Climb up to the striped machine at the end of the counter.
+M_MISIR_2,Kalp düğmesine pati at. {paw},Swat the heart button. {paw}
+M_MISIR_3,Uçuşan mısırları yere konmadan kap. {paw},Catch the popcorn before it lands. {paw}
+M_BUZDOLABI_1,"Buzdolabının alt kapısına pati at, açılsın. {paw}",Swat the fridge's lower door to open it. {paw}
+M_BUZDOLABI_2,Raflardaki yiyecekleri dışarı çek. {paw},Pull the treats off the shelves. {paw}
+M_BUZDOLABI_3,Bip sesi gelirse kapı kapanıyor demektir.,Beeping means the door is about to close.
+M_UN_1,"Tezgâha çık, un çuvalını aşağı it. {paw}",Get on the counter and push the flour sack off. {paw}
+M_UN_2,"Dökülen una gir, bembeyaz ol.",Walk into the flour and turn white.
+M_UN_3,Nine'nin önüne geç ve miyavla. {meow},Get in front of Nana and meow. {meow}
+M_KURABIYE_1,Tezgâhtaki kurabiye tepsisinin yanına çık.,Climb up to the cookie tray on the counter.
+M_KURABIYE_2,Her hamura bir kere pati bas. {paw},Press your paw on each cookie once. {paw}
+M_SUT_1,Masanın kenarındaki süt sürahisinin yanına çık.,Climb up to the milk jug at the edge of the table.
+M_SUT_2,"Patini uzat, sürahiyi yavaşça it. {paw}",Reach out and push the jug slowly. {paw}
+M_SUT_3,Süt tam altındaki kâseye dökülsün.,Let the milk pour into the bowl right below.
+M_HAPSU_1,Nine ocağın başına gelene kadar bekle.,Wait until Nana is at the stove.
+M_HAPSU_2,"Tezgâha çık, karabiberliğe pati at. {paw}",Get on the counter and swat the pepper pot. {paw}
+M_HAPSU_3,Hapşırık bitince yeniden dene.,"When the sneeze is over, do it again."
+M_KAPAK_1,"Tezgâha çık, ocağın üstündeki askıya bak.",Get on the counter and look at the rack above the stove.
+M_KAPAK_2,Tavalara art arda pati at. {paw},Swat the pans one after another. {paw}
+M_KAPAK_3,Hepsi on iki saniye içinde düşmeli.,They must all fall within twelve seconds.
+M_POSTA_1,Holdeki tavşan kulaklı posta kutusunun önüne geç.,Stand in front of the bunny-eared mailbox in the hall.
+M_POSTA_2,Mektuplar süzülür; yere değmeden pati at. {paw},Letters drift down; swat them before they land. {paw}
+M_SMOOTHIE_1,Bir meyveyi ağzına al. {bite},Pick up a fruit. {bite}
+M_SMOOTHIE_2,"Yuvarlak sehpaya çık, meyveyi blenderin üstünden bırak. {bite}",Get on the round table and drop it into the blender. {bite}
+M_SMOOTHIE_3,Üç meyve olunca blenderin düğmesine pati at. {paw},"After three fruits, swat the blender's button. {paw}"
+M_KASIK_1,Masanın altındaki tahta kaşığı ağzına al. {bite},Pick up the wooden spoon under the table. {bite}
+M_KASIK_2,Nine'nin yanına götür; o senden alır.,Bring it to Nana; she will take it from you.
+M_KRUVASAN_1,Mutfaktan bir kruvasan kap. {bite},Grab a croissant from the kitchen. {bite}
+M_KRUVASAN_2,Duvardaki kedi geçidinden salona geç.,Take the cat flap in the wall to the living room.
+M_KRUVASAN_3,Minderine bırak. Nine görürse geri alır! {bite},"Drop it on your cushion. If Nana sees you, she takes it back! {bite}"
+M_RECEL_1,Evyenin yanındaki kırmızı kavanozu yere düşür. {paw},Knock the red jar next to the sink to the floor. {paw}
+M_RECEL_2,Dökülen reçele bas.,Step in the spilled jam.
+M_RECEL_3,"Dolaş, patilerin iz bıraksın. İz bitince yeniden bas.",Walk around and leave prints. Step in it again when they fade.
+M_RAF_1,Tezgâhtan raflara sırayla zıpla ya da duvara tırman; en üste çık. {jump},"Jump up the shelves from the counter, or climb the wall, to the very top. {jump}"
+M_RAF_2,Anahtarlı kavanozu aşağı it. {paw},Push the jar with the key down. {paw}
+M_RAF_3,"Kırılınca in, anahtarı ağzına al. {bite}","When it breaks, go down and pick up the key. {bite}"
+M_BOWLING_1,Holdeki elmalardan birini ağzına al. {bite},Pick up one of the apples in the hall. {bite}
+M_BOWLING_2,"Çizginin gerisinde dur, lobutlara bak.",Stand behind the line and look at the pins.
+M_BOWLING_3,"Tuşu basılı tut, sonra bırak: elma fırlar! {bite}","Hold the button, then let go: the apple flies! {bite}"
+M_NINJA_1,"Mutfaktaki altın yıldıza dokun, oyun başlasın.",Touch the golden star in the kitchen to begin.
+M_NINJA_2,Fırlayan meyvelere pati at. {paw},Swat the flying fruit. {paw}
+M_NINJA_3,Acı bibere sakın vurma!,Never hit the chilli pepper!
+M_PARKUR_1,"Mutfaktaki altın yıldıza dokun, koşu başlasın.",Touch the golden star in the kitchen to start the run.
+M_PARKUR_2,Pembe bayrakları sırayla izle: koş ve zıpla. {jump},Follow the pink flags in order: run and jump. {jump}
+M_PARKUR_3,"Ne kadar hızlı, o kadar iyi!","The faster, the better!"
+M_ORDEK_1,"Lastik ördekleri bul: rafta, pencerenin önünde, yerde.","Find the rubber ducks: on the shelf, by the window, on the floor."
+M_ORDEK_2,"Ağzına al, küvetin üstünde bırak. {bite}",Pick one up and drop it over the tub. {bite}
+M_MACUN_1,"Lavabonun yanında, yerdeki dev diş macununu bul.",Find the giant toothpaste on the floor by the sink.
+M_MACUN_2,Zıpla ve tam göbeğine in. {jump},Jump and land right on its belly. {jump}
+M_KURUTMA_1,Pencerenin altındaki fön makinesine pati at. {paw},Swat the hair dryer under the window. {paw}
+M_KURUTMA_2,"Önüne geç, rüzgârın içinde kal.",Get in front of it and stay in the wind.
+M_KURUTMA_3,Kapanırsa yeniden pati at. {paw},"If it switches off, swat it again. {paw}"
+M_BUGU_1,"Lavabonun musluğuna pati at, sıcak su aksın. {paw}",Swat the sink tap to run hot water. {paw}
+M_BUGU_2,Aynanın buğulanmasını bekle.,Wait for the mirror to fog up.
+M_BUGU_3,Buğulu aynaya pati at. {paw},Swat the foggy mirror. {paw}
+M_BASKUL_1,"Kedi suratlı terazi yerde, pencere tarafında.",The cat-faced scale is on the floor by the window.
+M_BASKUL_2,"Sabun, ördek, rulo... Ağzınla taşı, üstüne bırak. {bite}","Soap, a duck, a roll... carry them over and drop them on it. {bite}"
+M_BASKUL_3,Üçü birden üstünde dursun. Toplar yuvarlanır!,Keep three things on it at once. Balls roll away!
+M_KOPUK_1,Küvetin yanındaki raftan bir şampuan al. {bite},Take a shampoo from the shelf by the tub. {bite}
+M_KOPUK_2,"Küvetin üstünde bırak, köpük kabarsın. {bite}",Drop it over the tub and watch it foam. {bite}
+M_CAMASIR_1,"Çamaşır makinesinin önüne pati at, sıkmaya başlasın. {paw}",Swat the front of the washing machine to start the spin. {paw}
+M_CAMASIR_2,Hemen tepesine zıpla. {jump},Quickly jump on top. {jump}
+M_CAMASIR_3,"Kaydığın yönün tersine yürü, düşme!",Walk against the slide and don't fall off!
+M_GOZLUK_1,"Nine'nin gözlüğü kovanın yanında, yerde.",Nana's glasses are on the floor by the bucket.
+M_GOZLUK_2,Ağzına al ve ona götür. {bite},Pick them up and bring them to her. {bite}
+M_TERLIK_1,"Terlikleri bul: ikisi banyoda, ikisi holde.","Find the slippers: two in the bathroom, two in the hall."
+M_TERLIK_2,Ağzınla holün ucundaki karton kutuya taşı. {bite},Carry them to the cardboard box at the end of the hall. {bite}
+M_TERLIK_3,Kutunun içine bırak. {bite},Drop them inside. {bite}
+M_HAVLU_1,Çamaşır makinesinin üstündeki havluları yere at. {paw},Push the towels off the washing machine. {paw}
+M_HAVLU_2,Birinin üstüne çık ve kıpırdamadan yat.,Get on one of them and lie still.
+M_SEMSIYE_1,Holdeki açık şemsiyeyi ağzına al. {bite},Pick up the open umbrella in the hall. {bite}
+M_SEMSIYE_2,Konsolun ya da kitaplığın üstüne çık.,Get on top of the console or the bookcase.
+M_SEMSIYE_3,Aşağı atla ve süzül.,Jump off and glide.
+M_KAGIT_1,Klozetin yanındaki ruloyu ağzına al. {bite},Pick up the roll next to the toilet. {bite}
+M_KAGIT_2,"Holden geçip salona yürü, kâğıt arkandan açılsın.",Walk through the hall to the living room and let it unroll.
+M_OJE_1,Banyonun yerindeki oje şişelerinden birini devir. {paw},Knock over one of the nail polish bottles on the floor. {paw}
+M_OJE_2,Dökülen boyaya bas ve gez: sekiz iz bırak.,Step in the paint and walk: leave eight prints.
+M_OJE_3,Öteki iki renkle de aynısını yap.,Do the same with the other two colours.
+M_DUS_1,Nine'nin küvete eğilmesini bekle.,Wait until Nana leans over the tub.
+M_DUS_2,"Küvetin musluğuna pati at, sonra da kaç! {paw}","Swat the tub's tap, then run! {paw}"
+M_LAVABO_1,Lavabonun musluğuna pati at. {paw},Swat the tap of the sink. {paw}
+M_LAVABO_2,"Su dolsun, anahtar yükselsin.",Let the water rise and lift the key.
+M_LAVABO_3,"Kenara çık, anahtarı ağzına al. {bite}",Get on the rim and pick up the key. {bite}
+M_PIST_1,Banyodaki sabunlu ıslak yeri bul.,Find the soapy wet patch in the bathroom.
+M_PIST_2,Koşarak gel ve üstüne zıpla. {run},Come running and jump onto it. {run}
+M_PIST_3,"Hiçbir tuşa basma, kay!",Let go of everything and slide!
+M_BALONPATLAT_1,Banyodaki balina makinesine pati at. {paw},Swat the whale machine in the bathroom. {paw}
+M_BALONPATLAT_2,Köpük balonlarını patlat. {paw},Pop the bubbles. {paw}
+M_BALONPATLAT_3,"Küçükler çok, altın olanlar daha da çok puan!","Small ones score more, golden ones even more!"
+M_TUY_1,Yatak odasındaki renkli yastıklardan birine git.,Go up to one of the coloured pillows in the bedroom.
+M_TUY_2,Tüyleri uçuşana kadar art arda pati at. {paw},Keep swatting until the feathers fly. {paw}
+M_TUY_3,"Beyaz yastık Nine'nin, ona dokunma.","The white one is Nana's, so leave it alone."
+M_YILDIZ_1,Nine'nin yatağına çık ve zıpla. {jump},Get on Nana's bed and jump. {jump}
+M_YILDIZ_2,Yatağa değdiğin anda yeniden bas: daha yükseğe uçarsın. {jump},Press again the moment you land to fly higher. {jump}
+M_YILDIZ_3,Yıldızlara kafanla ya da patinle dokun.,Touch the stars with your head or your paw.
+M_SAPKA_1,"Şapkaları bul: sandıkta, pufta, makyaj masasında, rafta, sepette.","Find the hats: on the chest, the pouf, the dressing table, the shelf and in the basket."
+M_SAPKA_2,"Ağzına al, başına geçsin. {bite}",Pick one up and it goes on your head. {bite}
+M_KLAVYE_1,Pencerenin önündeki masada bilgisayarın üstüne çık.,Get on the laptop on the desk by the window.
+M_KLAVYE_2,"Klavyede dolaş, siparişi patilerin versin.",Walk on the keyboard and let your paws place the order.
+M_KLAVYE_3,"Kapı çalınca hole git, pakete pati ata ata aç. {paw}","When the doorbell rings, go to the hall and claw the parcel open. {paw}"
+M_OTEKI_1,"Pufa, oradan makyaj masasına çık.","Jump on the pouf, then on the dressing table."
+M_OTEKI_2,Aynadaki kediye pati at. {paw},Swat the cat in the mirror. {paw}
+M_PELUS_1,Peluş rafının ortasındaki boşluğa gir.,Get into the gap in the middle of the plushie shelf.
+M_PELUS_2,"Hiç kıpırdama, miyavlama da.","Don't move, and don't meow either."
+M_PELUS_3,Nine peluşlarını sayana kadar öyle kal.,Stay like that until Nana has counted her plushies.
+M_RESSAM_1,Yatağın önündeki boya kaplarından birine bas.,Step in one of the paint trays in front of the bed.
+M_RESSAM_2,"Tuvalin üstünde yürü, izlerin kalsın.",Walk on the canvas and leave your prints.
+M_RESSAM_3,Üç rengi de kullan.,Use all three colours.
+M_ALARM_1,Komodinin üstündeki kırmızı saati ağzına al. {bite},Take the red clock from the bedside table. {bite}
+M_ALARM_2,Yatağın altına bırak. {bite},Drop it under the bed. {bite}
+M_ALARM_3,Çalmasını bekle!,Wait for it to ring!
+M_KALE_1,"Bir peluşu ağzına al, çadıra götür. {bite}",Carry a plushie to the tent. {bite}
+M_KALE_2,Üç peluşu da çadırın içine bırak. {bite},Drop three plushies inside the tent. {bite}
+M_KALE_3,Sonra sen de gir ve otur.,Then get in and sit down.
+M_DOLAP_1,"Dolaba tırman, tepesine çık. {climb}",Climb the wardrobe to the very top. {climb}
+M_DOLAP_2,Kutuları tek tek aşağı it. {paw},Push the boxes off one by one. {paw}
+M_MUZIK_1,Makyaj masasındaki müzik kutusunun yanına çık.,Climb up to the music box on the dressing table.
+M_MUZIK_2,Yanındaki kola hiç durmadan pati at. {paw},Keep swatting the crank on its side. {paw}
+M_MUZIK_3,Yavaş kalırsan geri boşalır.,"If you slow down, it unwinds."
+M_BAVUL_1,Yatak odasındaki açık bavulun içine gir.,Get into the open suitcase in the bedroom.
+M_BAVUL_2,Çömel ve bekle. {sneak},Crouch and wait. {sneak}
+M_BAVUL_3,Nine yaklaşınca zıpla! {jump},"When Nana comes close, jump! {jump}"
+M_BATTANIYE_1,Sandığın üstündeki battaniyenin ucunu ağzına al. {bite},Grab the corner of the blanket on the chest. {bite}
+M_BATTANIYE_2,"Yatağa kadar sürükle, Nine'nin üstüne bırak. {bite}",Drag it to the bed and drop it over Nana. {bite}
+M_YASTIK_1,Nine uyurken yatağa çık.,Get on the bed while Nana sleeps.
+M_YASTIK_2,Sinsice yürü. Koşarsan uyanır! {sneak},"Sneak along. If you run, she wakes up! {sneak}"
+M_YASTIK_3,Yastığın altındaki anahtarı ağzına al. {bite},Take the key under the pillow. {bite}
+M_ISIK_1,Yatak odasında gezen ışık lekesini bul.,Find the spot of light wandering in the bedroom.
+M_ISIK_2,Kaçmadan üstüne pati at. {paw},Swat it before it runs away. {paw}
+M_PENCE_1,Holün ucundaki kedi suratlı makinenin rafına zıpla.,Jump on the ledge of the cat-faced machine at the end of the hall.
+M_PENCE_2,Yürüme tuşlarıyla kıskacı gezdir.,Move the claw with the walking keys.
+M_PENCE_3,"Halka yeşil olunca pati at, kıskaç insin. {paw}","When the ring turns green, swat to drop the claw. {paw}"
+M_TRAMBOLIN_1,Kedi odasındaki trambolinin üstüne çık.,Get on the trampoline in the cat room.
+M_TRAMBOLIN_2,"Tam değdiğin anda zıpla, daha yükseğe uç. {jump}",Jump the moment you touch it to fly higher. {jump}
+M_TRAMBOLIN_3,Yıldızları topla; yüksekteki daha çok puan!,Grab the stars; the high ones score more!
+M_FINAL_1,Holün ucundaki kırmızı kapıya git.,Go to the red door at the end of the hall.
+M_FINAL_2,Kilitlere tek tek pati at. {paw},Swat the locks one by one. {paw}
+HOW_KEY_PAW,sol tık,left click
+HOW_PAD_PAW,RT,RT
+HOW_KEY_BITE,sağ tık,right click
+HOW_PAD_BITE,LT,LT
+HOW_KEY_JUMP,Boşluk,Space
+HOW_PAD_JUMP,A,A
+HOW_KEY_CLIMB,Boşluk: basılı tut,Space: hold
+HOW_PAD_CLIMB,A: basılı tut,A: hold
+HOW_KEY_SNEAK,C,C
+HOW_PAD_SNEAK,B,B
+HOW_KEY_MEOW,F,F
+HOW_PAD_MEOW,X,X
+HOW_KEY_RUN,Shift,Shift
+HOW_PAD_RUN,sol çubuğa bas,press left stick
+HOW_TITLE,Nasıl yapılır?,How to do it
+MENU_MISSIONS,Görevler,Tasks
+MISSIONS_MINI,Mini oyunlar,Mini games
+MISSIONS_START,Bu görevi yap,Do this task
+MISSIONS_RESUME,Sürdür,Carry on
+MISSIONS_AGAIN,Bir daha yap,Do it again
+MISSIONS_PLAY,Oyna,Play
+MISSIONS_WAY,Yerini göster,Show me where
+MISSIONS_ON,Oyuna dön,Back to the game
+MISSIONS_NOW,Şu anki görevin,Your current task
+MISSIONS_NOW_SHORT,Şimdi,Now
+MISSIONS_STARTED_SHORT,Yarım,Half done
+MISSIONS_STARTED,Yarım kaldı: {score},Half done: {score}
+MISSIONS_OPEN,Seni bekliyor,Waiting for you
+MISSIONS_DONE,Yaptın!,Done!
+MISSIONS_RECORD,Rekorun: {what},Your best: {what}
+MISSIONS_KEY,Anahtar görevi,Key task
+MISSIONS_KEY_DONE,Bu anahtar artık senin.,This key is yours now.
+MISSIONS_KEY_LEFT,"{n} görev daha yap, anahtar ortaya çıksın!",Finish {n} more tasks and the key will turn up!
+MISSIONS_LOCKED,Bu odanın kapısı kapalı. Önce anahtarını bul!,This room is still shut. Find its key first!
+MISSIONS_LOCKED_NOW,Kapalı,Shut
+MISSIONS_FINAL_LOCKED,Dört anahtarı da bulunca kırmızı kapı açılır.,The red door opens when you have all four keys.
+NAME_FINDIK,Fındık,Hazel
+TASK_BACK,Kaldığın yerden!,Where you left off!
+TASK_KEY_WAITING,Yeni kapının anahtarı seni bekliyor,The key to a new door is waiting
+FINDIK_MEET,Duvarda biri var!,Someone's in the wall!
+FINDIK_MEET_DO,Kalpli küçük kapıya pati at,Swat the little heart door
+FINDIK_PROMPT,Fındık'ı çağır: pati at,Call Hazel: swat the door
+FINDIK_HELLO1,"Pişşt! Aşağıdayım, duvarın içinde! Ben Fındık. Merak etme, kedilerden korkmam. Pek korkmam.","Psst! Down here, inside the wall! I'm Hazel. Don't worry, I'm not scared of cats. Not very."
+FINDIK_HELLO2,"Bu evdeki bütün yaramazlıklar defterimde yazılı: nerede, neyle, nasıl... Hepsi!","Every bit of mischief in this house is in my notebook: where, with what and how. All of it!"
+FINDIK_HELLO3,Bir şeyi bulamazsan kapıma pati at. Her odada bir kapım var! İşte ilk görevin:,"If you can't find something, swat my door. I have one in every room! Here's your first task:"
+FINDIK_HOW1,"Kolay! Bak, şöyle yapılıyor:",Easy! Here's how it goes:
+FINDIK_HOW2,"Dur, defterime bakayım... Hah, buldum:","Let me check my notebook... Aha, here:"
+FINDIK_HOW3,"Şşş, kimseye söyleme. Sırası böyle:","Shh, don't tell anyone. It goes like this:"
+FINDIK_PICK1,Yeni bir yaramazlık mı lazım? Seç bakalım!,Need some new mischief? Take your pick!
+FINDIK_PICK2,Bunlar defterimin en güzel sayfaları. Hangisi?,These are my best pages. Which one?
+FINDIK_PICK3,Bugün canın hangisini istiyor?,Which one do you feel like today?
+FINDIK_FREE,Defterimdeki her şeyi yaptın! Rekorlarını kırmaya ne dersin?,You've done everything in my notebook! How about beating your records?
+FINDIK_NEXT,Miyav!,Meow!
+FINDIK_OTHER,Başka görev,Another task
+FINDIK_MORE,Başka göster,Show others
+FINDIK_ALL,Bütün görevler,All tasks
+FINDIK_OK,Anladım!,Got it!
+FINDIK_BACK,Göreve dön,Back to my task
+HINT_CLIMB,Tırman: duvarın dibinde Boşluk'u basılı tut,Climb: hold Space against a wall
+HINT_CLIMB_PAD,Tırman: duvarın dibinde A'yı basılı tut,Climb: hold A against a wall
+CTRL_CLIMB,"Duvara, dolaba, perdeye tırman","Climb walls, cabinets, curtains"
+KEY_CLIMB,Boşluk basılı; W A S D ile gez,Hold Space; move with W A S D
+PAD_CLIMB,A basılı; sol çubukla gez,Hold A; move with left stick
+CTRL_MISSIONS,Görevler,Tasks
+KEY_MISSIONS,G,G
+PAD_MISSIONS,Yön tuşu yukarı,D-pad up
+CTRL_FINDIK,"Fındık'ı çağır: nasıl yapılır, nerede?",Call Hazel: how and where?
+KEY_FINDIK,H,H
+PAD_FINDIK,Yön tuşu aşağı,D-pad down

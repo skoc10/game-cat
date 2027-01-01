@@ -34,3 +34,11 @@ func hint() -> String:
 
 func focus() -> Vector3:
 	return Plan.DOORWAYS[&"gizli"] + Vector3(-0.05, 0.7, 0.0)
+
+
+func where() -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	for lock in house.locks:
+		if is_instance_valid(lock) and lock.hung:
+			found.append(lock.center())
+	return found

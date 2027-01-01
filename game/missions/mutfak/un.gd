@@ -45,3 +45,10 @@ func hint() -> String:
 
 func focus() -> Vector3:
 	return nine.global_position + Vector3.UP * 1.1
+
+
+## Önce çuval, una bulanınca Nine.
+func where() -> Array[Vector3]:
+	if cat.is_floury():
+		return [nine.global_position + Vector3.UP * 0.6]
+	return spots([SACK]) if house.item(SACK) else [house.home_of(SACK).origin]

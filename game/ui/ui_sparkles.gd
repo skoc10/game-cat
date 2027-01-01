@@ -47,9 +47,6 @@ func _draw() -> void:
 		var big: float = one.size * minf(part * 7.0, 1.0)
 		if big < 1.0:
 			continue
-		var ink := Color(1.0, 1.0, 1.0, 0.95)
-		var tint: Color = one.color
-		var fade := clampf((1.0 - part) * 3.0, 0.0, 1.0)
 		draw_set_transform(one.at, one.turn)
-		UiIcon.paint(self, one.kind, Vector2.ZERO, big, Color(tint, fade), Color(ink, ink.a * fade))
+		UiIcon.paint(self, one.kind, Vector2.ZERO, big, one.color, Color(1.0, 1.0, 1.0, 0.95), clampf((1.0 - part) * 3.0, 0.0, 1.0))
 	draw_set_transform(Vector2.ZERO)

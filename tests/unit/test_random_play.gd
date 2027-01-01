@@ -1,7 +1,7 @@
 extends HouseCase
 ## Tuşlara rastgele basan ama eşyalara meraklı bir oyuncu: birkaç saniyede bir rastgele bir eşyaya yönelir,
-## arada başka odaya geçer. Görevler gelir, Nine dolaşır, kovalar, yakalar. Kedi ve eşyalar evden çıkmamalı,
-## hiçbir hata olmamalı.
+## arada başka odaya geçer. Olmadık anda görevler ekranını ya da Fındık'ı açar, orada da rastgele düğmelere basar.
+## Görevler gelir, Nine dolaşır, kovalar, yakalar. Kedi ve eşyalar evden çıkmamalı, hiçbir hata olmamalı.
 ## Daha uzun denemek için: RASTGELE_SANIYE=300 RASTGELE_TOHUM=4 godot ... -- test_random
 
 const HOLDABLE: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"sneak", &"jump", &"paw", &"bite"]
@@ -39,7 +39,7 @@ func _play(number: int) -> void:
 	var fastest_name := ""
 	var walked := 0.0
 	var last := cat.global_position
-	var count := {"touch": 0, "break": 0, "angry": 0, "caught": 0}
+	var count := {"try": 0, "touch": 0, "break": 0, "angry": 0, "caught": 0, "menu": 0}
 	var watched := {}
 	var goal: Variant = null
 	var tapped := &""
@@ -48,6 +48,8 @@ func _play(number: int) -> void:
 	cat.mouth.grabbed.connect(func(_item: Item) -> void: count.touch += 1)
 	nine.state_changed.connect(func(state: StringName) -> void: count.angry += int(state == Nine.ANGRY))
 	nine.caught.connect(func(_who: Cat) -> void: count.caught += 1)
+	for screen: CanvasLayer in [main.findik_menu, main.missions]:
+		screen.visibility_changed.connect(func() -> void: count.menu += int(screen.visible))
 	var rooms: Array[StringName] = [&"kedi", &"salon", &"mutfak", &"hol", &"banyo", &"yatak"]
 
 	for step in roundi(seconds * 10.0):
@@ -68,6 +70,7 @@ func _play(number: int) -> void:
 			tapped = &""
 		elif (cat.reach.target() or house.is_cat_locked_in()) and rng.randf() < 0.6:
 			tapped = &"jump" if house.hamper.locked else &"paw" if rng.randf() < 0.7 else &"bite"
+			count["try"] += int(tapped != &"jump")
 			send(tapped, true)
 		if step % 30 == 0 or not is_instance_valid(goal):
 			var near := house.items().filter(func(item: Item) -> bool: return item.global_position.distance_to(cat.global_position) < 3.0)
@@ -81,10 +84,16 @@ func _play(number: int) -> void:
 			cat.paws.move_hand(Vector2(rng.randf_range(-0.05, 0.05), rng.randf_range(-0.06, 0.03)))
 		if rng.randf() < 0.002:
 			main.tidy()
+		var called: StringName = [&"missions", &"findik"][rng.randi() % 2] if rng.randf() < 0.012 else &""
+		if called:
+			send(called, true)
 		for tick in 12:
 			await tree.physics_frame
+		if called:
+			send(called, false)
 		if main.closet.visible:
 			main.closet._finish()
+		_press_something(rng, 0.1)
 		walked += minf(cat.global_position.distance_to(last), 1.0)
 		last = cat.global_position
 		highest = maxf(highest, cat.global_position.y)
@@ -101,11 +110,25 @@ func _play(number: int) -> void:
 			if item.linear_velocity.length() > fastest:
 				fastest = item.linear_velocity.length()
 				fastest_name = "%s (%.1f. saniyede %s; kedi %s, Nine %s, %s)" % [item.name, step / 10.0, item.global_position, cat.global_position, nine.global_position, nine.state]
-	print("         rastgele oyun: %.0f sn, %.0f m yol, %d dokunuş, %d eşya kırıldı, %d kez kızdırdı, %d kez yakalandı, en yüksek %.2f m, en hızlı eşya %s %.1f m/sn" % [
-			seconds, walked, count.touch, count["break"], count.angry, count.caught, highest, fastest_name, fastest])
+	_press_something(rng, 1.0)
+	print("         rastgele oyun: %.0f sn, %.0f m yol, %d denemede %d dokunuş, %d kez menü, %d eşya kırıldı, %d kez kızdırdı, %d kez yakalandı, en yüksek %.2f m, en hızlı eşya %s %.1f m/sn" % [
+			seconds, walked, count["try"], count.touch, count.menu, count["break"], count.angry, count.caught, highest, fastest_name, fastest])
 	check(walked > seconds * 0.3, "kedi neredeyse hiç yürümedi: %.1f m" % walked)
-	check(count.touch > seconds * 0.1, "kedi eşyalara pek dokunamadı: %d kez" % count.touch)
+	# Yakınına kaç eşya düştüğü şanstır; uzandığına dokunabilmesi değildir.
+	check(count.touch > count["try"] * 0.15, "kedi uzandığı eşyalara dokunamıyor: %d denemede %d kez" % [count["try"], count.touch])
 	check(fastest < 16.0, "bir eşya fırladı: %s %.1f m/sn" % [fastest_name, fastest])
+
+
+## Açık menüde rastgele bir düğmeye basar ya da menüyü kapatır.
+func _press_something(rng: RandomNumberGenerator, closing: float) -> void:
+	for screen: CanvasLayer in [main.findik_menu, main.missions]:
+		if not screen.visible:
+			continue
+		var buttons := screen.find_children("*", "Button", true, false).filter(func(one: Button) -> bool: return one.is_visible_in_tree() and not one.disabled)
+		if buttons.is_empty() or rng.randf() < closing:
+			screen.close()
+		else:
+			(buttons[rng.randi() % buttons.size()] as Button).pressed.emit()
 
 
 func _is_inside(at: Vector3, margin: float) -> bool:

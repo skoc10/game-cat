@@ -76,3 +76,7 @@ func hint() -> String:
 
 func focus() -> Vector3:
 	return _mirror.global_position
+
+
+func where() -> Array[Vector3]:
+	return [focus()] if is_foggy() else [house.sink.handle_at()]

@@ -13,6 +13,8 @@ const PATIENCE := 0.8
 
 ## Oyun şu an fareyi istiyor mu?
 var needs_mouse: Callable
+## Oyuncu oyun kolunu mu kullanıyor? O zaman tıklaması istenmez.
+var on_gamepad: Callable
 
 var _wanted := false
 var _held := false
@@ -56,4 +58,4 @@ func _process(delta: float) -> void:
 		return
 	_held = held
 	_waited = _waited + delta if wanted and not held else 0.0
-	_hint.visible = _waited > PATIENCE
+	_hint.visible = _waited > PATIENCE and not on_gamepad.call()

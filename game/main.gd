@@ -4,8 +4,12 @@ extends Node3D
 
 ## Kaldığı yerden sürdürürken kedinin uyandığı minder.
 const BED := "salon/KediMinderi"
-## Dolabın önünde ipucunun göründüğü uzaklık (metre).
+## Dolabın ve Fındık'ın kapısının önünde ipucunun göründüğü uzaklık (metre).
 const CLOSET_NEAR := 1.0
+const FINDIK_NEAR := 0.8
+## Kapısı çalınan Fındık'ın dışarı çıkması ve konuşmadan sonra dışarıda kalması (saniye).
+const GREET_SECONDS := 0.7
+const FAREWELL_SECONDS := 4.0
 
 @onready var house: House = $House
 @onready var cat: Cat = $Cat
@@ -14,10 +18,13 @@ const CLOSET_NEAR := 1.0
 @onready var narrator: Narrator = $Narrator
 @onready var photos: PhotoBooth = $PhotoBooth
 @onready var gadgets: Gadgets = $Gadgets
+@onready var guide: Guide = $Guide
 @onready var hud: Hud = $Hud
 @onready var menu: PauseMenu = $PauseMenu
 @onready var title: TitleMenu = $TitleMenu
 @onready var closet: ClosetMenu = $ClosetMenu
+@onready var missions: MissionsMenu = $MissionsMenu
+@onready var findik_menu: FindikMenu = $FindikMenu
 @onready var who_menu: WhoMenu = $WhoMenu
 @onready var credits: Credits = $Credits
 @onready var opening: Opening = $Opening
@@ -25,6 +32,12 @@ const CLOSET_NEAR := 1.0
 @onready var sharpness: Sharpness = $Sharpness
 
 var playing := false
+
+## Fındık'ın kapısından çıkmasını bekleyen ve konuşmadan sonra onu eve yollayan sayaçlar.
+var _greeting: Tween
+var _farewell: Tween
+## Ekranda duran "pati at" yazısı; boşsa kedinin önünde çağrılacak bir şey yoktur.
+var _prompted := ""
 
 ## Sahne yeniden kurulunca menü yerine doğrudan açılış başlasın mı?
 static var _begin_new := false
@@ -48,7 +61,13 @@ func _ready() -> void:
 	narrator.hud = hud
 	narrator.photos = photos
 	narrator.gadgets = gadgets
+	narrator.guide = guide
 	narrator.begin()
+	guide.house = house
+	guide.cat = cat
+	hud.guide = guide
+	missions.story = story
+	findik_menu.story = story
 	gadgets.house = house
 	gadgets.cat = cat
 	gadgets.nine = nine
@@ -63,6 +82,7 @@ func _ready() -> void:
 	ending.nine = nine
 	ending.hud = hud
 	ending.credits = credits
+	credits.hud = hud
 	house.housemate = nine
 	house.lokma.watch(cat)
 	house.show_mirrors_to(cat)
@@ -86,8 +106,19 @@ func _connect_menus() -> void:
 	menu.reset_requested.connect(tidy)
 	menu.closet_requested.connect(open_closet)
 	menu.title_requested.connect(_restart)
-	menu.game_requested.connect(func(id: StringName) -> void: story.give(id))
+	menu.missions_requested.connect(open_missions)
 	menu.closed.connect(grab_mouse)
+	hud.missions_requested.connect(open_missions)
+	hud.findik_requested.connect(ask_findik)
+	for room in house.mouse_doors:
+		house.mouse_doors[room].poked.connect(_on_poked.bind(room))
+	for screen: CanvasLayer in [missions, findik_menu]:
+		screen.closed.connect(_back_to_game)
+		screen.chosen.connect(story.choose)
+		screen.way_requested.connect(show_way)
+		screen.visibility_changed.connect(func() -> void: sharpness.blurred = screen.visible)
+	findik_menu.list_requested.connect(open_missions)
+	findik_menu.closed.connect(_leave_findik)
 	closet.look_changed.connect(cat.wear)
 	closet.visibility_changed.connect(func() -> void: sharpness.blurred = closet.visible)
 	closet.closed.connect(func() -> void:
@@ -114,6 +145,7 @@ func _connect_menus() -> void:
 			ending.begin())
 	ending.finished.connect(func() -> void: story.resting = false)
 	cat.paws.struck.connect(_on_struck)
+	cat.paws.swung.connect(_on_swung)
 	cat.meowed.connect(func() -> void: Save.count(&"meows"))
 	nine.caught.connect(func(_cat: Cat) -> void: Save.count(&"caught"))
 	Mischief.happened.connect(_count_mischief)
@@ -122,6 +154,7 @@ func _connect_menus() -> void:
 func _watch_browser() -> void:
 	var browser := Browser.new()
 	browser.needs_mouse = func() -> bool: return playing and not get_tree().paused
+	browser.on_gamepad = hud.is_on_gamepad
 	browser.mouse_lost.connect(func() -> void:
 		# Sekme her an kapatılabilir.
 		Save.store()
@@ -254,17 +287,105 @@ func open_closet() -> void:
 	closet.open()
 
 
+## Bütün görevlerin dizildiği ekran.
+func open_missions() -> void:
+	if not _can_open():
+		return
+	hud.hide()
+	missions.open(hud.is_on_gamepad())
+
+
+## Fındık'ı çağırır. room, kapısına pati atılan odadır; o zaman önce Fındık'ın çıkması beklenir. Köşedeki düğmeyle
+## kedinin bulunduğu odadaki kapısından çıkar.
+func ask_findik(room := &"") -> void:
+	if not _can_open() or _greeting and _greeting.is_running():
+		return
+	if _farewell:
+		_farewell.kill()
+	house.greet_findik(room if room else house.room_at(cat.global_position))
+	if room == &"":
+		_talk_to_findik()
+		return
+	_greeting = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_greeting.tween_callback(_talk_to_findik).set_delay(GREET_SECONDS)
+
+
+func _talk_to_findik() -> void:
+	if not _can_open():
+		return
+	var first := not Save.met_findik
+	Save.met_findik = true
+	narrator.meet_findik()
+	if first and story.tracked == null and story.running:
+		# Tanışmada ilk görevi o verir.
+		story.give(story.next_mission(), &"chosen")
+	hud.hide()
+	findik_menu.open(first, hud.is_on_gamepad())
+
+
+## Konuşma bitince Fındık biraz daha bakar, sonra evine girer.
+func _leave_findik() -> void:
+	_farewell = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_farewell.tween_callback(house.greet_findik.bind(&"")).set_delay(FAREWELL_SECONDS)
+
+
+func _can_open() -> bool:
+	if not playing or get_tree().paused or ending.is_partying():
+		return false
+	cat.cancel_actions()
+	return true
+
+
+func _back_to_game() -> void:
+	hud.show()
+	grab_mouse()
+
+
+## Görevi seçer ve yerini gösterir: aranan şeyin üstünde işaret, oraya giden pati izleri.
+func show_way(id: StringName) -> void:
+	story.choose(id)
+	if story.tracked:
+		guide.follow(story.tracked)
+		house.point_findik(guide.target())
+
+
 ## Oyun penceresi odaktayken fareyi yakalar. Odak almayan pencerede (sınama görüntüleri) fareye dokunmaz.
 func grab_mouse() -> void:
 	if DisplayServer.get_name() == "headless" or not DisplayServer.window_get_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## Kedi dolabına pati atınca kapağı açılır.
+## Mini oyunda savrulan pati, denk geldiği kapının ekranını açmaz.
+func _is_paw_busy() -> bool:
+	return story.tracked != null and story.tracked.has_paws()
+
+
+func _on_poked(room: StringName) -> void:
+	if not _is_paw_busy():
+		ask_findik(room)
+
+
+## "Pati at" yazısı görünürken atılan pati, kapıya yetişmese de sayılır. Önünde eşya, Nine ya da düğme varsa pati onadır.
+func _on_swung() -> void:
+	if not playing or _is_paw_busy() or cat.reach.is_useful():
+		return
+	if _prompted == "CLOSET_PROMPT":
+		_open_closet_door()
+	elif _prompted == "FINDIK_PROMPT":
+		ask_findik(house.room_at(cat.global_position))
+
+
 func _on_struck(body: CollisionObject3D, _at: Vector3, _normal: Vector3) -> void:
-	if playing and body == house.fixture(&"salon", "KediDolabi") and not nine.is_upset():
-		Sfx.play(&"gicirda", body.global_position + Vector3.UP * 0.3, -4.0, 1.3)
-		open_closet()
+	if playing and not _is_paw_busy() and body == house.fixture(&"salon", "KediDolabi"):
+		_open_closet_door()
+
+
+## Kedi dolabının kapağı gıcırdayarak açılır; ev ayaktayken açılmaz.
+func _open_closet_door() -> void:
+	if closet.visible or nine.is_upset():
+		return
+	Sfx.play(&"gicirda", house.fixture(&"salon", "KediDolabi").global_position + Vector3.UP * 0.3, -4.0, 1.3)
+	open_closet()
 
 
 func _physics_process(delta: float) -> void:
@@ -281,13 +402,31 @@ func _physics_process(delta: float) -> void:
 		Save.count(&"seconds", delta)
 
 
-## Dolaba yaklaşınca nasıl açılacağı yazar.
+## Dolaba ya da Fındık'ın kapısına yaklaşınca ne yapılacağı yazar.
 func _prompt() -> void:
+	_prompted = ""
 	if not playing:
 		return
-	var wardrobe := house.fixture(&"salon", "KediDolabi")
-	var away := wardrobe.global_position + Vector3.UP * 0.3 - cat.eye_position()
-	hud.prompt("CLOSET_PROMPT" if away.length() < CLOSET_NEAR and away.normalized().dot(cat.look_direction()) > 0.75 else "")
+	if _is_paw_busy():
+		pass
+	elif _is_facing(house.fixture(&"salon", "KediDolabi").global_position + Vector3.UP * 0.3, CLOSET_NEAR):
+		_prompted = "CLOSET_PROMPT"
+	elif not _is_seeing_off(house.room_at(cat.global_position)) and _is_facing(house.findik_at(house.room_at(cat.global_position)), FINDIK_NEAR):
+		_prompted = "FINDIK_PROMPT"
+	hud.prompt(_prompted)
+
+
+## Konuşma yeni bitti, Fındık kapısının önünde el sallıyor; "pati at" yazısı yüzünü örtmesin.
+func _is_seeing_off(room: StringName) -> bool:
+	return _farewell != null and _farewell.is_running() and house.mouse_doors.has(room) and house.mouse_doors[room].state == MouseDoor.State.OUT
+
+
+## Kedi bu noktaya yakın mı ve ona mı bakıyor?
+func _is_facing(point: Vector3, reach: float) -> bool:
+	if not point.is_finite():
+		return false
+	var away := point - cat.eye_position()
+	return away.length() < reach and away.normalized().dot(cat.look_direction()) > 0.75
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -299,6 +438,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		tidy()
 	elif event.is_action_pressed("task_list"):
 		look_at_watch()
+	elif event.is_action_pressed("missions"):
+		open_missions()
+	elif event.is_action_pressed("findik"):
+		ask_findik()
 
 
 func _notification(what: int) -> void:
@@ -315,12 +458,13 @@ func pause() -> void:
 	hud.done(&"HINT_MENU")
 
 
-## Saati göz önüne kaldırır; zaten kalkıksa sıradaki görevi gösterir.
+## Saati göz önüne kaldırır; oyuncu zaten saatine bakıyorsa görevler ekranını açar.
 func look_at_watch() -> void:
 	hud.done(&"HINT_WATCH")
-	if cat.paws.is_watch_up():
-		story.track_next()
-	cat.paws.show_watch(3.5)
+	if cat.paws.is_watch_asked():
+		open_missions()
+		return
+	cat.paws.show_watch(3.5, true)
 	Sfx.play(&"menu_gez", cat.eye_position(), -14.0)
 
 

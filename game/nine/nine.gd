@@ -655,7 +655,7 @@ func _poke_up(delta: float) -> void:
 	if _pokes >= 3:
 		_pokes = 0
 		var push := _flat(global_position - cat.global_position)
-		cat.velocity += push * 2.6 + Vector3.UP * 1.2
+		cat.knock_off(push * 2.6 + Vector3.UP * 1.2)
 
 
 func _grab() -> void:

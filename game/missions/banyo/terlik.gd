@@ -34,3 +34,9 @@ func _watch() -> void:
 func focus() -> Vector3:
 	var box := house.item(BOX)
 	return (box.global_position if box else house.home_of(BOX).origin) + Vector3.UP * 0.2
+
+
+func where() -> Array[Vector3]:
+	if carries(SLIPPERS):
+		return [focus()]
+	return spots(SLIPPERS.filter(func(path: String) -> bool: return not _hidden.has(path)))

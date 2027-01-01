@@ -54,3 +54,7 @@ func hint() -> String:
 
 func focus() -> Vector3:
 	return nine.global_position + Vector3.UP * 0.9
+
+
+func where() -> Array[Vector3]:
+	return [] if is_in_case() else [_case.global_position + Vector3.UP * 0.15]

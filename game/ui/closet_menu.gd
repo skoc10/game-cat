@@ -129,7 +129,7 @@ func _build_stage() -> Control:
 	var frame := PanelContainer.new()
 	frame.add_theme_stylebox_override("panel", UiStyle.box(Ui.PINK, 30))
 	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	_fill(_stage_box, frame)
+	UiStyle.fill(_stage_box, frame)
 	_backdrop = Control.new()
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_backdrop.draw.connect(_draw_backdrop)
@@ -148,33 +148,15 @@ func _build_stage() -> Control:
 	line.draw_center = false
 	edge.add_theme_stylebox_override("panel", line)
 	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fill(_stage_box, edge)
+	UiStyle.fill(_stage_box, edge)
 	_worn = UiStyle.pill(&"heart", Ui.ROSE, 16)
-	_pin(_stage_box, _worn, 1.0, -14.0)
+	UiStyle.pin(_stage_box, _worn, 1.0, -14.0)
 	_toast = UiStyle.pill(&"star", Ui.GOLD, 15)
 	(_toast.get_meta(&"words") as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	(_toast.get_meta(&"words") as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_pin(_stage_box, _toast, 0.0, 14.0)
+	UiStyle.pin(_stage_box, _toast, 0.0, 14.0)
 	_toast.modulate.a = 0.0
 	return _stage_box
-
-
-func _fill(parent: Control, child: Control) -> void:
-	child.set_anchors_preset(Control.PRESET_FULL_RECT)
-	parent.add_child(child)
-
-
-## Bir alanın üst (side 0) ya da alt (1) kenarının ortasına iliştirir.
-func _pin(parent: Control, child: Control, side: float, away: float) -> void:
-	child.anchor_left = 0.5
-	child.anchor_right = 0.5
-	child.anchor_top = side
-	child.anchor_bottom = side
-	child.offset_top = away
-	child.offset_bottom = away
-	child.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	child.grow_vertical = Control.GROW_DIRECTION_BEGIN if side > 0.5 else Control.GROW_DIRECTION_END
-	parent.add_child(child)
 
 
 ## Kedinin arkası: bölümün renginde açılan gökyüzü, tombul bulutlar, birkaç kalp ve yıldız.
@@ -209,7 +191,7 @@ func _build_outfits() -> Control:
 		place.clip_contents = true
 		place.pressed.connect(_press_place.bind(i))
 		place.focus_entered.connect(func() -> void: Sfx.ui(&"menu_gez", -8.0))
-		_bounce_on_hover(place)
+		UiStyle.bounce(place)
 		column.add_child(place)
 		_places.append(place)
 		var keep := Ui.button("CLOSET_KEEP", _keep_place.bind(i), PLACE.x, 13)
@@ -244,20 +226,13 @@ func _build_right() -> Control:
 	_shelf = PanelContainer.new()
 	_shelf.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(_shelf)
-	_scroll = ScrollContainer.new()
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.follow_focus = true
+	_scroll = UiStyle.scroll()
 	_shelf_pattern = Control.new()
 	_shelf_pattern.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shelf_pattern.clip_contents = true
 	_shelf_pattern.draw.connect(func() -> void: UiStyle.sprinkle(_shelf_pattern, Color(1.0, 1.0, 1.0, 0.50), 92.0, 15.0))
 	_shelf.add_child(_shelf_pattern)
 	_shelf.add_child(_scroll)
-	var bar := _scroll.get_v_scroll_bar()
-	bar.custom_minimum_size.x = 12.0
-	bar.add_theme_stylebox_override("scroll", UiStyle.box(Color(1.0, 1.0, 1.0, 0.8), 6, 0, Ui.MILK, 6.0))
-	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
-		bar.add_theme_stylebox_override(state, UiStyle.box(Ui.ROSE if state == "grabber_pressed" else Ui.PINK.darkened(0.06), 6))
 	var margin := MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side: String in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
@@ -281,22 +256,9 @@ func _build_right() -> Control:
 
 
 func _build_tab(slot: StringName) -> Button:
-	var tab := Button.new()
-	tab.custom_minimum_size.y = 68.0
-	tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var tab := UiStyle.tab(slot, TABS[slot], UiStyle.TINTS[slot])
 	tab.set_meta(&"slot", slot)
-	tab.pressed.connect(func() -> void:
-		Sfx.ui(&"menu_sec")
-		_show_tab(slot))
-	tab.focus_entered.connect(func() -> void: Sfx.ui(&"menu_gez", -6.0))
-	var inside := Ui.column(1)
-	inside.alignment = BoxContainer.ALIGNMENT_CENTER
-	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fill(tab, inside)
-	inside.add_child(UiIcon.make(slot, 34.0, UiStyle.TINTS[slot]))
-	var words := Ui.label(TABS[slot], 14, Ui.INK, true)
-	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	inside.add_child(words)
+	tab.pressed.connect(_show_tab.bind(slot))
 	return tab
 
 
@@ -411,30 +373,20 @@ func _input(event: InputEvent) -> void:
 		if not _naming:
 			_finish()
 		return
-	var step := _tab_step(event)
+	var step := Ui.tab_step(event, not _name.has_focus())
 	if step and not _naming:
 		get_viewport().set_input_as_handled()
 		Sfx.ui(&"menu_sec")
 		var slots := TABS.keys()
 		_show_tab(slots[posmod(slots.find(_tab) + step, slots.size())])
 		_focus_picked()
+	elif event is InputEventJoypadButton and event.is_action_pressed(&"ui_accept") and _name.has_focus():
+		# Gamepad'le yazı yazılmaz; ad olduğu gibi kalır.
+		get_viewport().set_input_as_handled()
+		_done.grab_focus()
 	elif event.is_action_pressed(&"ui_up", true) and get_viewport().gui_get_focus_owner() in [_done, _shuffle]:
 		get_viewport().set_input_as_handled()
 		_focus_lowest_card(get_viewport().gui_get_focus_owner())
-
-
-## Bölüm değiştiren tuşlar: LB/RB, Page Up/Down, ad yazılmıyorsa Q/E.
-func _tab_step(event: InputEvent) -> int:
-	if not event.is_pressed() or event.is_echo():
-		return 0
-	if event is InputEventJoypadButton:
-		return int(event.button_index == JOY_BUTTON_RIGHT_SHOULDER) - int(event.button_index == JOY_BUTTON_LEFT_SHOULDER)
-	if event is InputEventKey:
-		if event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
-			return 1 if event.keycode == KEY_PAGEDOWN else -1
-		if not _name.has_focus():
-			return int(event.physical_keycode == KEY_E) - int(event.physical_keycode == KEY_Q)
-	return 0
 
 
 # --- Kartlar ---
@@ -447,7 +399,8 @@ func _show_tab(slot: StringName, at_once := false) -> void:
 	_tab = slot
 	var tint: Color = UiStyle.TINTS[slot]
 	for tab: Button in _tabs.get_children():
-		_paint_tab(tab, tab.get_meta(&"slot") == slot)
+		var own: StringName = tab.get_meta(&"slot")
+		UiStyle.paint_tab(tab, UiStyle.TINTS[own], own == slot)
 	_shelf.add_theme_stylebox_override("panel", UiStyle.box(tint.lerp(Ui.MILK, 0.72), 26, 4, tint.lerp(Ui.MILK, 0.25), 6.0))
 	_studio.forget_cards()
 	Ui.clear(_grid)
@@ -479,16 +432,6 @@ func _picked_card() -> Button:
 	return null
 
 
-func _paint_tab(tab: Button, on: bool) -> void:
-	var tint: Color = UiStyle.TINTS[tab.get_meta(&"slot")]
-	for state: String in ["normal", "hover", "pressed"]:
-		var box := UiStyle.box(tint.lerp(Ui.MILK, 0.35 if on else 0.90 if state == "normal" else 0.70), 20, 3, tint if on else tint.lerp(Ui.MILK, 0.55))
-		if on:
-			UiStyle.shaded(box, 0.14, 5, 3.0)
-		tab.add_theme_stylebox_override(state, box)
-	tab.add_theme_stylebox_override("focus", UiStyle.ring(22))
-
-
 func _card(slot: StringName, id: StringName) -> Button:
 	var open := Closet.is_unlocked(slot, id)
 	var card := Button.new()
@@ -496,7 +439,7 @@ func _card(slot: StringName, id: StringName) -> Button:
 	card.set_meta(&"id", id)
 	card.pressed.connect(func() -> void: _choose(slot, id))
 	card.focus_entered.connect(func() -> void: Sfx.ui(&"menu_gez", -8.0))
-	_bounce_on_hover(card)
+	UiStyle.bounce(card)
 	var big := _card_size == FEW_CARD
 	var inside := Ui.column(2)
 	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -511,7 +454,7 @@ func _card(slot: StringName, id: StringName) -> Button:
 		var middle := CenterContainer.new()
 		middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		middle.add_child(UiIcon.make(&"none", 74.0 if big else 54.0, UiStyle.TINTS[slot]))
-		_fill(picture, middle)
+		UiStyle.fill(picture, middle)
 	else:
 		card.set_meta(&"picture", picture)
 		_studio.portray(slot, id, look, picture, big)
@@ -524,7 +467,7 @@ func _card(slot: StringName, id: StringName) -> Button:
 		var needs_missions := CatLook.after(slot, id) > Save.done.size()
 		var price := UiStyle.pill(&"star" if needs_missions else &"button", Ui.MINT if needs_missions else Ui.GOLD, 14 if big else 12)
 		(price.get_meta(&"words") as Label).text = Closet.condition(slot, id)
-		_pin(picture, price, 1.0, -3.0)
+		UiStyle.pin(picture, price, 1.0, -3.0)
 		_corner(card, &"lock", 34.0 if big else 28.0, Ui.LILAC)
 	return card
 
@@ -536,19 +479,6 @@ func _corner(card: Button, kind: StringName, size: float, color: Color) -> UiIco
 	badge.size = Vector2(size, size)
 	card.add_child(badge)
 	return badge
-
-
-## Üstüne gelinen ya da seçili olan kart hafifçe büyür.
-func _bounce_on_hover(card: Button) -> void:
-	var grow := func(on: bool) -> void:
-		card.pivot_offset = card.size / 2.0
-		card.z_index = int(on)
-		if card.is_inside_tree():
-			card.create_tween().tween_property(card, "scale", Vector2.ONE * (1.045 if on else 1.0), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	card.mouse_entered.connect(grow.bind(true))
-	card.focus_entered.connect(grow.bind(true))
-	card.mouse_exited.connect(func() -> void: grow.call(card.has_focus()))
-	card.focus_exited.connect(func() -> void: grow.call(card.is_hovered()))
 
 
 func _mark_picked() -> void:
@@ -672,7 +602,7 @@ func _paint_place(index: int) -> void:
 	if full:
 		var picture := ClosetPhoto.new()
 		picture.tint = Ui.LILAC
-		_fill(place, picture)
+		UiStyle.fill(place, picture)
 		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
 		var kept := CatLook.new()
 		Closet.wear_outfit(index, kept)
@@ -681,7 +611,7 @@ func _paint_place(index: int) -> void:
 		var inside := Ui.column(0)
 		inside.alignment = BoxContainer.ALIGNMENT_CENTER
 		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_fill(place, inside)
+		UiStyle.fill(place, inside)
 		inside.add_child(UiIcon.make(&"plus", 30.0, Ui.LILAC))
 		var words := Ui.label("CLOSET_EMPTY", 13, Color(Ui.INK, 0.75))
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

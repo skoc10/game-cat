@@ -3,10 +3,19 @@ extends Node
 ## Bir görev. Her görev game/missions/<oda>/ içinde kendi betiğidir: eşyalarını hazırlar, olanları dinler, sayar.
 ##
 ## Yazıları game/missions/gorevler.csv dosyasındadır: M_<AD> (adı), M_<AD>_DO (yapılacak iş),
-## M_<AD>_NEW (geldiğinde üstteki kutuda çıkan), M_<AD>_HINT (Lokma'nın ipucu).
+## M_<AD>_NEW (geldiğinde üstteki kutuda çıkan), M_<AD>_HINT (Lokma'nın ipucu). Nasıl yapılacağı nasil.csv
+## dosyasındadır: M_<AD>_1, M_<AD>_2... Fındık ve görevler ekranı bunları adım adım gösterir.
 
 signal progressed(mission: Mission)
 signal completed(mission: Mission)
+
+## Yazısında sayı geçen görevlerin sayısı. Daha başlamamış görevin kartı bunu yazar; begin() içindekiyle aynı olmalı.
+const GOALS: Dictionary[StringName, int] = {
+	&"sangir": 5, &"kutu": 4, &"galeri": 5, &"havuz": 3, &"kucak": 20, &"kadife": 3, &"zirve": 3, &"supurge": 8, &"satranc": 8, &"domino": 26, &"yumak": 3, &"balon": 8, &"vazo": 4, &"balikekran": 10, &"lav": 25,
+	&"misir": 10, &"buzdolabi": 4, &"kurabiye": 6, &"hapsu": 3, &"kapak": 5, &"posta": 5, &"kruvasan": 3, &"recel": 30, &"bowling": 6, &"parkur": 12,
+	&"ordek": 5, &"macun": 3, &"kurutma": 5, &"baskul": 3, &"kopuk": 4, &"camasir": 12, &"terlik": 4, &"semsiye": 3, &"oje": 24, &"pist": 2,
+	&"tuy": 3, &"yildiz": 6, &"sapka": 5, &"oteki": 3, &"ressam": 30, &"dolap": 4, &"muzik": 5, &"isik": 8, &"final": 4,
+}
 
 ## Dosyanın adı: sangir, kadife...
 var id: StringName
@@ -20,6 +29,8 @@ var ticks := true
 var is_done := false
 ## Görev kendi müziğini çalıyor; evin müziği susar.
 var own_music := false
+## Nereden geldi: sırası gelmiş (boş), oyuncu seçmiş ("chosen"), kayıttan sürüyor ("back").
+var why := &""
 
 var _paths: Array[String] = []
 
@@ -34,9 +45,46 @@ func begin() -> void:
 	pass
 
 
-## Görev bitince ya da sahne kapanınca ortalığı bırakır.
+## Görev bitince, oyuncu başkasını seçince ya da sahne kapanınca ortalığı bırakır.
 func end() -> void:
 	pass
+
+
+## Kedinin şimdi gitmesi gereken yerler (dünya noktaları); işaret ve pati izleri en yakınını gösterir.
+## Görev ilerledikçe değişir: önce aranan eşya, o ağızdayken götürüleceği yer.
+func where() -> Array[Vector3]:
+	return [focus()]
+
+
+## Patiler şu an görevin işinde mi? Öyleyse Fındık'ın kapısına ya da dolaba denk gelen pati ekran açmaz.
+func has_paws() -> bool:
+	return false
+
+
+## Başka göreve geçilince yapılan kadarı saklansın mı?
+func is_halfway() -> bool:
+	return count > 0
+
+
+static func title_of(what: StringName) -> String:
+	return TranslationServer.translate("M_" + String(what).to_upper())
+
+
+## Başlamamış görevin yazısı: "5 eşya kır".
+static func task_of(what: StringName) -> String:
+	return String(TranslationServer.translate("M_%s_DO" % String(what).to_upper())).format({n = GOALS.get(what, 1)})
+
+
+## Adımların sonundaki {paw} gibi yerlere basılacak tuşun adı gelir (HowTo).
+static func steps_of(what: StringName) -> PackedStringArray:
+	var found: PackedStringArray = []
+	for i in range(1, 6):
+		var name := "M_%s_%d" % [String(what).to_upper(), i]
+		var words := String(TranslationServer.translate(name))
+		if words == name:
+			break
+		found.append(words)
+	return found
 
 
 ## Lokma'nın ipucu; görevin durumuna göre değişebilir.
@@ -126,6 +174,21 @@ func prepare(paths: Array) -> void:
 		if not _paths.has(path):
 			_paths.append(path)
 		house.restore(path)
+
+
+## Bu eşyaların ortaları; kırılmış ya da ağızda olan sayılmaz.
+func spots(paths: Array) -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	for path: String in paths:
+		var item := house.item(path)
+		if item and not item.held:
+			found.append(item.center())
+	return found
+
+
+## Kedinin ağzında bunlardan biri mi var?
+func carries(paths: Array) -> bool:
+	return cat.mouth.item != null and paths.any(func(path: String) -> bool: return house.item(path) == cat.mouth.item)
 
 
 ## Yere düşmüş mü? Evin zemini 0 yüksekliğindedir.

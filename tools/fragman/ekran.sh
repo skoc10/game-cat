@@ -4,8 +4,8 @@
 set -e
 cd "${0:A:h}/../.."
 out="$PWD/docs/tanitim/ekran"
-both=(arkadas saat kapi)
-one=(fincan kedi_odasi kovala un lav sahne kopuk tuy dolap kucak)
+both=(arkadas saat kapi gorevler takimlar)
+one=(fincan kedi_odasi kovala un lav sahne kopuk tuy dolap kucak findik tirman)
 shots=("$@")
 (( $# )) || shots=($both $one)
 # Aynı anda iki pencere; daha çoğu ekran kartını doldurur.

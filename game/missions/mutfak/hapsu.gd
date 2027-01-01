@@ -63,3 +63,7 @@ func hint() -> String:
 
 func focus() -> Vector3:
 	return nine.global_position + Vector3.UP * 1.0
+
+
+func where() -> Array[Vector3]:
+	return spots([PEPPER])

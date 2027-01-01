@@ -98,3 +98,7 @@ func hint() -> String:
 
 func focus() -> Vector3:
 	return _machine.center()
+
+
+func where() -> Array[Vector3]:
+	return [] if _left > 0.0 else [focus()]

@@ -1,6 +1,6 @@
 class_name Cat
 extends CharacterBody3D
-## Kedinin gövdesi ve bakışı: yürür, koşar, sinsice yürür, zıplar, kenarlara tutunur.
+## Kedinin gövdesi ve bakışı: yürür, koşar, sinsice yürür, zıplar, kenarlara tutunur, duvara tırmanır (Climb).
 
 signal stepped(speed: float)
 signal jumped
@@ -62,6 +62,8 @@ const BODY_LAYER := 1 << 19
 
 ## Gövdenin ortası gözün bu kadar gerisindedir (metre).
 const BODY_BACK := 0.135
+## Duvardayken göz bu kadar geri çekilir; yoksa oyuncu yalnızca duvarın bir karışını görür (metre).
+const CLIMB_BACK := 0.17
 ## Kımıldamadan durunca bu kadar sonra oturur (saniye).
 const SIT_AFTER := 5.0
 ## Una bulanan kedi bu kadar beyaz kalır (saniye).
@@ -87,6 +89,8 @@ var riding := false
 var treadmill := 0.0
 ## Karaokede: miyav daha sık çıkar, sesini şarkıya göre görev çalar.
 var singing := false
+## Duvara tutunmuşsa hareketi bu yönetir.
+var climb := Climb.new(self)
 
 var _air_time := 0.0
 var _jump_buffer := 0.0
@@ -105,6 +109,8 @@ var _body_height := 0.0
 var _dip := 0.0
 var _dip_velocity := 0.0
 var _run_amount := 0.0
+## Tırmanırken gözün duvardan uzaklaşması.
+var _pull := Vector3.ZERO
 var _flour := 0.0
 var _glide := 0.0
 var _brim: Node3D
@@ -175,6 +181,7 @@ func cancel_actions() -> void:
 ## Nine ensesinden tuttu.
 func be_held(by: Node3D) -> void:
 	cancel_actions()
+	climb.let_go()
 	if mouth.item:
 		mouth.drop()
 	holder = by
@@ -195,6 +202,7 @@ func put_down(at: Vector3, forward: Vector3) -> void:
 func place(at: Vector3, forward := Vector3.ZERO) -> void:
 	if mouth.item:
 		mouth.item.global_position += at - global_position
+	climb.let_go()
 	# Eşyaları iten gövde bir an çekilir; yoksa değdiği eşyayı ışınlanmanın hızıyla fırlatır.
 	_pusher_shape.disabled = true
 	_pusher_rest = 2
@@ -204,6 +212,7 @@ func place(at: Vector3, forward := Vector3.ZERO) -> void:
 	_jump_buffer = 0.0
 	_ledge_time = 0.0
 	_step_offset = 0.0
+	_pull = Vector3.ZERO
 	reset_physics_interpolation()
 	_body_height = at.y
 	if forward != Vector3.ZERO:
@@ -305,12 +314,15 @@ func _physics_process(delta: float) -> void:
 	if _pusher_rest > 0:
 		_pusher_rest -= 1
 		_pusher_shape.disabled = _pusher_rest > 0
-	_update_sneak(delta)
+	if not climb.on:
+		_update_sneak(delta)
 	var wish := _wish_direction()
 	var on_floor := is_on_floor()
 	_air_time = 0.0 if on_floor else _air_time + delta
 	_jump_buffer = maxf(0.0, _jump_buffer - delta)
 	_meow_wait = maxf(0.0, _meow_wait - delta)
+	if _climb(wish, delta):
+		return
 
 	var wanted := _move(wish, on_floor, delta)
 	_jump(delta)
@@ -393,6 +405,31 @@ func bounce(speed: float) -> void:
 	_jump_buffer = 0.0
 
 
+## Duvardaki kediyi yürütür. Dönüş değeri, bu karede yapılacak başka hareket kalmadığıdır.
+func _climb(wish: Vector3, delta: float) -> bool:
+	if _ledge_time > 0.0 or not climb.holds(wish, delta):
+		return false
+	_jump_time = -1.0
+	if wish.dot(-climb.normal) > 0.3 and not climb.is_swinging():
+		_grab_ledge(-climb.normal, delta)
+		if _ledge_time > 0.0:
+			# Üste vardı: ön patileri kenarda, gerisi bildik çekiliş.
+			climb.let_go()
+			return false
+	velocity = climb.velocity(wish, delta)
+	_fall_speed = 0.0
+	_ground_speed = 0.0
+	floor_snap_length = 0.0
+	move_and_slide()
+	return true
+
+
+## Süpürge gibi bir şey kediyi tutunduğu yerden düşürür; bir süre yeniden tutunamaz.
+func knock_off(push: Vector3) -> void:
+	climb.let_go(1.2)
+	velocity += push
+
+
 func _speed_for_height(height: float) -> float:
 	return sqrt(2.0 * gravity * maxf(height, 0.0))
 
@@ -443,6 +480,9 @@ func _grab_ledge(wish: Vector3, delta: float) -> void:
 	# Kedi ile kenar arasında başka bir şey varsa (sandalye arkası gibi) tutunamaz.
 	var chest := feet + Vector3.UP * (rise + 0.06)
 	if not _ray(chest, chest + direction * (RADIUS + 0.09)).is_empty():
+		return
+	# Duvardan çıkarken başının üstü de açık olmalı; değilse çıkıntının önünden dolanır (Climb).
+	if climb.on and test_move(global_transform, Vector3.UP * (rise + 0.02)):
 		return
 	velocity.y = _speed_for_height(rise + 0.05)
 	_ledge_direction = direction
@@ -563,6 +603,8 @@ func _follow_body(delta: float) -> void:
 	if walking and absf(rise) < step_height * 2.0:
 		_step_offset -= rise
 	_step_offset = lerpf(_step_offset, 0.0, 1.0 - exp(-16.0 * delta))
+	var pull := climb.normal * _room_behind() if climb.on else Vector3.ZERO
+	_pull = _pull.lerp(pull, 1.0 - exp(-9.0 * delta))
 	_dip_velocity += (-_dip * 260.0 - _dip_velocity * 22.0) * minf(delta, 0.03)
 	_dip += _dip_velocity * minf(delta, 0.03)
 
@@ -572,15 +614,32 @@ func _follow_body(delta: float) -> void:
 		var amount := clampf(speed / walk_speed, 0.0, 1.0) if walking else 0.0
 		height += sin(_stride * TAU * 2.0) * lerpf(0.0035, 0.009, _run_amount) * amount + _dip
 		sway = sin(_stride * TAU) * 0.25 * amount
-	head.global_position = feet + Vector3.UP * maxf(height, 0.06)
+		if climb.on:
+			# Bir pati uzanırken gövde öteki yana yüklenir.
+			sway = lerpf(camera.rotation_degrees.z, climb.lifted() * 0.9, 1.0 - exp(-12.0 * delta))
+	head.global_position = feet + Vector3.UP * maxf(height, 0.06) + _pull
 	camera.rotation_degrees.z = sway
 	camera.fov = Settings.fov + 6.0 * _run_amount
 	_place_body(feet + Vector3.UP * _step_offset, speed, delta)
 
 
+## Duvardayken gözün geri çekilebileceği yer; arkada dolap varsa içine girmez.
+func _room_behind() -> float:
+	var from := global_position + Vector3.UP * _eye
+	var hit := _ray(from, from + climb.normal * (CLIMB_BACK + 0.06))
+	return CLIMB_BACK if hit.is_empty() else maxf(0.0, from.distance_to(hit.position) - 0.06)
+
+
 ## Gövde gözün arkasından gelir. Baş serbestçe döner, gövde ancak çok dönünce ya da yürüyünce ona uyar.
 func _place_body(feet: Vector3, speed: float, delta: float) -> void:
 	_still = 0.0 if speed > 0.15 or not is_on_floor() or sneaking else _still + delta
+	if climb.on and not forced_pose:
+		_body_yaw = lerp_angle(_body_yaw, atan2(climb.normal.x, climb.normal.z), 1.0 - exp(-14.0 * delta))
+		body.global_transform = Transform3D(Basis(Vector3.UP, _body_yaw), feet)
+		body.speed = velocity.length()
+		body.look_target = head.global_position + look_direction() * 2.0
+		body.pose = &"climb"
+		return
 	var turn_left := wrapf(head.rotation.y - _body_yaw, -PI, PI)
 	var slack := deg_to_rad(50.0) if speed < 0.15 else 0.0
 	if absf(turn_left) > slack:

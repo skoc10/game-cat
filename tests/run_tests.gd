@@ -77,6 +77,10 @@ func _run() -> void:
 			root.add_child(suite.world)
 			await suite.call(name)
 			suite.release_all()
+			if paused:
+				# Durmuş kalan oyun sonraki testleri de bozar.
+				suite.errors.append("test bitince oyun durmuş kaldı")
+				paused = false
 			suite.world.queue_free()
 			await process_frame
 			var problems: PackedStringArray = suite.errors + catcher.caught

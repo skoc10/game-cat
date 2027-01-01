@@ -53,3 +53,10 @@ func _take_back(path: String) -> void:
 
 func focus() -> Vector3:
 	return house.home_of(CUSHION).origin + Vector3.UP * 0.1
+
+
+## Ağızda kruvasan varsa minder, yoksa tabaktakiler.
+func where() -> Array[Vector3]:
+	if carries(BUNS):
+		return [focus()]
+	return spots(BUNS.filter(func(path: String) -> bool: return not _saved.has(path)))

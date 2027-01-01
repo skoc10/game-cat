@@ -31,3 +31,15 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return _bed.base.global_position + Vector3.UP * 1.9
+
+
+## Önce yatak, üstündeyken sönük yıldızlar.
+func where() -> Array[Vector3]:
+	var middle := _bed.base.global_position
+	if Vector2(cat.global_position.x - middle.x, cat.global_position.z - middle.z).length() > 1.1 or cat.global_position.y < 0.45:
+		return [middle + Vector3.UP * 0.6]
+	var found: Array[Vector3] = []
+	for star in _bed.stars:
+		if star.left <= 0.0:
+			found.append(star.home.origin)
+	return found

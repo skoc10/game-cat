@@ -41,3 +41,7 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return cat.global_position + Vector3.UP * 0.2
+
+
+func where() -> Array[Vector3]:
+	return [house.dryer.base.center()]

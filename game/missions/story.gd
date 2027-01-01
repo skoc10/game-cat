@@ -1,9 +1,11 @@
 class_name Story
 extends Node
-## Hikâyenin akışı: bölümler, sırayla gelen görevler, anahtarlar ve açılan kapılar.
+## Hikâyenin akışı: bölümler, görevler, anahtarlar ve açılan kapılar.
 ##
-## Bir bölümün görevlerinden KEY_AFTER tanesi bitince anahtar görevi gelir; anahtar sıradaki odayı açar.
-## Kalan görevler kaybolmaz, sonraki bölümlerde araya girer. Her birkaç görevde bir mini oyun gelir.
+## Oyuncunun önünde hep tek bir görev durur (tracked). Bitene ya da oyuncu görevler ekranından veya Fındık'tan
+## başkasını seçene kadar değişmez; sıradaki ancak ondan sonra gelir. Yarım bırakılan görev sayısını saklar.
+## Bir bölümün görevlerinden KEY_AFTER tanesi bitince sıra anahtar görevine gelir; anahtar sıradaki odayı açar.
+## Kalan görevler kaybolmaz: görevler ekranında durur, sonraki bölümlerde araya girer. Her birkaç görevde bir mini oyun gelir.
 
 signal mission_arrived(mission: Mission)
 signal mission_progressed(mission: Mission)
@@ -22,12 +24,14 @@ signal remarked(line: String)
 signal unlocked(text: String)
 
 const FOLDER := "res://game/missions/%s/%s.gd"
+## Yarım bırakılanlarla birlikte aynı anda en çok bu kadar görev açık durur; en eskisi baştan başlamak üzere kapanır.
 const MAX_ACTIVE := 3
 const FIRST_AFTER := 4.0
-## Biten görevden sonra yenisi bu kadar sonra gelir; takılan oyuncuya da bir süre sonra başka bir iş çıkar (saniye).
+## Biten görevden sonra yenisi bu kadar sonra gelir (saniye).
 const NEXT_AFTER := 5.0
-const NEXT_ANYWAY := 75.0
 const KEY_AFTER := 8
+## Oyuncuya önerilen görev sayısı.
+const OFFERS := 3
 ## Bu kadar görev bitince sıradaki mini oyun gelir.
 const MINI_EVERY := 4
 
@@ -43,8 +47,9 @@ var house: House
 var cat: Cat
 var nine: Nine
 
-## Gelen ama bitmeyen görevler.
+## Başlamış ama bitmemiş görevler; en son izlenen sondadır.
 var active: Array[Mission] = []
+## Üstteki kutuda duran görev.
 var tracked: Mission
 var chapter := 0
 var running := false
@@ -52,8 +57,12 @@ var running := false
 var resting := false
 
 var _next_in := INF
+## Kayıttan devam edilince geri gelecek görev: oyuncu en son bununla uğraşıyordu.
+var _left: StringName
 ## Finalden sonra yeniden gelen son mini oyunun sırası.
 var _encore := -1
+## Fındık "başka görev" denince sıradaki önerilere geçer.
+var _offered := 0
 
 
 ## Bütün görevlerin adları (mini oyunlar hariç).
@@ -65,11 +74,16 @@ static func all_missions() -> Array[StringName]:
 	return found
 
 
+static func chapter_of(id: StringName) -> int:
+	for i in CHAPTERS.size():
+		if id in CHAPTERS[i].missions or id == CHAPTERS[i].key or id in CHAPTERS[i].minis:
+			return i
+	return -1
+
+
 static func room_of(id: StringName) -> StringName:
-	for one: Dictionary in CHAPTERS:
-		if id in one.missions or id == one.key or id in one.minis:
-			return one.room
-	return &""
+	var index := chapter_of(id)
+	return CHAPTERS[index].room if index >= 0 else &""
 
 
 ## Bütün mini oyunlar, bölüm sırasıyla.
@@ -94,12 +108,78 @@ static func record_text(id: StringName, record: float) -> String:
 	return TranslationServer.translate("RECORD_METERS" if kind == "WHOLE_METERS" else "RECORD_" + kind).format({n = n})
 
 
-func is_key(id: StringName) -> bool:
+static func is_key(id: StringName) -> bool:
 	return CHAPTERS.any(func(one: Dictionary) -> bool: return one.key == id)
 
 
-func is_mini(id: StringName) -> bool:
+static func is_mini(id: StringName) -> bool:
 	return CHAPTERS.any(func(one: Dictionary) -> bool: return id in one.minis)
+
+
+## Görevin görevler ekranındaki yeri: "now" kutuda duran, "started" yarım kalan, "open" seçilebilen, "done" biten,
+## "waiting" daha sırası gelmeyen anahtar, "locked" odası kapalı olan.
+func state_of(id: StringName) -> StringName:
+	if tracked and tracked.id == id:
+		return &"now"
+	if _is_active(id):
+		return &"started"
+	if Save.is_done(id):
+		return &"done"
+	if chapter_of(id) < 0 or chapter_of(id) > chapter:
+		return &"locked"
+	if is_key(id) and not is_key_ready():
+		return &"waiting"
+	return &"open"
+
+
+## Biten görev de yeniden oynanır; anahtarlar bir kez bulunur.
+func can_choose(id: StringName) -> bool:
+	var state := state_of(id)
+	return state in [&"now", &"started", &"open"] or state == &"done" and not is_key(id)
+
+
+## Anahtar görevinin gelmesi için bu bölümde bitmesi gereken görev sayısı.
+func missions_to_key() -> int:
+	var now: Dictionary = CHAPTERS[chapter]
+	return maxi(0, mini(KEY_AFTER, now.missions.size()) - now.missions.filter(Save.is_done).size())
+
+
+func is_key_ready() -> bool:
+	return missions_to_key() == 0
+
+
+## Anahtar görevi hazır ama oyuncu başka bir işle uğraşıyor.
+func is_key_waiting() -> bool:
+	var key: StringName = CHAPTERS[chapter].key
+	return is_key_ready() and not Save.is_done(key) and not _is_active(key)
+
+
+## Fındık'ın önerdiği görevler: önce anahtar, sonra yarım kalanlar, sonra sıradakiler. Her çağrıda sonrakiler gelir.
+func offers() -> Array[StringName]:
+	var first: Array[StringName] = []
+	if is_key_waiting():
+		first.append(StringName(CHAPTERS[chapter].key))
+	for mission in active:
+		if mission != tracked:
+			first.append(mission.id)
+	var rest: Array[StringName] = []
+	for index in range(chapter, -1, -1):
+		for id: StringName in CHAPTERS[index].missions:
+			if state_of(id) == &"open":
+				rest.append(id)
+	var games: Array[StringName] = []
+	for index in chapter + 1:
+		for id: StringName in CHAPTERS[index].minis:
+			if state_of(id) == &"open" or rest.is_empty() and state_of(id) == &"done":
+				games.append(id)
+	# Üç öneriden biri mini oyun olsun.
+	for i in games.size():
+		rest.insert(mini(i * OFFERS + OFFERS - 1, rest.size()), games[i])
+	first = first.slice(0, OFFERS)
+	for i in mini(OFFERS - first.size(), rest.size()):
+		first.append(rest[(_offered + i) % rest.size()])
+	_offered += OFFERS
+	return first
 
 
 ## Kayıttaki yerden başlar.
@@ -111,20 +191,23 @@ func start() -> void:
 			house.open_room(CHAPTERS[i].room, true)
 	if Save.finished:
 		house.open_room(&"gizli", true)
+	_left = Save.last_mission if state_of(Save.last_mission) == &"open" else &""
 	_enter_chapter(true)
 
 
 func _enter_chapter(instantly: bool) -> void:
 	house.daylight.set_time(CHAPTERS[chapter].time, 0.0 if instantly else 6.0)
-	_next_in = FIRST_AFTER
+	# Oyuncunun bıraktığı görev beklemeden geri gelir.
+	_next_in = 0.0 if _left else FIRST_AFTER
 	chapter_started.emit(chapter)
 
 
 ## Sırada bekleyen görev; şimdi verilecek bir şey yoksa boş.
 func next_mission() -> StringName:
-	var now: Dictionary = CHAPTERS[chapter]
-	if _is_key_ready() and not _is_active(now.key) and not Save.is_done(now.key):
-		return now.key
+	if is_key_waiting():
+		return CHAPTERS[chapter].key
+	if active:
+		return active[-1].id
 	var game := _next_mini()
 	if game != &"" and _is_time_to_play():
 		return game
@@ -133,7 +216,7 @@ func next_mission() -> StringName:
 		for id: StringName in CHAPTERS[index].missions:
 			if not Save.is_done(id) and not _is_active(id):
 				return id
-	if game == &"" and Save.finished and active.is_empty():
+	if game == &"" and Save.finished:
 		# Her şey bitince mini oyunlar sırayla yeniden gelir; rekor kırmanın sonu yoktur.
 		_encore = (_encore + 1) % all_minis().size()
 		return all_minis()[_encore]
@@ -149,50 +232,53 @@ func _next_mini() -> StringName:
 	return &""
 
 
-## Biten her birkaç göreve bir mini oyun düşer; aynı anda yalnızca biri bekler.
+## Biten her birkaç göreve bir mini oyun düşer.
 func _is_time_to_play() -> bool:
-	if active.any(func(mission: Mission) -> bool: return is_mini(mission.id)):
-		return false
 	var worked := 0
 	for one: Dictionary in CHAPTERS:
 		worked += one.missions.filter(Save.is_done).size()
 	return worked / MINI_EVERY > all_minis().filter(Save.is_done).size()
 
 
-func _is_key_ready() -> bool:
-	var now: Dictionary = CHAPTERS[chapter]
-	var finished: int = now.missions.filter(Save.is_done).size()
-	return finished >= mini(KEY_AFTER, now.missions.size())
-
-
 func _is_active(id: StringName) -> bool:
 	return active.any(func(mission: Mission) -> bool: return mission.id == id)
 
 
+## Yeni görev ancak oyuncunun önü boşken gelir.
 func _physics_process(delta: float) -> void:
-	if not running or resting:
+	if not running or resting or tracked:
 		return
 	_next_in -= delta
 	if _next_in > 0.0:
 		return
-	_next_in = NEXT_ANYWAY
-	var id := next_mission()
-	if id == &"":
-		return
-	# Anahtar görevi sıra beklemez.
-	if active.size() < MAX_ACTIVE or is_key(id):
-		give(id)
+	_next_in = NEXT_AFTER
+	if _left:
+		give(_left, &"back")
+	else:
+		var id := next_mission()
+		if id:
+			give(id)
 
 
-## Görevi başlatır. Testler ve menü istediği görevi böyle çağırır.
-func give(id: StringName) -> Mission:
+## Oyuncu görevler ekranından ya da Fındık'ın önerdiklerinden birini seçti.
+func choose(id: StringName) -> Mission:
+	return give(id, &"chosen") if can_choose(id) else null
+
+
+## Görevi başlatır ve kutuya koyar; başlamışsa yalnızca kutuya döner.
+## why, görevin nereden geldiğidir: boşsa sırası gelmiştir, "chosen" oyuncu seçmiştir, "back" kayıttan devam ediyordur.
+func give(id: StringName, why := &"") -> Mission:
+	_left = &""
 	for mission in active:
 		if mission.id == id:
 			track(mission)
 			return mission
+	while active.size() >= MAX_ACTIVE:
+		put_away(active[0] if active[0] != tracked else active[1])
 	var folder := room_of(id)
 	var mission: Mission = (load(FOLDER % [folder, id]) as GDScript).new()
 	mission.id = id
+	mission.why = why
 	# Bölümün odasından başka yerde geçen görev kendi odasını kurulurken söyler.
 	if mission.room == &"":
 		mission.room = folder
@@ -213,17 +299,28 @@ func give(id: StringName) -> Mission:
 
 
 func track(mission: Mission) -> void:
-	if tracked != mission:
-		tracked = mission
-		if mission:
-			nine.prefer(mission)
-		tracked_changed.emit(mission)
+	if tracked == mission:
+		return
+	var before := tracked
+	tracked = mission
+	if mission:
+		active.erase(mission)
+		active.append(mission)
+		nine.prefer(mission)
+	# Daha hiçbir şey yapılmamış görev açık kalmaz; yarım kalan sayısını saklar.
+	if before and not before.is_done and not before.is_halfway():
+		put_away(before)
+	Save.last_mission = mission.id if mission else &""
+	if running:
+		Save.store()
+	tracked_changed.emit(mission)
 
 
-## Saat açıkken Tab öteki göreve geçer.
-func track_next() -> void:
-	if active.size() > 1:
-		track(active[(active.find(tracked) + 1) % active.size()])
+## Görevi bitmeden kapatır; görevler ekranında baştan başlamak üzere durur.
+func put_away(mission: Mission) -> void:
+	active.erase(mission)
+	mission.end()
+	mission.queue_free()
 
 
 func retry(mission: Mission) -> void:
@@ -241,11 +338,8 @@ func _on_completed(mission: Mission) -> void:
 	mission.end()
 	mission.queue_free()
 	if tracked == mission:
-		tracked = null
-		tracked_changed.emit(null)
-		if active:
-			track(active[-1])
-	_next_in = minf(_next_in, NEXT_AFTER)
+		track(null)
+		_next_in = NEXT_AFTER
 	if mission.id == CHAPTERS[chapter].key:
 		if chapter < 4:
 			chapter += 1

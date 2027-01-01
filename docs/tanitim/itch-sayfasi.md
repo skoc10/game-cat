@@ -34,13 +34,14 @@
 >
 > **What you do**
 >
-> - Choose who you live with: sweet, dreamy Nana Cotton or cheerful Mina, 15. Then pick one of her four outfits.
+> - Choose who you live with: sweet, dreamy Nana Cotton or cheerful Mina, 15. Then pick one of her ten outfits.
 > - Push cups off the table, one centimetre at a time, while looking her straight in the eye.
 > - Explore a big kawaii house where even the stove has a face.
-> - Climb the shelves and the rope bridge in your very own cat room. Ball pit, running wheel, trampoline and karaoke stage included.
+> - Climb anything your claws can hold: walls, wardrobes, curtains, the cat tree in your very own room. Ball pit, running wheel, trampoline and karaoke stage included.
 > - 61 room missions: rob the fridge, ride the washing machine, order things online by walking on the keyboard.
 > - 11 mini games, from "the floor is lava" to Meowraoke.
-> - Missions arrive on your wrist watch. It buzzes. It beeps. It has bad ideas.
+> - Knock on the tiny doors in the walls. Hazel the mouse hands out missions, explains how to do them and shows you where to go.
+> - Your wrist watch keeps track. It buzzes. It beeps. It has bad ideas.
 > - Make her angry and she grabs her broom. Curl up in her lap and all is forgiven.
 > - Dress up with 118 pieces: coats, eyes, hats, collars, costumes, glasses, wings, tail ribbons and boots.
 > - The game secretly photographs your crimes. You will see them again.
@@ -59,10 +60,13 @@
 > | Walk / run | WASD / Shift | Left stick / press it |
 > | Look | Mouse | Right stick |
 > | Jump (hold: higher) | Space | A |
+> | Climb | Hold Space, move with WASD | Hold A, move with left stick |
 > | Swat (hold: reach and push) | Left click or Q | RT |
 > | Grab with your mouth (hold: throw) | Right click or E | LT |
 > | Meow | F | X |
 > | Sneak | C | B |
+> | All missions | G | D-pad up |
+> | Call Hazel | H | D-pad down |
 > | Look at the watch | Tab | Y |
 >
 > **Running it on your Mac**
@@ -88,13 +92,14 @@
 >
 > **Neler yapıyorsun?**
 >
-> - Kiminle yaşayacağını seçiyorsun: tatlı, dalgın Pamuk Nine ya da 15 yaşındaki neşeli Mina. Sonra ona dört takımdan birini giydiriyorsun.
+> - Kiminle yaşayacağını seçiyorsun: tatlı, dalgın Pamuk Nine ya da 15 yaşındaki neşeli Mina. Sonra ona on takımdan birini giydiriyorsun.
 > - Fincanı, gözünün içine baka baka, santim santim masadan itiyorsun.
 > - Sobasının bile yüzü olan koca bir kawaii evi geziyorsun.
-> - Kendi odandaki raflara ve asma köprüye tırmanıyorsun. Top havuzu, koşu tekeri, trambolin ve karaoke sahnesi de var.
+> - Tırnağının tutunduğu her yere tırmanıyorsun: duvara, dolaba, perdeye, kendi odandaki kedi ağacına. Top havuzu, koşu tekeri, trambolin ve karaoke sahnesi de var.
 > - 61 oda görevi: buzdolabını soy, çamaşır makinesine bin, klavyenin üstünde gezip internetten alışveriş yap.
 > - Yer Lav'dan Miyavoke'ye 11 mini oyun.
-> - Görevler kol saatine geliyor. Saat titriyor, "dıt" diyor ve hep kötü fikirler veriyor.
+> - Duvarlardaki minik kapılara pati at: fare Fındık görev veriyor, nasıl yapılacağını anlatıyor, yerini gösteriyor.
+> - Görevlerin kol saatinde duruyor. Saat titriyor, "dıt" diyor ve hep kötü fikirler veriyor.
 > - Kızdırırsan süpürgesini kapıyor. Kucağına kıvrılırsan her şey affediliyor.
 > - 118 parçayla süsleniyorsun: tüy, göz, şapka, tasma, kostüm, gözlük, kanat, kuyruk fiyongu ve pati ayakkabısı.
 > - Oyun, suç üstü fotoğraflarını gizlice çekiyor. Onları yeniden göreceksin.
@@ -113,10 +118,13 @@
 > | Yürü / koş | WASD / Shift | Sol çubuk / üstüne bas |
 > | Bak | Fare | Sağ çubuk |
 > | Zıpla (basılı tut: yükseğe) | Boşluk | A |
+> | Tırman | Boşluk basılı, WASD ile gez | A basılı, sol çubukla gez |
 > | Pati at (basılı tut: uzan ve it) | Sol tık ya da Q | RT |
 > | Ağzınla tut (basılı tut: fırlat) | Sağ tık ya da E | LT |
 > | Miyavla | F | X |
 > | Sinsice yürü | C | B |
+> | Bütün görevler | G | Yön tuşu yukarı |
+> | Fındık'ı çağır | H | Yön tuşu aşağı |
 > | Saate bak | Tab | Y |
 >
 > **Mac'te açmak**

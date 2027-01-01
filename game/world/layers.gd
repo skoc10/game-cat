@@ -9,3 +9,4 @@ const TRIGGER := 16
 const FURNITURE := 32   ## Kedinin üstüne çıkabildiği, itebildiği büyük eşya
 const CAT_PUSH := 64    ## Kedinin hafif eşyayı kenara iten gövdesi ve patisi
 const SHARD := 128      ## Kırık parçalar
+const CLOTH := 256       ## Perde: kedi içinden geçer ama tırnaklarını geçirip tırmanır (Climb)

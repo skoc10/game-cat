@@ -71,3 +71,11 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return cat.eye_position() + cat.look_direction() * 0.6
+
+
+func where() -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	for balloon in _balloons:
+		if is_instance_valid(balloon):
+			found.append(balloon.global_position)
+	return found

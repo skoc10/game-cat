@@ -46,3 +46,7 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return cat.global_position + Vector3.UP * 0.05
+
+
+func where() -> Array[Vector3]:
+	return [Plan.DOORWAYS[&"salon"] + Vector3(-1.4, 0.3, 0.0)] if carries([ROLL]) else spots([ROLL])

@@ -116,3 +116,14 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return BELL + Vector3(0.0, -1.2, -0.5) if _ordered else house.laptop.base.center()
+
+
+## Bilgisayar, paketler gelince de paketler.
+func where() -> Array[Vector3]:
+	if not _ordered:
+		return [focus()]
+	var found: Array[Vector3] = []
+	for parcel in _parcels:
+		if is_instance_valid(parcel):
+			found.append(parcel.center())
+	return found

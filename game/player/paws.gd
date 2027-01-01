@@ -22,6 +22,9 @@ const ARRIVE_SPEED := 2.6
 const SCRATCH_SIZE := 0.13
 ## Saat kendiliğinden kalkınca bu kadar gösterilir (saniye).
 const WATCH_SECONDS := 2.8
+## Duvara basan patinin eti yüzeye gömülmesin diye açıkta durduğu pay (metre).
+const PALM := 0.016
+const CLAW_SIZE := 0.075
 
 @export_group("Vurma")
 ## 300 gramlık bir eşyanın vuruşla kazandığı hız (metre/saniye).
@@ -57,6 +60,11 @@ var _scrape_target: Item
 ## Saatli kolun kalkma payı (0 aşağıda, 1 göz önünde) ve ne kadar daha kalkık kalacağı.
 var _watch_amount := 0.0
 var _watch_time := 0.0
+var _watch_asked := false
+## Patilerin duvara basma payı: sağ, sol (0 boşta, 1 duvarda).
+var _hanging: Array[float] = [0.0, 0.0]
+## Duvardaki patinin dünyadaki duruşu; bırakınca kol buradan yerine döner.
+var _grip: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]
 
 var watch: Watch
 
@@ -82,6 +90,7 @@ func _ready() -> void:
 		for part: VisualInstance3D in arm.find_children("*", "VisualInstance3D", true, false):
 			part.layers = Cat.PAWS_LAYER
 	_scrape.stream = Sfx.looped(&"surtme")
+	_cat.climb.pawed.connect(_leave_claws)
 	_show_hand(false)
 
 
@@ -102,12 +111,18 @@ func cancel() -> void:
 
 
 ## Saatli kolu göz önüne kaldırır.
-func show_watch(seconds := WATCH_SECONDS) -> void:
+func show_watch(seconds := WATCH_SECONDS, asked := false) -> void:
+	_watch_asked = asked or is_watch_asked()
 	_watch_time = maxf(_watch_time, seconds)
 
 
 func is_watch_up() -> bool:
 	return _watch_time > 0.0
+
+
+## Oyuncu şu anda kendi isteğiyle mi saatine bakıyor? Görev gelince saat kendiliğinden de kalkar.
+func is_watch_asked() -> bool:
+	return _watch_asked and is_watch_up()
 
 
 func hide_watch() -> void:
@@ -231,6 +246,14 @@ func scratch(body: Fixture, at: Vector3, normal: Vector3) -> void:
 	Marks.stamp(&"tirnak", body, at, normal, up, SCRATCH_SIZE)
 	Sfx.play(&"tirmala", at, -2.0)
 	Mischief.report(&"scratched", body, at, 0.30, true)
+
+
+## Tırmanan patinin bastığı yerde küçük bir tırnak izi kalır.
+func _leave_claws(side: int) -> void:
+	var climb := _cat.climb
+	if climb.surface:
+		Marks.stamp(&"tirnak", climb.surface, climb.paws[0 if side > 0 else 1], climb.normal,
+				Vector3.UP.rotated(climb.normal, -0.14 * side), CLAW_SIZE, Color(1.0, 1.0, 1.0, 0.7))
 
 
 # --- Yavaşça itme ---
@@ -366,6 +389,10 @@ func _process(delta: float) -> void:
 			speed = 26.0
 		_tips[i] = _tips[i].lerp(tip, 1.0 - exp(-speed * delta))
 		_pose(_arms[i], side, _tips[i])
+		var free := not _cat.climb.on or active and (reaching or _swat_time >= 0.0 or _pressed) or not side > 0 and _watch_amount > 0.0
+		_hanging[i] = move_toward(_hanging[i], 0.0 if free else 1.0, delta / 0.12)
+		if _hanging[i] > 0.0:
+			_hang(i, side)
 	if _watch_amount > 0.0:
 		_arms[1].transform = _arms[1].transform.interpolate_with(_watch_pose(), smoothstep(0.0, 1.0, _watch_amount))
 
@@ -392,6 +419,18 @@ func _swat_tip(side: int, time: float) -> Vector3:
 	if time < 0.12:
 		return hit.lerp(past, ease((time - HIT_AT) / 0.07, 0.5))
 	return past.lerp(_rest_tip(side), smoothstep(0.12, SWAT_TIME, time))
+
+
+## Pati duvarda: tabanı yüzeye yaslı, kol aşağıdan uzanır. Yeri dünyada durur, kamera dönse de kaymaz.
+func _hang(index: int, side: int) -> void:
+	var climb := _cat.climb
+	if climb.on:
+		var tip := climb.paws[index] + climb.normal * PALM
+		var back := (Vector3.DOWN * 0.86 + climb.normal * 0.62 + climb.right() * side * 0.10).normalized()
+		var top := climb.normal.slide(back).normalized()
+		_grip[index] = Transform3D(Basis(top.cross(back), top, back), tip)
+	var place := _camera.global_transform.affine_inverse() * _grip[index]
+	_arms[index].transform = _arms[index].transform.interpolate_with(place, smoothstep(0.0, 1.0, _hanging[index]))
 
 
 func _shoulder(side: int) -> Vector3:

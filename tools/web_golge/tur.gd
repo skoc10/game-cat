@@ -3,7 +3,7 @@ extends Node
 ## sırada kurduğu gölgelendiricileri toplar. Sayfa onları oyun inerken kurar (web/isit.js); yoksa oyunda bir şey ilk
 ## kez göründüğünde görüntü takılır.
 ##
-## Yedi bölümü vardır. Hangisinin oynanacağını sayfanın adresi söyler (#0 … #6); hepsi aynı anda çalışabilir.
+## Sekiz bölümü vardır. Hangisinin oynanacağını sayfanın adresi söyler (#0 … #7); hepsi aynı anda çalışabilir.
 
 const HOURS: Array[StringName] = [&"sabah", &"ogle", &"ikindi", &"aksam", &"gece", &"yagmur"]
 const MIDDLE := Vector3(3.0, 1.0, -1.0)
@@ -36,6 +36,7 @@ func _ready() -> void:
 		"#4": await _play_missions([&"yatak"])
 		"#5": await _play_things()
 		"#6": await _play_closet()
+		"#7": await _play_guides()
 	print("TUR bitti ", part)
 	JavaScriptBridge.eval("window.tur_bitti = true", true)
 
@@ -183,6 +184,31 @@ func _play_closet() -> void:
 		await _wait_for_cards()
 	main.closet._finish()
 	await _frames(10)
+
+
+## Duvardaki fare Fındık, görevler ekranı ve aranan yere giden pati izleri.
+func _play_guides() -> void:
+	await _open_house()
+	Save.met_findik = true
+	for room in house.mouse_doors:
+		house.greet_findik(room)
+		await _frames(40)
+		_put_in_sun()
+		await _frames(24)
+	main.open_missions()
+	for tab in MissionsMenu.TABS:
+		main.missions._show_tab(tab)
+		await _frames(4)
+		while main.missions.is_drawing():
+			await _frames(1)
+	main.missions.close()
+	await _frames(4)
+	main.ask_findik()
+	await _seconds(2.5)
+	main.findik_menu.close()
+	for id: StringName in [&"galeri", &"pasta", &"ordek", &"tuy"]:
+		main.show_way(id)
+		await _seconds(1.5)
 
 
 # --- Ayrıntılar ---

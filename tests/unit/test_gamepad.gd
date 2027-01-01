@@ -67,7 +67,13 @@ func test_the_cat_can_be_played_with_a_gamepad() -> void:
 	story.give(&"sangir")
 	await _button(JOY_BUTTON_Y)
 	await wait(0.2)
-	check(cat.paws.is_watch_up(), "Y tuşuyla saate bakmadı")
+	# Yeni görev saati kendiliğinden kaldırmıştı; ilk basış yalnızca saate baktırır, ikincisi listeyi açar.
+	check(cat.paws.is_watch_asked() and not main.missions.visible, "Y tuşuyla saate bakmadı")
+	await _button(JOY_BUTTON_Y)
+	await tree.process_frame
+	check(main.missions.visible, "saate ikinci bakış görevler ekranını açmadı")
+	await _press_in_menu(JOY_BUTTON_B)
+	check(not main.missions.visible and not tree.paused, "B görevler ekranını kapatmadı")
 
 
 func test_paw_and_mouth_work_on_the_triggers() -> void:
@@ -128,7 +134,9 @@ func test_menus_work_without_a_mouse() -> void:
 	await wait(0.3)
 	await _button(JOY_BUTTON_START)
 	check(main.menu.visible and tree.paused, "Menu tuşu oyunu durdurmadı")
-	await _press_in_menu(JOY_BUTTON_DPAD_DOWN)
+	# Sıra: Devam, Görevler, Dolap.
+	for i in 2:
+		await _press_in_menu(JOY_BUTTON_DPAD_DOWN)
 	await _press_in_menu(JOY_BUTTON_A)
 	await tree.process_frame
 	check(main.closet.visible, "menüden dolap açılmadı")
@@ -141,4 +149,26 @@ func test_menus_work_without_a_mouse() -> void:
 	await _press_in_menu(JOY_BUTTON_B)
 	check(not main.closet.visible, "B ile dolaptan çıkılmadı")
 	check(not tree.paused, "dolaptan çıkınca oyun durmuş kaldı")
+	Save.wipe()
+
+
+## Ev arkadaşı, takımı ve kedinin adı: yeni oyun fareye ve klavyeye dokunmadan başlar.
+func test_a_new_game_starts_with_a_gamepad() -> void:
+	Save.wipe()
+	open_menu()
+	await tree.process_frame
+	for i in 8:
+		if main.opening.is_running():
+			break
+		await _press_in_menu(JOY_BUTTON_A)
+		await wait(0.7)
+	check(main.opening.is_running(), "A'ya basarak açılışa gelinmedi, seçili olan: %s" % _focused())
+	for label: Label in [main.opening._hint, main.opening._skip]:
+		check(label.text.ends_with("_PAD"), "açılışta klavyenin tuşu yazıyor: %s" % label.text)
+	await _button(JOY_BUTTON_START)
+	check(await until(func() -> bool: return main.closet.visible, 2.0), "Menu tuşu yağmurlu geceyi geçmedi")
+	await _press_in_menu(JOY_BUTTON_A)
+	equal(_focused(), main.closet._done, "adın üstünde A'ya basınca seçilen")
+	await _press_in_menu(JOY_BUTTON_A)
+	check(not main.closet.visible and Save.cat_name != "", "gamepad'le kediye ad verilmedi")
 	Save.wipe()

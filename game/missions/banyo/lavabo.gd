@@ -39,3 +39,10 @@ func hint() -> String:
 
 func focus() -> Vector3:
 	return house.sink.surface()
+
+
+## Önce musluk; su dolarken yüzen anahtar.
+func where() -> Array[Vector3]:
+	if house.sink.is_on or house.sink.level >= LIFTED:
+		return [_key.item.global_position] if is_instance_valid(_key.item) else [focus()]
+	return [house.sink.handle_at()]

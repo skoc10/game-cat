@@ -109,6 +109,10 @@ func run(on: bool) -> void:
 	render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	_map.render_target_update_mode = render_target_update_mode
 	set_process(on)
+	if on:
+		# Aynı lambanın değerlerini bu arada başka bir küçük sahne yazmış olabilir.
+		_tell("map", get_texture())
+		_shown = Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO)
 
 
 func match_quality(quality: int) -> void:

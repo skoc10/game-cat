@@ -7,7 +7,8 @@ const TICK := 1.0 / 60.0
 const MOST_TRIANGLES := 45000
 const MOST_MATERIALS := 14
 ## Kişiye göre değişen ölçüler: boy, baş takma yerinin ve kucaktaki kedinin gözünün yüksekliği (en az, en çok; metre).
-const TALL: Dictionary[StringName, Vector2] = {&"nine": Vector2(1.44, 1.56), &"mina": Vector2(1.50, 1.64)}
+## Boya başa takılanlar da girer: en uzunları Nine'nin tavşan kulağı (1.58 m) ile Mina'nınki (1.66 m).
+const TALL: Dictionary[StringName, Vector2] = {&"nine": Vector2(1.44, 1.59), &"mina": Vector2(1.50, 1.67)}
 const HEAD: Dictionary[StringName, Vector2] = {&"nine": Vector2(1.15, 1.45), &"mina": Vector2(1.20, 1.50)}
 const HELD: Dictionary[StringName, Vector2] = {&"nine": Vector2(0.85, 1.05), &"mina": Vector2(0.92, 1.14)}
 ## Kapanan göz kapağının döndüğü en az açı (radyan); Mina'nın gözü iri, kapağı kısa yoldan iner.
@@ -133,6 +134,7 @@ func test_model_stays_in_budget() -> void:
 			check(triangles <= MOST_TRIANGLES, "%d. takımda %d üçgen, en çok %d olmalıydı" % [outfit, triangles, MOST_TRIANGLES])
 			check(materials.size() <= MOST_MATERIALS, "%d. takımda %d malzeme, en çok %d olmalıydı" % [outfit, materials.size(), MOST_MATERIALS])
 			between(box.end.y, TALL[who].x, TALL[who].y, "%d. takımda boy" % outfit)
+			check(box.end.y < WhoStage.PORTRAIT_TOP[who], "%d. takımın başındaki kart resmine sığmıyor: %.3f m" % [outfit, box.end.y])
 
 
 func test_every_action_moves_and_feet_stay_on_the_floor() -> void:
@@ -423,7 +425,37 @@ func test_outfits_show_their_own_parts_and_colors() -> void:
 				dyes.append(worn.cloths[name].dyes[0])
 			check(not colors.has(dyes), "%s takımı bir başkasıyla aynı renkte" % worn.id)
 			colors[dyes] = true
-		equal(colors.size(), 4, "takım sayısı")
+		equal(colors.size(), 10, "takım sayısı")
+
+
+## Yastığa sığmayan şapkalar yatınca çıkar, altından topuz görünür; kalkınca geri gelir. Yumuşak olanlar başta kalır.
+func test_stiff_hats_come_off_in_bed() -> void:
+	var stiff := 0
+	for who in NineLook.WHO:
+		var nine := _body(who)
+		for number in NineLook.OUTFITS[who].size():
+			var worn := NineLook.outfit(who, number)
+			nine.outfit = number
+			nine.play(&"idle")
+			_pass(nine, 1.5)
+			var hats: Array = worn.parts.filter(func(name: String) -> bool: return name in NineLook.OFF_IN_BED)
+			stiff += hats.size()
+			for pose: StringName in [&"idle", &"sleep", &"idle"]:
+				nine.play(pose)
+				_pass(nine, 2.5)
+				for name in NineLook.parts(who):
+					var wanted: bool = name in worn.parts
+					if pose == &"sleep" and hats:
+						wanted = name == "topuz" or (wanted and name not in hats)
+					equal(nine.part(name).visible, wanted, "%s takımında, %s sırasında %s" % [worn.id, pose, name])
+		# Yatarken üstü değişse de kural bozulmaz.
+		nine.play(&"sleep")
+		_pass(nine, 2.5)
+		for number in NineLook.OUTFITS[who].size():
+			nine.outfit = number
+			for name: String in NineLook.outfit(who, number).parts:
+				equal(nine.part(name).visible, name not in NineLook.OFF_IN_BED, "yatarken giyilen %d. takımda %s" % [number, name])
+	equal(stiff, NineLook.OFF_IN_BED.size(), "yatınca çıkan şapka sayısı")
 
 
 ## Sallanan sandalyede Nine örgü örer, Mina konsoluyla oynar; başka işte elleri boştur.
@@ -480,7 +512,8 @@ func test_the_other_person_takes_over_what_was_held() -> void:
 		equal(nine.find_children("*", "Skeleton3D", true, false).size(), 1, "bedendeki iskelet")
 		equal(nine.action, &"sweep", "süregelen hareket")
 		check(not nine.part("gozluk").visible, "kayıp gözlük kendiliğinden geri geldi")
-		equal(nine.part(NineLook.outfit(who, 2).parts[0]).visible, true, "takımın parçası")
+		for part: String in NineLook.outfit(who, 2).parts:
+			check(nine.part(part).visible, "takımın %s parçası yeni bedende görünmüyor" % part)
 
 
 ## Nine öne eğik ve ağırdır; Mina dik durur, yürürken yaylanır.

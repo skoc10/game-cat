@@ -59,3 +59,7 @@ func _ring(clock: Item) -> void:
 
 func focus() -> Vector3:
 	return house.item(CLOCK).center() if house.item(CLOCK) else cat.eye_position()
+
+
+func where() -> Array[Vector3]:
+	return [house.fixture(&"yatak", "Yatak").global_position + Vector3.UP * 0.1] if carries([CLOCK]) else spots([CLOCK])

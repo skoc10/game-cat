@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ouu1t0t62s4e"
+
+[deps]
+
+files=["res://game/missions/nasil.tr.translation", "res://game/missions/nasil.en.translation"]
+
+source_file="res://game/missions/nasil.csv"
+dest_files=["res://game/missions/nasil.tr.translation", "res://game/missions/nasil.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -59,3 +59,7 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return cat.eye_position()
+
+
+func where() -> Array[Vector3]:
+	return spots(Array(_hats).filter(func(path: String) -> bool: return not _tried.has(path)))

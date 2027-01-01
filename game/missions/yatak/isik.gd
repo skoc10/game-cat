@@ -4,6 +4,8 @@ extends Mission
 ## Lekeyi yansıtan nokta, tavandaki lambadan bu kadar aşağıdadır.
 const BELOW := 0.95
 const NEAR := 0.24
+## Leke bu kadar yakındaysa pati onadır (metre).
+const CHASE := 1.0
 
 var _light: Decal
 var _lamp: Vector3
@@ -108,6 +110,10 @@ func _try(at: Vector3) -> void:
 	_rest = 0.6
 	_pace *= 1.07
 	add()
+
+
+func has_paws() -> bool:
+	return is_instance_valid(_light) and _light.global_position.distance_to(cat.eye_position()) < CHASE
 
 
 func record() -> float:

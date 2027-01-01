@@ -69,6 +69,14 @@ const POSES := {
 		"heel": 0.1, "elbow": 14.0, "knee": 22.0,
 		"tail": Vector2(-104, 0), "curl": Vector2(-14, 0), "tip": Vector2(-26, 0), "ground": 0.0, "ears": Vector2(26, 10), "lid": 0.0, "breath": 0.7,
 	},
+	# Duvara tırmanırken gövde diktir, dört pati de yüzeye basar: duvar 11 santim öndedir (Cat.RADIUS + Climb.GAP).
+	&"climb": {
+		"hips": Vector3(0, 0.092, 0.004), "hips_turn": Vector3(86, 0, 0), "chest": Vector3(0, 0.252, -0.012), "chest_turn": Vector3(76, 0, 0),
+		"neck": Vector3(-6, 0, 0), "head": Vector3(20, 0, 0),
+		"front": Vector3(0.052, 0.330, -0.106), "front_turn": Vector3(80, 0, 0), "back": Vector3(0.056, 0.052, -0.104), "back_turn": Vector3(66, -8, 0),
+		"heel": 0.25, "elbow": 26.0, "knee": 34.0,
+		"tail": Vector2(-48, 0), "curl": Vector2(5, 6), "tip": Vector2(17, 5), "ground": 0.0, "ears": Vector2(12, 4), "lid": 0.0, "breath": 1.1,
+	},
 	&"stretch": {
 		"hips": Vector3(0, 0.186, 0.108), "hips_turn": Vector3(-16, 0, 0), "chest": Vector3(0, 0.098, -0.052), "chest_turn": Vector3(-14, 0, 0),
 		"neck": Vector3(26, 0, 0), "head": Vector3(8, 0, 0),
@@ -79,6 +87,9 @@ const POSES := {
 }
 ## Duruşa geçiş hızı (1/saniye).
 const POSE_SPEED := 7.0
+## Tırmanırken bir tam adımda alınan yol ve patinin duvardan kalkışı (metre).
+const CLIMB_STRIDE := 0.21
+const CLIMB_LIFT := 0.026
 const RUN_SPEED := 2.2
 ## Başın modeldeki boyuna oranı: iri baş kediyi yavru gibi gösterir.
 const HEAD_SIZE := 1.12
@@ -94,7 +105,7 @@ const THROAT := Vector3(0, -0.76251, -0.64698)
 const BIB := 0.030
 
 @export var pose: StringName = &"stand"
-## Yürüyüş hızı (metre/saniye); yalnızca ayaktayken işler.
+## Yürüyüş ya da tırmanış hızı (metre/saniye); yalnızca ayaktayken ve duvardayken işler.
 @export var speed := 0.0
 ## Baktığı yer: Vector3 (dünya) ya da null.
 var look_target: Variant = null
@@ -122,6 +133,7 @@ var _time := 0.0
 var _phase := 0.0
 var _gait := 0.0
 var _gallop := 0.0
+var _scramble := 0.0
 var _look := Vector2.ZERO
 var _blink_wait := 2.0
 var _blink_time := -1.0
@@ -464,8 +476,10 @@ func _animate(delta: float) -> void:
 	var moving := pose == &"stand" and speed > 0.1
 	_gait = move_toward(_gait, 1.0 if moving else 0.0, delta * 6.0)
 	_gallop = move_toward(_gallop, 1.0 if moving and speed > RUN_SPEED else 0.0, delta * 5.0)
-	var stride := lerpf(0.26, 0.62, clampf(speed / 3.6, 0.0, 1.0))
-	if moving:
+	var climbing := pose == &"climb" and speed > 0.05
+	_scramble = move_toward(_scramble, 1.0 if climbing else 0.0, delta * 6.0)
+	var stride := CLIMB_STRIDE if climbing else lerpf(0.26, 0.62, clampf(speed / 3.6, 0.0, 1.0))
+	if moving or climbing:
 		_phase = fposmod(_phase + speed * delta / stride, 1.0)
 	_place_body()
 	_place_legs(stride)
@@ -562,6 +576,8 @@ func _front_leg(tag: String, mirror: Vector3, step: Vector3, travel: float) -> v
 	var sole: Vector3 = _now.front * mirror
 	var turn: Vector3 = _now.front_turn
 	sole += Vector3(0, step.y * lerpf(0.026, 0.040, _gallop), step.x * travel * 0.5) * _gait
+	# Duvarda patiler yukarıya uzanır, gövde onlara doğru çekilir.
+	sole += Vector3(0, -step.x * CLIMB_STRIDE * 0.25, step.y * CLIMB_LIFT) * _scramble
 	turn.x -= (step.y * 34.0 + maxf(step.x, 0.0) * 10.0) * _gait
 	var paw_basis := _turn(turn * Vector3(1, mirror.x, mirror.x))
 	var wrist := sole + paw_basis * (_rest[paw] - Vector3(_rest[paw].x, 0, _rest[paw].z - 0.0125))
@@ -580,6 +596,7 @@ func _back_leg(tag: String, mirror: Vector3, step: Vector3, travel: float) -> vo
 	var sole: Vector3 = _now.back * mirror
 	var turn: Vector3 = _now.back_turn
 	sole += Vector3(0, step.y * lerpf(0.022, 0.038, _gallop), step.x * travel * 0.5) * _gait
+	sole += Vector3(0, -step.x * CLIMB_STRIDE * 0.20, step.y * CLIMB_LIFT) * _scramble
 	turn.x -= (step.y * 26.0 + maxf(step.x, 0.0) * 18.0) * _gait
 	var toe_basis := _turn(turn * Vector3(1, mirror.x, mirror.x))
 	var toe_at := sole + toe_basis * (_rest[toe] - Vector3(_rest[toe].x, 0, _rest[toe].z - 0.014))

@@ -49,3 +49,15 @@ func _follow() -> void:
 			_wound.append(name)
 			Sfx.play(&"kagit_vur", at, -6.0, 0.8)
 			add()
+
+
+## Yumağın yanındaysa sıradaki sandalyeler, değilse yumak.
+func where() -> Array[Vector3]:
+	var yarn := house.item(YARN)
+	if yarn and cat.global_position.distance_to(yarn.center()) > 0.8:
+		return [yarn.center()]
+	var found: Array[Vector3] = []
+	for name: String in CHAIRS:
+		if not _wound.has(name):
+			found.append(house.fixture(&"salon", name).global_position + Vector3.UP * 0.25)
+	return found

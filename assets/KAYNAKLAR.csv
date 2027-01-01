@@ -49,6 +49,18 @@ audio/domino_3.wav,Domino taşı 3,Proje,OZGUN,,tools/blender/make_toy_sounds.py
 audio/domino_4.wav,Domino taşı 4,Proje,OZGUN,,tools/blender/make_toy_sounds.py betiğiyle üretildi
 audio/dugme_1.wav,Parlak düğme bulundu 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
 audio/dugme_2.wav,Parlak düğme bulundu 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/findik_kapi_1.wav,Fındık'ın kapısı açılıyor 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/findik_kapi_2.wav,Fındık'ın kapısı açılıyor 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/findik_konus_1.wav,Fındık konuşma hecesi 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/findik_konus_2.wav,Fındık konuşma hecesi 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/findik_konus_3.wav,Fındık konuşma hecesi 3,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/findik_konus_4.wav,Fındık konuşma hecesi 4,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/findik_konus_5.wav,Fındık konuşma hecesi 5,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/findik_konus_6.wav,Fındık konuşma hecesi 6,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/findik_konus_7.wav,Fındık konuşma hecesi 7,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/findik_konus_8.wav,Fındık konuşma hecesi 8,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/findik_sevin_1.wav,Fındık seviniyor 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
+audio/findik_sevin_2.wav,Fındık seviniyor 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
 audio/gicirda_1.wav,Sallanan sandalye gıcırtısı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
 audio/giy_1.wav,Giysi hışırtısı 1,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
 audio/giy_2.wav,Giysi hışırtısı 2,Proje,OZGUN,,tools/blender/make_more_sounds.py betiğiyle üretildi
@@ -379,6 +391,8 @@ house/bahce.glb,Bahçe,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üret
 house/cephe.glb,Evin dışı,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
 house/dugme.glb,Düğme,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
 house/fanus.glb,Fanus,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
+house/findik.glb,Fındık,Proje,OZGUN,,tools/blender/make_findik.py betiğiyle üretildi
+house/findik_kapagi.glb,"Fındık'ın kapısının kapağı, feneri, paspası ve balonu",Proje,OZGUN,,tools/blender/make_findik.py betiğiyle üretildi
 house/flama.glb,Flama,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
 house/foto_cerceve.glb,Foto çerçeve,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
 house/gecit_kapagi.glb,Geçit kapağı,Proje,OZGUN,,tools/blender/make_house.py betiğiyle üretildi
@@ -494,6 +508,7 @@ props/elma_yari.glb,Elma yarısı,Proje,OZGUN,,tools/blender/make_items.py beti�
 props/fil.glb,Fil,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/fincan.glb,Fincan,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/fincan_parcalar.glb,Fincan kırıkları,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
+props/findik_kapisi.glb,Fındık'ın kalpli kapısı,Proje,OZGUN,,tools/blender/make_findik.py betiğiyle üretildi
 props/fon_makinesi.glb,Fon makinesi,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/foto_ipi.glb,Foto ipi,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi
 props/gardirop.glb,Gardırop,Proje,OZGUN,,tools/blender/make_items.py betiğiyle üretildi

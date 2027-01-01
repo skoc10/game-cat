@@ -24,3 +24,7 @@ func hint() -> String:
 
 func focus() -> Vector3:
 	return nine.global_position + Vector3.UP * 0.9
+
+
+func where() -> Array[Vector3]:
+	return [house.tub.handle_at()]

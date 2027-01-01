@@ -36,3 +36,8 @@ func hint() -> String:
 func focus() -> Vector3:
 	var umbrella := house.item(UMBRELLA)
 	return umbrella.center() if umbrella else cat.eye_position()
+
+
+## Önce şemsiye, ağızdayken atlanacak konsol.
+func where() -> Array[Vector3]:
+	return [house.fixture(&"hol", "Konsol1").global_position + Vector3.UP * 0.9] if carries([UMBRELLA]) else spots([UMBRELLA])

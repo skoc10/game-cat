@@ -8,7 +8,7 @@ import { extname, join } from "node:path"
 import { gzipSync } from "node:zlib"
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-const PARTS = 7
+const PARTS = 8
 /** Aynı anda açık duran Chrome sayısı; fazlası ekran kartını boğar, hepsi yavaşlar. */
 const TOGETHER = 4
 const LIMIT = 240000
@@ -38,8 +38,10 @@ async function play(part) {
 		const socket = new WebSocket(page.webSocketDebuggerUrl)
 		await new Promise((done) => socket.addEventListener("open", done))
 		const asked = new Map()
+		let refused = ""
 		socket.addEventListener("message", ({ data }) => {
 			const said = JSON.parse(data)
+			if (said.method === "Log.entryAdded" && said.params.entry.text.includes("GL_INVALID")) refused ||= said.params.entry.text
 			if (said.method === "Runtime.consoleAPICalled" && said.params.type === "error") console.log(`#${part}`, said.params.args.map((one) => one.value).join(" ").slice(0, 300))
 			asked.get(said.id)?.(said)
 		})
@@ -47,6 +49,7 @@ async function play(part) {
 		const send = (method, params = {}) => new Promise((done, fail) => { asked.set(++count, (said) => said.error ? fail(new Error(said.error.message)) : done(said.result)); socket.send(JSON.stringify({ id: count, method, params })) })
 		const run = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true })).result.value
 		await send("Runtime.enable")
+		await send("Log.enable")
 		await send("Page.enable")
 		await send("Page.addScriptToEvaluateOnNewDocument", { source: readFileSync(new URL("kayit.js", import.meta.url), "utf8") })
 		await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/#${part}` })
@@ -55,6 +58,8 @@ async function play(part) {
 			if (Date.now() - from > LIMIT) throw new Error(`#${part} bitmedi`)
 			await wait(500)
 		}
+		// Reddedilen çizimin eşyası ekranda görünmez; oyun da bunu söylemez.
+		if (refused) throw new Error(`#${part}: ekran kartı bir çizimi reddetti: ${refused.slice(0, 300)}`)
 		const got = JSON.parse(await run("kayit_dok()"))
 		console.log(`#${part}: ${got.programs.length} program, ${got.draws.length} çizim koşulu, ${((Date.now() - from) / 1000).toFixed(0)} sn`)
 		return got

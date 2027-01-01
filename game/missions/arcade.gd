@@ -13,9 +13,20 @@ var playing := false
 ## Süreli oyunda kalan saniye.
 var left := 0.0
 
+var _counting := false
+
 
 func _init() -> void:
 	ticks = false
+
+
+func has_paws() -> bool:
+	return playing or _counting
+
+
+## Süreli oyunun yarısı saklanmaz.
+func is_halfway() -> bool:
+	return false
 
 
 ## Oyunun başlayacağı yerde dönen altın yıldız; kedi değince kaybolur ve then çağrılır.
@@ -45,6 +56,7 @@ func wait_at(place: Vector3, then: Callable) -> void:
 
 ## "3, 2, 1, Başla!" der, sonra oyunu açar.
 func count_in(then: Callable, from := 3) -> void:
+	_counting = true
 	for i in from:
 		after(i * 0.75 + 0.01, func() -> void:
 			shout(str(from - i))
@@ -52,6 +64,7 @@ func count_in(then: Callable, from := 3) -> void:
 	after(from * 0.75, func() -> void:
 		shout("GAME_GO", GOOD)
 		Sfx.play(&"basla", cat.eye_position(), -4.0)
+		_counting = false
 		playing = true
 		then.call())
 

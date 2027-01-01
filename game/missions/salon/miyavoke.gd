@@ -298,3 +298,7 @@ func end() -> void:
 
 func focus() -> Vector3:
 	return cat.eye_position()
+
+
+func where() -> Array[Vector3]:
+	return [] if playing else [house.fixture(&"kedi", "Sahne").global_position + Vector3.UP * 0.25]

@@ -25,3 +25,7 @@ func hint() -> String:
 
 func focus() -> Vector3:
 	return house.fridge.base.to_global(Vector3(0.0, 0.5, 0.3))
+
+
+func where() -> Array[Vector3]:
+	return spots(Array(_food).filter(func(path: String) -> bool: return not _is_out(path))) if house.fridge.is_open else [focus()]

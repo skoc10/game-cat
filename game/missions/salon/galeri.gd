@@ -19,3 +19,7 @@ func begin() -> void:
 
 func focus() -> Vector3:
 	return _tilted[-1].global_position if _tilted and is_instance_valid(_tilted[-1]) else super()
+
+
+func where() -> Array[Vector3]:
+	return spots(Array(house.paths_in("salon/Tablolar")).filter(func(path: String) -> bool: return not _tilted.has(house.item(path))))

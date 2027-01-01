@@ -4,17 +4,25 @@
 
 Meraklı bir kedinin gözünden oynanan, tamamen ücretsiz bir yaramazlık oyunu. Şeker renkli, kawaii bir evi odadan odaya birbirine katıyor, "KEDİ GİREMEZ" yazan kapının ardında ne olduğunu bulmaya çalışıyorsun.
 
-**[Tarayıcıda oyna](https://skoc10.github.io/game-cat/)** · Bilgisayar, klavye ve fare ister; ilk açılışta 103 MB indirir.
+**[Tarayıcıda oyna](https://skoc10.github.io/game-cat/)** · Bilgisayar, klavye ve fare ister; ilk açılışta 105 MB indirir.
 
 - Yedi mekân, 61 oda görevi, 11 mini oyun ve bir final
-- Ev arkadaşını sen seçersin: dalgın Pamuk Nine ya da 15 yaşındaki neşeli Mina; ikisinin de dörder kawaii takımı var
+- Görevleri duvarda yaşayan fare Fındık verir: nasıl yapılacağını adım adım anlatır, aranan şeyin yerini gösterir
+- Seçtiğin görev, sen yapana ya da değiştirene kadar ekranda kalır; bütün görevler tek ekranda dizilidir
+- Kedi her yere tırmanır: duvara, dolaba, perdeye, kedi ağacına
+- Ev arkadaşını sen seçersin: dalgın Pamuk Nine ya da 15 yaşındaki neşeli Mina; ikisinin de onar kawaii takımı var
 - Kediye özel bir oda: tırmalama direği, tırmanma rafları, asma köprü, top havuzu, koşu tekeri, trambolin, karaoke sahnesi
-- Görevler kol saatine gelir: titrer, "dıt" der, sonra ekranın üstünde belirir
+- Yeni görev kol saatine düşer: titrer, "dıt" der, sonra ekranın üstünde belirir
 - 118 parçalık kıyafet dolabı: tüy, göz rengi, şapka, boyunluk, kıyafet, gözlük, sırt, kuyruk, pati
 - Türkçe ve İngilizce; klavye ve fare, dokunmatik yüzey ya da gamepad
 - Reklam yok, satın alma yok
 
-Şimdiki sürüm 1.0.0. Evin ilk hâli `surum-0.9.0` dalında duruyor. Ayrıntılar [oyun planında](docs/oyun-plani.md), tanıtım videosu ve itch.io metni [docs/tanitim](docs/tanitim/) klasöründe.
+| | |
+|---|---|
+| ![Turuncu kedi, evinin kapısına çıkan fare Fındık'la konuşuyor](docs/tanitim/ekran/14-findik.jpg) | ![Kedi perdeye tırmanmış, Mina'nın eli ağzında](docs/tanitim/ekran/16-tirman.jpg) |
+| ![Bütün görevlerin resimli kartlarla dizildiği ekran](docs/tanitim/ekran/15-gorevler-tr.jpg) | ![Mina tekboynuz takımıyla, altında on takımın kartları](docs/tanitim/ekran/17-takimlar-tr.jpg) |
+
+Şimdiki sürüm 1.1.0. Evin ilk hâli `surum-0.9.0` dalında duruyor. Ayrıntılar [oyun planında](docs/oyun-plani.md), tanıtım videosu ve itch.io metni [docs/tanitim](docs/tanitim/) klasöründe.
 
 ## Çalıştırma
 
@@ -50,6 +58,7 @@ blender --background --factory-startup --python tools/blender/make_items.py -- a
 | Kawaii kıyafetler (tarifleri `cat_*.py`) | `make_cat_costumes.py` | `assets/cat` |
 | Pamuk Nine | `make_nine.py` | `assets/nine` |
 | Mina | `make_girl.py` | `assets/nine` |
+| Fare Fındık ve kalpli kapısı | `make_findik.py` | `assets/house`, `assets/props` |
 | Dokular | `make_textures.py` | `assets/textures` |
 | Pati izi, kalp, tüy gibi küçük resimler | `make_marks.py` | `assets/textures` |
 | Yuvarlak yazı tipi | `make_font.py` | `assets/fonts` |

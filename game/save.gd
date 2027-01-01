@@ -24,6 +24,10 @@ var outfit := 0
 ## Seçim yapıldı mı? İlk sürümün kaydında böyle bir seçim yoktur; oyuncu devam etmeden önce sorulur.
 var mate_chosen := false
 var chapter := 0
+## Oyuncunun en son uğraştığı görev; oyun yeniden açılınca kutuda yine o durur.
+var last_mission: StringName
+## Yapacağı işi fare Fındık'tan öğrendi mi? İlk seferde Lokma onu Fındık'ın kapısına yollar.
+var met_findik := false
 ## Biten görevlerin adları, bitiş sırasıyla.
 var done: Array[StringName] = []
 ## Bulunan düğmeler: "salon/3".
@@ -52,6 +56,8 @@ func wipe() -> void:
 	outfit = 0
 	mate_chosen = false
 	chapter = 0
+	last_mission = &""
+	met_findik = false
 	done.clear()
 	buttons.clear()
 	records = {}
@@ -109,6 +115,7 @@ func store() -> void:
 	var data := {
 		version = VERSION, cat_name = cat_name, look = look, outfits = outfits, chapter = chapter, done = done.map(func(id: StringName) -> String: return String(id)),
 		buttons = buttons, records = records, stats = stats, opening_seen = opening_seen, finished = finished,
+		last_mission = String(last_mission), met_findik = met_findik,
 	}
 	if mate_chosen:
 		data.who = String(who)
@@ -141,6 +148,8 @@ func load_game() -> void:
 	who = NineLook.known(data.get("who"))
 	outfit = clampi(int(_number(data, "outfit")), 0, NineLook.OUTFITS[who].size() - 1)
 	chapter = clampi(int(_number(data, "chapter")), 0, 4)
+	last_mission = StringName(str(data.get("last_mission", "")))
+	met_findik = data.get("met_findik") is bool and data.met_findik
 	done.clear()
 	for id in _list(data, "done"):
 		done.append(StringName(str(id)))
